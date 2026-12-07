@@ -1201,6 +1201,8 @@
     downloads: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
     manual: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>',
     backup: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6"/><path d="M7 15s2-3 5-3 5 3 5 3-2 3-5 3-5-3-5-3Z"/><circle cx="12" cy="15" r="1"/>',
+    /* Tutoriais no YouTube: tela com o botão de play. */
+    youtube: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.2 5 2.8-5 2.8z"/>',
     /* Monitor MIDI: o sinal chegando (linha de atividade). */
     monitor: '<path d="M2.5 12h4l2.5-6.5 4 13 3-9 1.5 2.5h4"/>',
     /* Gerador de Frequência: uma senoide. */
@@ -1216,7 +1218,7 @@
   var DL_COLORS = {
     apps: 'var(--led-midi)', central: 'var(--led-midi)',
     updater: 'var(--led-usb)', downloads: 'var(--led-usb)',
-    manual: 'var(--led-doc)', backup: 'var(--led-presets)', monitor: 'var(--led-midi)',
+    manual: 'var(--led-doc)', youtube: 'var(--led-doc)', backup: 'var(--led-presets)', monitor: 'var(--led-midi)',
     freq: 'var(--led-input)', setlist: 'var(--led-presets)'
   };
 
@@ -1256,6 +1258,7 @@
       var manualItem = RES.find(function (entry) { return entry.key === 'manual'; });
       cards.push(fromLink(byKey(item.links, 'updater')));
       cards.push(fromLink(manualItem && (byKey(manualItem.links, 'manual') || manualItem.links[0])));
+      cards.push(fromLink(byKey(item.links, 'youtube')));
       cards.push(fromLink(byKey(item.links, 'backup')));
       // Editor de Setlist (setlist/): só aparece quando o link existe no
       // content.js (ligado em 20/out/2026).
