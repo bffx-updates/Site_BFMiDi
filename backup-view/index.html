@@ -789,6 +789,7 @@ const MODELS = [
   { id: 'BFMIDI-S3 NANO+', fam: 'BFMIDI-S3', sw: 6, size: '2x3 LAYOUT', chip: 'ESP32-S3' },
   { id: 'BFMIDI-S3 MICRO', fam: 'BFMIDI-S3', sw: 4, size: '2x2 LAYOUT', chip: 'ESP32-S3' },
   { id: 'BFMIDI-S3 6SW+', fam: 'BFMIDI-S3', sw: 6, size: '2x3 LAYOUT', chip: 'ESP32-S3' },
+  { id: 'BFMIDI-S3 4SW Start', fam: 'BFMIDI-S3', sw: 4, size: '2x2 LAYOUT', chip: 'ESP32-S3' },
 ];
 // Nomes antigos de placa que um backup pode trazer -> id atual (espelho de
 // boardCanonicalName em BOARDS.h / MODEL_LEGACY_IDS no app.jsx). Append-only.
@@ -833,6 +834,8 @@ const MATCH_MODE_OPTIONS = [
   'KEMPER STAGE MK1', 'KEMPER STAGE MK2',
   'UAFX Astra', 'UAFX Starlight', 'UAFX Golden', 'UAFX OX Stomp',
   'SORAN Dual Stomp', 'SORAN Dual Stomp Lite', 'SORAN Tiny Stomp',
+  'HOTONE Freqlux',
+  'WILLTONE',
 ];
 // MATCH_MODE_PEDAL: [chave PC_LABELS, chave CC_LABELS] por índice de MATCH_MODE_OPTIONS
 // (app.jsx). Só as tabelas de nome são necessárias aqui. Append-only.
@@ -852,6 +855,8 @@ const MATCH_MODE_PEDAL = [
   ['KEMPER_PLAYER','KEMPER_PLAYER'], ['KEMPER_PLAYER','KEMPER_PLAYER'],
   [null,'UAFX_ASTRA'], [null,'UAFX_STARLIGHT'], [null,'UAFX_GOLDEN'], [null,'UAFX_OX_STOMP'],
   ['SORAN_JME','SORAN_JME'], ['SORAN_JME','SORAN_JME'], ['SORAN_JME','SORAN_JME'],
+  ['HOTONE_FREQLUX','HOTONE_FREQLUX'],
+  [null,'WILLTONE'],
 ];
 const LETTERS = 'ABCDEFGHIJ';
 
