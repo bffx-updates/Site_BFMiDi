@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BFMIDI 8SW+ — Controladoras MIDI de palco | BFFX</title>
+<title>BFMIDI — Controladoras MIDI de palco | BFFX</title>
 <meta name="description" content="Quatro controladoras MIDI de palco: BFMIDI 8SW+, 6SW+, NANO+ e MICRO S3. Tela colorida, anel de LED por footswitch, MIDI DIN5 (8SW+), TRS e USB, e editor que abre no navegador.">
 <meta name="theme-color" content="#080b10">
 <meta property="og:type" content="website">
@@ -24,16 +24,20 @@
      main.js, que roda depois) evita o salto da página quando ela abre direto
      em Apps ou Suporte (#8sw/apps): o CSS esconde as duas pelos atributos
      data-area e data-sec do <html>, que o main.js mantém dali em diante. -->
-<script>(function (v) {
-  var area = v === 'apps' ? 'apps' : (v === 'downloads' || v === 'manual') ? 'sup' : v === 'loja' ? 'buy' : 'ctrl';
-  document.documentElement.setAttribute('data-area', area);
-  if (!v || v === 'info' || v === 'conects' || v === 'comprar') document.documentElement.setAttribute('data-sec', '');
-})((location.hash.split('/')[1] || '').toLowerCase());
+<script>(function () {
+  var p = location.hash.slice(1).toLowerCase().split('/'), a = p[0], v = p[1] || '', d = document.documentElement;
+  var site = { '': 'inicio', inicio: 'inicio', controladoras: 'lineup', comparar: 'ctrl', apps: 'apps', software: 'apps', suporte: 'sup', downloads: 'sup', manual: 'sup', comprar: 'buy', loja: 'buy' };
+  var model = /^(8sw|6sw|nano|micro)$/.test(a);
+  var area = !model ? (site[a] || 'inicio') : (v === 'apps' || v === 'software') ? 'apps' : (v === 'downloads' || v === 'manual') ? 'sup' : v === 'loja' ? 'buy' : 'ctrl';
+  d.setAttribute('data-area', area);
+  if (model && (!v || v === 'info' || v === 'conects' || v === 'comprar')) d.setAttribute('data-sec', '');
+  if (!model || v) d.setAttribute('data-boot', '');
+})();
 /* A foto da 8SW+ só é pré-carregada quando ela é a primeira coisa na tela
    (hash vazio ou #8sw). Quem entra por #nano, #nano/info ou #8sw/apps não
    baixa 346 KB com prioridade alta que disputariam com a foto certa — a
    <img> do HTML continua sendo a versão sem JS. */
-if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" type="image/webp" imagesrcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w" imagesizes="(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px" fetchpriority="high">');</script>
+if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" type="image/webp" imagesrcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w" imagesizes="(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px" fetchpriority="high">');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&amp;family=Barlow:wght@400;500;600&amp;display=swap" rel="stylesheet">
@@ -48,6 +52,7 @@ if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdja
 <link rel="stylesheet" href="css/shop.css">
 <link rel="stylesheet" href="css/downloads.css">
 <link rel="stylesheet" href="css/compare.css">
+<link rel="stylesheet" href="css/inicio.css">
 <!-- SEM JAVASCRIPT: nenhum item de navegação funciona (todos dependem do
      main.js), então os menus saem (fica só a marca), e a HOME ganha embaixo
      dela o painel Apps, que tem layout próprio sem JS e os links diretos de
@@ -79,12 +84,13 @@ if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdja
        (aria-current="page"). -->
   <header class="mnav" id="mnav">
     <div class="mnav__in">
-      <a class="mnav__brand" href="#8sw" data-go="home" aria-label="BFMIDI, página inicial">
+      <a class="mnav__brand" href="#inicio" data-go="view:inicio" aria-label="BFMIDI, página inicial">
         <img src="assets/favicon.svg" alt="" width="34" height="34">
         <span class="mnav__brand-txt" aria-hidden="true">BFMIDI<small>BFX</small></span>
       </a>
       <nav class="mnav__main" id="mnav-main" aria-label="Menu principal">
-        <a class="mnav__item" href="#8sw" data-go="home" data-key="ctrl" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg><span>Controladoras</span></a>
+        <a class="mnav__item" href="#inicio" data-go="view:inicio" data-key="inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span>Início</span></a>
+        <a class="mnav__item" href="#controladoras" data-go="view:controladoras" data-key="ctrl"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg><span>Controladoras</span></a>
         <a class="mnav__item" href="#8sw/apps" data-go="view:apps" data-key="apps"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Apps</span></a>
         <a class="mnav__item" href="setlist/" data-key="setlist"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7"/><circle cx="17.5" cy="18" r="2.4"/><path d="M19.9 18V8.5l-3.4 1"/></svg><span>Setlist</span></a>
         <a class="mnav__item" href="#8sw/downloads" data-go="view:downloads" data-key="sup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/></svg><span>Suporte</span></a>
@@ -122,7 +128,7 @@ if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdja
             <i class="bf-stage__rim" aria-hidden="true"></i>
             <i class="bf-stage__floor" aria-hidden="true"></i>
             <div class="shot-body">
-            <img src="assets/8sw-hero-front.webp"
+            <img loading="lazy" src="assets/8sw-hero-front.webp"
                  srcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w"
                  sizes="(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px"
                  alt="BFMIDI 8SW+ visto de frente: oito footswitches, LIVE MODE e GLOBAL SWITCH, tela colorida com amplificador e o anel azul do footswitch 1 aceso.">
@@ -539,6 +545,8 @@ if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdja
     <!-- As duas páginas do menu (out/2026): Comparar, a tabela das quatro, e
          Comprar, as quatro lado a lado (quando o Comprar do menu é tocado
          fora de um modelo). Montadas pelo main.js, textos no content.js. -->
+    <section class="panel" id="panel-inicio" aria-labelledby="inicio-title" aria-hidden="true" inert></section>
+    <section class="panel" id="panel-controladoras" aria-labelledby="controladoras-title" aria-hidden="true" inert></section>
     <section class="panel" id="panel-comparar" aria-labelledby="comparar-title" aria-hidden="true" inert></section>
     <section class="panel" id="panel-loja" aria-labelledby="loja-title" aria-hidden="true" inert></section>
   </main>
@@ -553,21 +561,7 @@ if (!location.hash || /^#8sw\/?$/i.test(location.hash)) document.head.insertAdja
     <a class="mbar__item" href="#8sw/downloads" data-go="view:downloads" data-key="sup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/></svg><span>Suporte</span></a>
     <a class="mbar__item" href="#8sw/comprar" data-go="buy" data-key="buy"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Comprar</span></a>
   </nav>
-  <footer class="site-footer">
-    <div class="wrap footer-row">
-      <p class="footer-note">© BFFX · BFMIDI</p>
-      <!-- Links do rodapé (13/11/2026): a loja e o WhatsApp são os mesmos
-           destinos do painel Comprar. -->
-      <ul class="footer-links">
-        <li><a href="https://loja.bffx.com.br" target="_blank" rel="noopener noreferrer">Loja online<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="https://wa.me/5516992274195" target="_blank" rel="noopener noreferrer">WhatsApp<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="https://bffx-updates.github.io/MANUAL_USER/" target="_blank" rel="noopener noreferrer">Manual<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="https://www.youtube.com/@BFXTECH-c2z" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="#8sw/downloads" data-go="view:downloads">Suporte</a></li>
-      </ul>
-      <p class="footer-end" data-copy="footerEnd">Controladoras MIDI</p>
-    </div>
-  </footer>
+  <footer class="site-footer ft" id="site-footer"></footer>
 </div>
 <script src="js/content.js" defer></script>
 <script src="js/main.js" defer></script>

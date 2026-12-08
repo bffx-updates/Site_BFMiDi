@@ -21,6 +21,7 @@ let images = 0;
 for (const model of content.models) {
   assert(model.specs.length && model.h1.length === 2 && model.switches > 0);
   const keys = [model.shot, ...model.bands.map(b => b.img)].filter(Boolean);
+  for (const size of ['-xs', '-thumb']) assert(fs.existsSync(path.join(root, 'assets', model.shot + size + '.webp')), 'Foto ausente: ' + model.shot + size);
   for (const key of keys) for (const size of ['', '-sm']) {
     assert(fs.existsSync(path.join(root, 'assets', key + size + '.webp')), 'Foto ausente: ' + key + size);
     images++;
@@ -41,6 +42,31 @@ for (const section of content.resources ? content.resources.items : []) {
     assert(fs.existsSync(path.join(root, link.href.split(/[?#]/)[0])), 'Página ausente: ' + link.href);
   }
 }
+// Páginas do site (dez/2026): Início, Controladoras e rodapé. As imagens das
+// novidades e as miniaturas dos vídeos ficam em assets/news/.
+for (const key of ['inicio', 'controladoras']) assert(ids.includes('panel-' + key), 'Painel ausente: ' + key);
+assert(ids.includes('site-footer'), 'Rodapé ausente.');
+assert(content.home && content.lineup && content.footer, 'Faltam os textos do Início, de Controladoras ou do rodapé.');
+const news = content.news || [], videos = content.videos || [];
+assert(news.some(n => n.feature && n.shot), 'O Início precisa de uma novidade com feature e shot.');
+const newsFile = name => path.join(root, 'assets', 'news', name + '.webp');
+for (const n of news) {
+  assert(n.title && n.text && /^\d{4}-\d{2}-\d{2}$/.test(n.date), 'Novidade incompleta: ' + n.key);
+  if (n.shot) for (const size of ['', '-sm']) assert(fs.existsSync(path.join(root, 'assets', n.shot + size + '.webp')), 'Foto ausente: ' + n.shot + size);
+  else assert(n.img && fs.existsSync(newsFile(n.img)), 'Imagem de novidade ausente: ' + n.img);
+  images++;
+}
+videos.forEach((v, i) => {
+  assert(/^[\w-]{11}$/.test(v.id) && v.title, 'Vídeo inválido: ' + v.id);
+  if (i < 5) { assert(fs.existsSync(newsFile('yt-' + v.id)), 'Miniatura ausente: yt-' + v.id); images++; }
+});
+if (videos.length) assert(fs.existsSync(newsFile('yt-' + videos[0].id + '-lg')), 'Miniatura grande ausente: yt-' + videos[0].id + '-lg');
+const resKeys = sections.flatMap(sec => (sec.links || []).map(l => l.key));
+for (const col of content.footer.cols) for (const link of col.links || []) {
+  if (link.res) assert(resKeys.includes(link.res), 'Rodapé aponta para um link que não existe: ' + link.res);
+  if (link.href && !/^(https?:|#|mailto:)/.test(link.href)) assert(fs.existsSync(path.join(root, link.href.split(/[?#]/)[0])), 'Página ausente no rodapé: ' + link.href);
+}
+for (const hash of Object.keys(content.lineup.pitch || {})) assert(content.models.some(m => m.hash === hash), 'Frase de modelo desconhecido: ' + hash);
 const output = path.join(root, 'dist');
 fs.mkdirSync(output, { recursive: true });
 fs.copyFileSync(path.join(root, 'index.html'), path.join(output, 'index.html'));

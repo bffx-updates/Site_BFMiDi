@@ -128,12 +128,15 @@ window.BF_CONTENT = (function () {
       nav: {
         label: 'Menu principal',
         brand: 'BFMIDI, página inicial',
+        /* `view` é a vista que o item abre. `bar: false` tira o item da
+           barra de baixo do celular (cinco itens cabem; seis não). */
         main: [
-          { key: 'ctrl', label: 'Controladoras', short: 'Modelos' },
+          { key: 'inicio', label: 'Início',       short: 'Início',  view: 'inicio' },
+          { key: 'ctrl', label: 'Controladoras', short: 'Modelos', view: 'controladoras' },
           { key: 'apps', label: 'Apps',          short: 'Apps',    view: 'apps' },
           /* `href` = página própria fora da vitrine (o Editor de Setlist,
              setlist/): link comum, sem vista e sem item aceso. */
-          { key: 'setlist', label: 'Setlist',    short: 'Setlist', href: 'setlist/' },
+          { key: 'setlist', label: 'Setlist',    short: 'Setlist', href: 'setlist/', bar: false },
           { key: 'sup',  label: 'Suporte',       short: 'Suporte', view: 'downloads' }
         ],
         buy: 'Comprar',
@@ -745,5 +748,201 @@ window.BF_CONTENT = (function () {
         exp: 'EXP'
       }
     }
+  };
+})();
+
+/* ============================================================================
+   PÁGINAS DO SITE (dez/2026): Início, Controladoras e rodapé
+   ----------------------------------------------------------------------------
+     home .......... a página Início (#inicio, e o endereço puro)
+     news .......... as novidades (a ordem da lista é a ordem na tela)
+     videos ........ os vídeos do canal (id do YouTube + título)
+     lineup ........ a página Controladoras (#controladoras)
+     footer ........ o rodapé em colunas
+
+   IMAGENS: `img` é o nome do arquivo sem extensão, em assets/news/. A foto
+   do destaque (`shot`) é uma das fotos de assets/. A miniatura de um vídeo é
+   assets/news/yt-<id>.webp (o primeiro da lista também tem yt-<id>-lg.webp).
+   O scripts/build.cjs confere se todas existem.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var C = window.BF_CONTENT;
+  if (!C) return;
+
+  /* O mesmo endereço do cartão "Tutoriais no YouTube" do Suporte (canal
+     UCSZ8PZ7sXfKy-hMmV-mxVYw). */
+  var YT = 'https://www.youtube.com/@BFXTECH-c2z';
+  var TIMELINE = 'https://bffx-updates.github.io/Update_BFMiDi_v16/timeline.html';
+  var UPDATER = 'https://bffx-updates.github.io/Update_BFMiDi_v16/';
+
+  /* PÁGINA INÍCIO. A abertura é um mosaico de quatro destaques: a novidade
+     principal (o item de `news` com `feature: true`), o canal do YouTube,
+     os aplicativos e o Rivus Board Planner. Embaixo: as outras novidades, as
+     quatro controladoras, mais vídeos e a chamada final. */
+  C.home = {
+    eyebrow: 'Início',
+    h1: 'BFMIDI — Controladoras MIDI de palco',
+    /* O título diz o PRODUTO (quem chega de um anúncio ou do YouTube não
+       conhece a marca); as novidades vêm logo abaixo, no mosaico. */
+    head: {
+      title: 'Controladoras MIDI',
+      hot: 'de palco.',
+      lead: 'Um pé chama o preset, outro liga o delay, outro bate o tempo. Tela colorida, anel de LED em cada footswitch e um app em todo lugar.'
+    },
+    toLineup: 'Ver as controladoras',
+    mosaic: 'Destaques',
+    newTab: 'abre em nova aba',
+
+    channel: {
+      title: 'Canal BFX TECH',
+      text: 'Tutoriais em português, do primeiro preset ao Kemper Player.',
+      latest: 'Vídeo novo',
+      watch: 'Assistir',
+      go: 'Ver o canal',
+      href: YT
+    },
+    apps: {
+      title: 'BFMiDi Editor',
+      text: 'Configure a controladora pelo celular, pelo tablet ou pelo computador.',
+      platforms: ['Navegador', 'Windows', 'Mac', 'iPhone e iPad', 'Android'],
+      go: 'Baixar o app',
+      alt: 'BFMiDi Editor aberto no computador e no celular.'
+    },
+    /* RIVUS BOARD PLANNER (pedido do dono, 08/dez/2026). O texto vem da
+       descrição que o próprio site deles publica. A CONFIRMAR com o dono: a
+       relação com a BFMIDI (se as controladoras estão no catálogo deles) e
+       se o Rivus autoriza o nome e o link aqui. */
+    rivus: {
+      title: 'Rivus Board Planner',
+      text: 'Monte o pedalboard na tela, com a controladora e os pedais, e dimensione os cabos antes de comprar.',
+      go: 'Abrir o planner',
+      href: 'https://www.rivusboardplanner.com/',
+      site: 'rivusboardplanner.com',
+      ext: 'Site externo',
+      alt: 'Desenho de um pedalboard visto de cima, com uma controladora, três pedais e o comprimento de cada cabo.'
+    },
+
+    news:   { title: 'O que há de novo', more: 'Todas as versões', href: TIMELINE },
+    lineup: { title: 'Controladoras', more: 'Comparar os quatro', see: 'Ver' },
+    videos: { title: 'Mais no canal', more: 'Todos os vídeos', href: YT },
+    close:  { title: 'Escolha a sua', hot: 'BFMIDI.', primary: 'Comprar', secondary: 'Ver as controladoras' }
+  };
+
+  /* NOVIDADES. A primeira com `feature: true` vai para o destaque grande;
+     as outras, para a grade (no máximo seis na tela). `actions` só vale no
+     destaque; `href` faz o cartão da grade virar link. Datas no formato
+     AAAA-MM-DD. O título do destaque diz o BENEFÍCIO; o número da versão
+     fica na etiqueta (`tag`). */
+  C.news = [
+    { key: 'fw-16-5', feature: true, tag: 'Versão 16.5', date: '2026-12-07',
+      title: 'O efeito liga e desliga sozinho na rampa',
+      text: 'No modo RAMP, a controladora agora liga o efeito antes de a rampa subir e desliga no fim.',
+      shot: '8sw-gallery-5',
+      alt: 'BFMIDI 8SW+ vista em ângulo, com a tela acesa e os anéis de LED coloridos.',
+      actions: [
+        { label: 'Ver o que mudou', href: TIMELINE },
+        { label: 'Atualizar a controladora', href: UPDATER }
+      ] },
+    { key: 'exp-repouso', tag: 'Versão 16.4', date: '2026-12-04',
+      title: 'Repouso no pedal de expressão',
+      text: 'Parou no calcanhar, o efeito desliga. Pisou, ele liga e já responde ao pedal.',
+      href: TIMELINE, img: 'dez-exp', alt: 'Pedal de expressão: parado manda CC 10 com valor 0; pisado, 127.' },
+    { key: 'stomp-timer', tag: 'Versão 16.4', date: '2026-12-04',
+      title: 'Timer no STOMP',
+      text: 'Ligou, ele volta sozinho para OFF em 0,25 a 3 segundos.',
+      href: TIMELINE, img: 'dez-timer', alt: 'Relógio de 3 segundos voltando para OFF.' },
+    { key: 'led-grupos', tag: 'Versão 16.3', date: '2026-12-04',
+      title: 'Grupos de LED no SINGLE',
+      text: 'Até 4 grupos por preset. Cada grupo deixa aceso o último footswitch tocado.',
+      href: TIMELINE, img: 'dez-led', alt: 'Seis anéis de LED em dois grupos, um aceso em cada grupo.' },
+    { key: 'minimalista', tag: 'Versão 15.21', date: '2026-11-24',
+      title: 'Design minimalista na tela',
+      text: 'Um visual novo para a tela da controladora, com um bloco grande por footswitch.',
+      href: TIMELINE, img: 'minimalista', alt: 'Tela da controladora no design minimalista, com seis blocos.' }
+  ];
+
+  /* VÍDEOS do canal BFX TECH, do mais novo para o mais antigo (lista pública
+     do canal em 08/dez/2026). A miniatura é assets/news/yt-<id>.webp. O
+     primeiro vai para o destaque do canal; os quatro seguintes, para a
+     fileira "Mais no canal". */
+  C.videos = [
+    { id: 'qKkGJ3Z4GpM', title: 'BFMiDi & Kemper Player' },
+    { id: '0NwBlisag7U', title: 'Tonex One & BFMiDi' },
+    { id: 'VJpmVTvvbzo', title: 'Tutorial 2 Pedais' },
+    { id: '1b9tBJ_VoVo', title: 'Conhecendo o Aplicativo' },
+    { id: 'dG6ewyOUkLs', title: 'O primeiro Preset' },
+    { id: 'XqIWbzxSCW8', title: 'Primeiros Passos BFMiDi' },
+    { id: 'CjsNmTN-05Q', title: 'Como atualizar a BFMiDi' },
+    { id: 'bwP367JorXg', title: 'Modo LIVE da BFMiDi: os 12 modos de footswitch explicados' }
+  ];
+
+  /* PÁGINA CONTROLADORAS: os quatro modelos lado a lado, na escala real
+     (a largura de cada foto sai de `dimensions.width`). O texto de cada
+     coluna é o `lead` que o modelo já tem no content.js. */
+  C.lineup = {
+    eyebrow: 'Controladoras',
+    head: {
+      title: 'Quatro tamanhos,',
+      hot: 'o mesmo controle.',
+      lead: 'Todas têm tela colorida de 3,5″, anel de LED em cada footswitch, USB HOST, Bluetooth, Wi-Fi e o mesmo app. Muda o número de footswitches, o tamanho e as entradas.'
+    },
+    scale: 'Fotos na mesma escala.',
+    wide: '{w} cm',
+    /* PARA QUEM É cada modelo, pela chave `hash`. Só fatos que o modelo já
+       declara no content.js (footswitches, portas, medidas). Sem a chave, a
+       coluna mostra o `lead` do modelo. */
+    pitch: {
+      '8sw':   'A completa: seis footswitches de preset, mais LIVE MODE e GLOBAL SWITCH dedicados. A única com saída DIN5.',
+      '6sw':   'Seis footswitches num corpo largo e baixo, com a tela ao lado.',
+      'nano':  'Os mesmos seis footswitches num corpo compacto, 8 cm mais estreito que o da 6SW+.',
+      'micro': 'Quatro footswitches no menor corpo da linha. Não tem entradas para expressão e footswitches externos.'
+    },
+    /* A ficha. `presetsSpec` é o rótulo da ficha do modelo de onde sai o
+       número; Saída MIDI e Entradas saem da lista `ports` do modelo. */
+    facts: {
+      switches: 'Footswitches',
+      presets: 'Presets ao alcance do pé', presetsSpec: 'Presets ao alcance do pé',
+      midi: 'Saída MIDI',
+      inputs: 'Entradas', inputsExp: 'Expressão', inputsSw: '2 externos', inputsNone: 'Não tem',
+      size: 'Tamanho',
+      and: ' e '
+    },
+    see: 'Ver', seeModel: ' a {model}',
+    buy: 'Comprar',
+    compare: { text: 'Em dúvida entre duas?', go: 'Comparar os quatro lado a lado', top: 'Comparar os quatro' },
+    newTab: 'abre em nova aba'
+  };
+
+  /* RODAPÉ em colunas. `model: true` lista os modelos; `view` abre uma
+     vista do site; `res` aponta para um link que o content.js já tem em
+     `resources` (pela `key`), para o endereço não ficar em dois lugares. */
+  C.footer = {
+    note: '© BFFX · BFMIDI',
+    end: 'Controladoras MIDI de palco',
+    newTab: 'abre em nova aba',
+    cols: [
+      { title: 'Controladoras', models: true, links: [
+        { label: 'Comparar os quatro', view: 'comparar' }
+      ] },
+      { title: 'Apps e ferramentas', links: [
+        { label: 'BFMiDi Editor', view: 'apps' },
+        { label: 'Editor de Setlist', href: 'setlist/' },
+        { label: 'Atualizador', res: 'updater' },
+        { label: 'Backup View', res: 'backup' },
+        { label: 'Monitor MIDI', res: 'monitor' }
+      ] },
+      { title: 'Suporte', links: [
+        { label: 'Suporte e downloads', view: 'downloads' },
+        { label: 'Manual', res: 'manual' },
+        { label: 'WhatsApp', href: 'https://wa.me/5516992274195', ext: true },
+        { label: 'contato@bfmidi.com.br', href: 'mailto:contato@bfmidi.com.br' },
+        { label: 'Canal no YouTube', res: 'youtube' }
+      ] },
+      { title: 'Loja', links: [
+        { label: 'Comprar', view: 'loja' },
+        { label: 'Loja online', href: 'https://loja.bffx.com.br', ext: true }
+      ] }
+    ]
   };
 })();

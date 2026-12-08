@@ -49,8 +49,12 @@
      (out/2026): Comparar e Comprar. Textos em C.compare e C.store. */
   var EXTRA = [
     { key: 'comparar', eyebrow: C.compare.eyebrow },
-    { key: 'loja',     eyebrow: C.store.eyebrow }
+    { key: 'loja',     eyebrow: C.store.eyebrow },
+    { key: 'inicio',        eyebrow: C.home.eyebrow },
+    { key: 'controladoras', eyebrow: C.lineup.eyebrow }
   ];
+  /* Vistas do SITE que não dependem do modelo aberto: montadas uma vez. */
+  var SITE_ONCE = { inicio: 1, controladoras: 1 };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
@@ -1181,6 +1185,7 @@
   /* Ícones em traço do MENU (out/2026): os itens do menu principal (pela
      `key` de ui.nav.main, mais o Comprar) e o Comparar da faixa de modelos. */
   var NAV_ICONS = {
+    inicio: '<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/>',
     ctrl: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/>',
     apps: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     sup: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/>',
@@ -1376,15 +1381,364 @@
   RENDER.comparar = renderComparar;
   RENDER.loja = renderLoja;
 
+  /* ---------------------------------------- INÍCIO, CONTROLADORAS E RODAPÉ
+     (dez/2026) As duas páginas do SITE que não dependem do modelo aberto, e
+     o rodapé em colunas. Nenhum texto aqui: tudo vem do content.js (`home`,
+     `news`, `videos`, `lineup`, `footer`). Visual em css/inicio.css. Fica num
+     escopo próprio, que recebe em `H` as peças deste arquivo. Os links usam
+     o [data-go] de sempre: 'view:<vista>' e 'model:<índice>'. */
+  var SITE_PAGES = (function (H) {
+    var C = H.C, MODELS = H.MODELS, esc = H.esc;
+    var HM = C.home, LN = C.lineup;
+
+    /* ------------------------------------------------------------------ util */
+
+    function extAttrs() { return ' target="_blank" rel="noopener noreferrer"'; }
+    function newTab(txt) { return '<span class="sr-only"> (' + esc(txt || HM.newTab) + ')</span>'; }
+    function arrow(ext) { return H.shopSvg(ext ? 'out' : 'go', 'ini-arrow'); }
+
+    /* '2026-12-07' -> '7 de dezembro'. A data é do calendário, sem fuso. */
+    function dateText(iso) {
+      var p = String(iso || '').split('-');
+      if (p.length !== 3) return '';
+      try {
+        var opts = { day: 'numeric', month: 'long', timeZone: 'UTC' };
+        if (+p[0] !== new Date().getFullYear()) opts.year = 'numeric';
+        return new Intl.DateTimeFormat('pt-BR', opts).format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])));
+      } catch (e) { return p[2] + '/' + p[1] + '/' + p[0]; }
+    }
+    function meta(n) {
+      return '<p class="ini-meta">' + (n.tag ? '<span class="pg-tag">' + esc(n.tag) + '</span>' : '') +
+        (n.date ? '<time datetime="' + esc(n.date) + '">' + esc(dateText(n.date)) + '</time>' : '') + '</p>';
+    }
+
+    /* Um link do content.js original, pela `key` (Atualizador, Manual…). */
+    function resLink(key) {
+      for (var i = 0; i < H.RES.length; i++) {
+        var links = H.RES[i].links || [];
+        for (var j = 0; j < links.length; j++) if (links[j].key === key) return links[j];
+      }
+      return null;
+    }
+
+    function ytUrl(id) { return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); }
+    var PLAY = '<span class="ini-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.6v12.8a.6.6 0 0 0 .92.5l10-6.4a.6.6 0 0 0 0-1l-10-6.4a.6.6 0 0 0-.92.5Z"/></svg></span>';
+
+    /* ------------------------------------------- a fileira dos quatro modelos
+       Cada modelo é uma coluna. A foto fica em pé no chão comum, com a largura
+       que a medida real pede: a mais larga (6SW+, 26 cm) ocupa a coluna
+       inteira e as outras, a fração delas. O recorte do corpo dentro do
+       arquivo é o mesmo da visão geral (HOME_MEDIA do main.js). */
+    var WIDEST = MODELS.reduce(function (max, m) { return Math.max(max, (m.dimensions && m.dimensions.width) || 0); }, 0);
+
+    function pedal(m, full) {
+      var g = H.HOME_MEDIA[m.shot] || { w: 3, h: 2, body: [0, 0, 0, 0] }, b = g.body;
+      var ar = (g.w * (100 - b[0] - b[1])) / (g.h * (100 - b[2] - b[3]));
+      var rel = m.dimensions && WIDEST ? m.dimensions.width / WIDEST : 1;
+      return '<span class="ln-stage" style="--ln-rel:' + rel.toFixed(4) + '">' +
+        '<span class="ln-body" style="--ln-ar:' + ar.toFixed(4) +
+          ';--crop-l:' + b[0] + ';--crop-r:' + b[1] + ';--crop-t:' + b[2] + ';--crop-b:' + b[3] + '">' +
+          '<img src="assets/' + esc(m.shot) + '-sm.webp" srcset="assets/' + esc(m.shot) + '-xs.webp 400w, assets/' + esc(m.shot) + '-sm.webp 800w"' +
+            ' sizes="' + (full ? '(max-width: 800px) 44vw, 19vw' : '(max-width: 600px) 38vw, 17vw') + '" alt=""' +
+            (full ? '' : ' loading="lazy"') + ' decoding="async">' +
+        '</span></span>';
+    }
+
+    /* Versão curta (Início): a coluna inteira é o link do modelo. */
+    function lineupShort() {
+      return '<ul class="ln ln--short" role="list">' + MODELS.map(function (m, i) {
+        var price = H.priceOf(m);
+        return '<li class="ln-col"><a class="ln-link pg-card" href="#' + esc(m.hash) + '" data-go="model:' + i + '">' +
+          pedal(m) +
+          '<span class="ln-name">' + esc(m.tab) + '</span>' +
+          '<span class="ln-note">' + esc(H.noteText(m)) + '</span>' +
+          (price ? '<span class="ln-price">' + esc(price) + '</span>' : '') +
+          '<span class="ln-see">' + esc(HM.lineup.see) + arrow(false) + '</span>' +
+        '</a></li>';
+      }).join('') + '</ul>';
+    }
+
+    /* O que a lista `ports` do modelo diz, em palavras. */
+    function hasPort(m, k) { return (m.ports || []).indexOf(k) >= 0; }
+    function midiOut(m) {
+      var F = LN.facts, out = ['din5', 'trs'].filter(function (k) { return hasPort(m, k); })
+        .map(function (k) { return (C.ports[k] && C.ports[k].tag) || k; });
+      return out.length ? out.join(F.and) : F.inputsNone;
+    }
+    function inputs(m) {
+      var F = LN.facts, out = [];
+      if (hasPort(m, 'exp')) out.push(F.inputsExp);
+      if (hasPort(m, 'dualSw')) out.push(F.inputsSw);
+      return out.length ? out.join(F.and) : F.inputsNone;
+    }
+    function fact(label, value) { return '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>'; }
+
+    /* Versão completa (página Controladoras). */
+    function lineupFull() {
+      var F = LN.facts;
+      return '<ul class="ln ln--full" role="list">' + MODELS.map(function (m, i) {
+        var price = H.priceOf(m), buy = m.buy && m.buy.primary, shop = buy && buy.href && buy.href !== '#';
+        var pitch = (LN.pitch && LN.pitch[m.hash]) || m.lead;
+        var wide = m.dimensions ? LN.wide.replace('{w}', m.dimensions.width) : '';
+        var brand = m.id.slice(0, m.id.length - m.tab.length);
+        return '<li class="ln-col">' +
+          '<a class="ln-photo" href="#' + esc(m.hash) + '" data-go="model:' + i + '" tabindex="-1" aria-hidden="true">' + pedal(m, true) +
+            (wide ? '<span class="ln-w" style="--ln-rel:' + (m.dimensions.width / WIDEST).toFixed(4) + '"><span>' + esc(wide) + '</span></span>' : '') +
+          '</a>' +
+          '<h3 class="ln-name">' + (brand ? '<span class="ln-name__b">' + esc(brand) + '</span>' : '') + esc(m.tab) + '</h3>' +
+          (pitch ? '<p class="ln-lead">' + esc(pitch) + '</p>' : '') +
+          '<dl class="ln-facts">' +
+            fact(F.switches, String(m.switches)) +
+            fact(F.presets, H.specOf(m, F.presetsSpec)) +
+            fact(F.midi, midiOut(m)) +
+            fact(F.inputs, inputs(m)) +
+            fact(F.size, H.sizeOf(m)) +
+          '</dl>' +
+          (price ? '<p class="ln-price pg-readout">' + esc(price) + '</p>' : '') +
+          '<div class="ln-go">' +
+            '<a class="pg-ghost" href="#' + esc(m.hash) + '" data-go="model:' + i + '"><span>' + esc(LN.see) +
+              '<span class="ln-go__m">' + esc(LN.seeModel.replace('{model}', m.tab)) + '</span></span></a>' +
+            (shop ? '<a class="pg-cta" href="' + esc(buy.href) + '"' + extAttrs() + '>' + esc(LN.buy) +
+              '<span class="sr-only"> ' + esc(m.id) + '</span>' + newTab(LN.newTab) + '</a>' : '') +
+          '</div>' +
+        '</li>';
+      }).join('') + '</ul>';
+    }
+
+    /* --------------------------------------------------- os quatro destaques */
+
+    function tileFeature(n) {
+      var acts = (n.actions || []).map(function (a, i) {
+        return '<a class="pg-ghost" href="' + esc(a.href) + '"' + extAttrs() + '>' +
+          esc(a.label) + arrow(true) + newTab() + '</a>';
+      }).join('');
+      return '<article class="ini-tile ini-feat pg-card" style="--c:var(--led-usb)">' +
+        '<div class="ini-feat__media bf-stage" style="--stage-w:78%;--stage-base:90%;--stage-mid:52%">' +
+          '<i class="bf-stage__key" aria-hidden="true"></i><i class="bf-stage__rim" aria-hidden="true"></i><i class="bf-stage__floor" aria-hidden="true"></i>' +
+          '<img src="assets/' + esc(n.shot) + '.webp" srcset="assets/' + esc(n.shot) + '-sm.webp 800w, assets/' + esc(n.shot) + '.webp 1600w"' +
+            ' sizes="(max-width: 860px) 92vw, 45vw" alt="' + esc(n.alt || '') + '" fetchpriority="high">' +
+        '</div>' +
+        '<div class="ini-feat__body">' +
+          meta(n) +
+          '<h3 class="ini-feat__t">' + esc(n.title) + '</h3>' +
+          '<p class="ini-tile__p">' + esc(n.text) + '</p>' +
+          '<div class="ini-tile__go">' + acts + '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function tileChannel() {
+      var K = HM.channel, v = (C.videos || [])[0];
+      return '<article class="ini-tile ini-yt pg-card" style="--c:var(--led-doc)">' +
+        (v ? '<a class="ini-thumb" href="' + esc(ytUrl(v.id)) + '"' + extAttrs() + '>' +
+          '<img src="assets/news/yt-' + esc(v.id) + '-lg.webp" srcset="assets/news/yt-' + esc(v.id) + '.webp 640w, assets/news/yt-' + esc(v.id) + '-lg.webp 1280w"' +
+            ' sizes="(max-width: 860px) 92vw, 32vw" alt="" decoding="async">' + PLAY +
+          '<span class="sr-only">' + esc(K.watch) + ': ' + esc(v.title) + '</span>' + newTab() + '</a>' : '') +
+        '<div class="ini-tile__body">' +
+          '<h3 class="ini-tile__t">' + esc(K.title) + '</h3>' +
+          '<p class="ini-tile__p">' + esc(K.text) + '</p>' +
+          (v ? '<p class="ini-meta"><span class="pg-tag">' + esc(K.latest) + '</span><span>' + esc(v.title) + '</span></p>' : '') +
+          '<div class="ini-tile__go"><a class="pg-ghost" href="' + esc(K.href) + '"' + extAttrs() + '>' + esc(K.go) + arrow(true) + newTab() + '</a></div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function tileApps() {
+      var K = HM.apps;
+      return '<article class="ini-tile ini-apps pg-card" style="--c:var(--led-midi)">' +
+        '<div class="ini-tile__body">' +
+          '<h3 class="ini-tile__t">' + esc(K.title) + '</h3>' +
+          '<p class="ini-tile__p">' + esc(K.text) + '</p>' +
+          '<p class="ini-meta ini-apps__plat">' + esc(K.platforms.join(' · ')) + '</p>' +
+          '<div class="ini-tile__go"><a class="pg-ghost" href="#apps" data-go="view:apps">' + esc(K.go) + arrow(false) + '</a></div>' +
+        '</div>' +
+        '<div class="ini-apps__media" role="img" aria-label="' + esc(K.alt) + '">' +
+          '<span class="ini-apps__desk"><img src="assets/apps/editor-mac-live-720.webp" srcset="assets/apps/editor-mac-live-720.webp 720w, assets/apps/editor-mac-live.webp 1440w" sizes="(max-width: 860px) 80vw, 26vw" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="ini-apps__phone"><img src="assets/apps/editor-iphone-preset-300.webp" alt="" loading="lazy" decoding="async"></span>' +
+        '</div>' +
+      '</article>';
+    }
+
+    /* O desenho do Rivus é autoral: um pedalboard visto de cima, com uma
+       controladora, três pedais e o comprimento de cada cabo. Não usa imagem
+       nem marca do site deles. */
+    function boardArt() {
+      function pedalBox(x, y, c) {
+        return '<g transform="translate(' + x + ' ' + y + ')">' +
+          '<rect class="rv-pedal" width="74" height="104" rx="9"/>' +
+          '<rect width="74" height="7" rx="3.5" fill="' + c + '"/>' +
+          '<circle class="rv-knob" cx="22" cy="32" r="8"/><circle class="rv-knob" cx="52" cy="32" r="8"/>' +
+          '<circle class="rv-foot" cx="37" cy="78" r="11"/></g>';
+      }
+      function len(x, y, t) {
+        return '<g transform="translate(' + x + ' ' + y + ')"><rect class="rv-tag" x="-36" y="-15" width="72" height="30" rx="4"/>' +
+          '<text class="rv-tag-t" y="7" text-anchor="middle">' + t + '</text></g>';
+      }
+      var foots = '';
+      for (var i = 0; i < 6; i++) foots += '<circle class="rv-foot" cx="' + (34 + (i % 3) * 66) + '" cy="' + (i < 3 ? 26 : 74) + '" r="9"/>';
+      return '<svg class="ini-rivus__art" viewBox="0 0 560 330" aria-hidden="true">' +
+        '<rect class="rv-board" x="14" y="14" width="532" height="302" rx="20"/>' +
+        '<path class="rv-rail" d="M34 66h492M34 132h492M34 198h492M34 264h492"/>' +
+        /* controladora -> pedal 1 -> pedal 2 -> pedal 3 -> controladora */
+        '<path class="rv-cable" d="M150 246C70 246 56 110 102 96"/>' +
+        '<path class="rv-cable" d="M176 100c14 40 50 40 64 0"/>' +
+        '<path class="rv-cable" d="M314 100c22 44 66 44 88 0"/>' +
+        '<path class="rv-cable" d="M476 100c62 14 58 146-126 146"/>' +
+        pedalBox(102, 40, 'var(--led-live)') + pedalBox(240, 40, 'var(--led-presets)') + pedalBox(402, 40, 'var(--led-input)') +
+        '<g transform="translate(150 196)"><rect class="rv-ctrl" width="200" height="100" rx="12"/>' + foots +
+          '<rect class="rv-screen" x="62" y="38" width="76" height="24" rx="4"/></g>' +
+        len(74, 176, '30 cm') + len(208, 140, '15 cm') + len(358, 142, '20 cm') + len(500, 190, '40 cm') +
+      '</svg>';
+    }
+
+    function tileRivus() {
+      var K = HM.rivus;
+      return '<article class="ini-tile ini-rivus pg-card" style="--c:var(--led-usb)">' +
+        '<div class="ini-tile__body">' +
+          '<h3 class="ini-tile__t">' + esc(K.title) + '</h3>' +
+          '<p class="ini-tile__p">' + esc(K.text) + '</p>' +
+          '<p class="ini-meta"><span class="pg-tag">' + esc(K.ext) + '</span><span>' + esc(K.site) + '</span></p>' +
+          '<div class="ini-tile__go"><a class="pg-ghost" href="' + esc(K.href) + '"' + extAttrs() + '>' + esc(K.go) + arrow(true) + newTab() + '</a></div>' +
+        '</div>' +
+        '<div class="ini-rivus__media pg-well" role="img" aria-label="' + esc(K.alt) + '">' + boardArt() + '</div>' +
+      '</article>';
+    }
+
+    /* ----------------------------------------------------------- as seções */
+
+    function secHead(id, S, link) {
+      return '<div class="ini-sec__head"><h3 class="ini-sec__t" id="' + id + '">' + esc(S.title) + '</h3>' + (link || '') + '</div>';
+    }
+    function moreLink(S) {
+      return '<a class="ini-more" href="' + esc(S.href) + '"' + extAttrs() + '>' + esc(S.more) + arrow(true) + newTab() + '</a>';
+    }
+
+    function secNews(list) {
+      if (!list.length) return '';
+      return '<section class="ini-sec" aria-labelledby="ini-news-t">' + secHead('ini-news-t', HM.news, moreLink(HM.news)) +
+        '<ul class="ini-news" role="list">' + list.slice(0, 6).map(function (n) {
+          var open = n.href ? '<a class="ini-new" href="' + esc(n.href) + '"' + extAttrs() + '>' : '<div class="ini-new">';
+          return '<li>' + open +
+            '<span class="ini-new__img pg-well"><img src="assets/news/' + esc(n.img) + '.webp" alt="' + esc(n.alt || '') + '" loading="lazy" decoding="async"></span>' +
+            '<span class="ini-new__b">' + meta(n) +
+            '<span class="ini-new__t" role="heading" aria-level="4">' + esc(n.title) + '</span>' +
+            '<span class="ini-new__p">' + esc(n.text) + '</span></span>' +
+            (n.href ? newTab() + '</a>' : '</div>') +
+          '</li>';
+        }).join('') + '</ul></section>';
+    }
+
+    function secLineup() {
+      return '<section class="ini-sec" aria-labelledby="ini-line-t">' +
+        secHead('ini-line-t', HM.lineup, '<a class="ini-more" href="#comparar" data-go="view:comparar">' + esc(HM.lineup.more) + arrow(false) + '</a>') +
+        lineupShort() + '</section>';
+    }
+
+    function secCompat() {
+      var K = C.buy && C.buy.compat;
+      if (!K) return '';
+      return '<section class="ini-compat" aria-labelledby="ini-compat-t">' +
+        '<div class="ini-compat__txt"><h3 class="ini-sec__t" id="ini-compat-t">' + esc(K.title) + '</h3>' +
+          '<p class="ini-tile__p">' + esc(K.text) + '</p></div>' +
+        '<ul class="ini-compat__list" role="list">' + K.brands.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
+      '</section>';
+    }
+
+    function secVideos() {
+      var list = (C.videos || []).slice(1, 5);
+      if (!list.length) return '';
+      return '<section class="ini-sec" aria-labelledby="ini-vid-t">' + secHead('ini-vid-t', HM.videos, moreLink(HM.videos)) +
+        '<ul class="ini-vids" role="list">' + list.map(function (v) {
+          return '<li><a class="ini-vid" href="' + esc(ytUrl(v.id)) + '"' + extAttrs() + '>' +
+            '<span class="ini-thumb"><img src="assets/news/yt-' + esc(v.id) + '.webp" alt="" loading="lazy" decoding="async">' + PLAY + '</span>' +
+            '<span class="ini-vid__t">' + esc(v.title) + '</span>' + newTab() + '</a></li>';
+        }).join('') + '</ul></section>';
+    }
+
+    function secClose() {
+      var K = HM.close;
+      return '<section class="ini-close pg-card" style="--c:var(--orange)" aria-labelledby="ini-close-t">' +
+        '<h3 class="ini-close__t" id="ini-close-t">' + esc(K.title) + ' <span>' + esc(K.hot) + '</span></h3>' +
+        '<div class="ini-tile__go">' +
+          '<a class="pg-ghost" href="#controladoras" data-go="view:controladoras">' + esc(K.secondary) + '</a>' +
+          '<a class="pg-cta" href="#comprar" data-go="view:loja">' + esc(K.primary) + arrow(false) + '</a>' +
+        '</div></section>';
+    }
+
+    /* ----------------------------------------------------------- as páginas */
+
+    function inicio() {
+      var news = C.news || [];
+      var feat = news.filter(function (n) { return n.feature; })[0] || news[0];
+      var rest = news.filter(function (n) { return n !== feat; });
+      return '<div class="panel-inner pg"><div class="ini">' +
+        '<div class="ini-top">' +
+          H.pgHead({ id: 'inicio-title', title: HM.head.title, hot: HM.head.hot, lead: HM.head.lead }) +
+          '<div class="ini-top__go">' +
+            '<a class="pg-cta" href="#controladoras" data-go="view:controladoras">' + esc(HM.toLineup) + arrow(false) + '</a>' +
+          '</div>' +
+        '</div>' +
+        '<section class="ini-mosaic" aria-label="' + esc(HM.mosaic) + '">' +
+          (feat ? tileFeature(feat) : '') + tileChannel() + tileApps() + tileRivus() +
+        '</section>' +
+        secLineup() + secCompat() + secNews(rest) + secVideos() + secClose() +
+      '</div></div>';
+    }
+
+    function controladoras() {
+      return '<div class="panel-inner pg"><div class="lnp">' +
+        '<div class="lnp-top">' +
+          H.pgHead({ id: 'controladoras-title', title: LN.head.title, hot: LN.head.hot, lead: LN.head.lead }) +
+          '<p class="lnp-top__go"><span>' + esc(LN.scale) + '</span>' +
+            '<a class="ini-more" href="#comparar" data-go="view:comparar">' + esc(LN.compare.top) + arrow(false) + '</a></p>' +
+        '</div>' +
+        lineupFull() +
+        '<p class="lnp-cmp"><span>' + esc(LN.compare.text) + '</span> ' +
+          '<a class="pg-ghost" href="#comparar" data-go="view:comparar">' + esc(LN.compare.go) + arrow(false) + '</a></p>' +
+      '</div></div>';
+    }
+
+    /* -------------------------------------------------------------- rodapé */
+
+    /* O endereço de cada vista do site (o mesmo mapa do SITE_ROUTE). */
+    var VIEW_HASH = { inicio: 'inicio', controladoras: 'controladoras', comparar: 'comparar', apps: 'apps', downloads: 'suporte', manual: 'manual', loja: 'comprar' };
+
+    function footer(el) {
+      var F = C.footer;
+      if (!el || !F) return;
+      function item(l) {
+        var r = l.res ? resLink(l.res) : null;
+        var href = r ? r.href : l.href;
+        if (l.view) return '<a href="#' + esc(VIEW_HASH[l.view] || l.view) + '" data-go="view:' + esc(l.view) + '">' + esc(l.label) + '</a>';
+        var ext = l.ext || /^https?:/.test(href || '');
+        return '<a href="' + esc(href || '#') + '"' + (ext ? extAttrs() : '') + '>' + esc(l.label) + (ext ? newTab(F.newTab) : '') + '</a>';
+      }
+      el.innerHTML = '<div class="ft-cols">' + F.cols.map(function (col) {
+        var links = (col.models ? MODELS.map(function (m, i) {
+          return '<li><a href="#' + esc(m.hash) + '" data-go="model:' + i + '">' + esc(m.id) + '</a></li>';
+        }) : []).concat((col.links || []).map(function (l) { return '<li>' + item(l) + '</li>'; }));
+        return '<nav class="ft-col" aria-label="' + esc(col.title) + '"><h2 class="ft-col__t">' + esc(col.title) + '</h2><ul role="list">' + links.join('') + '</ul></nav>';
+      }).join('') + '</div>' +
+      '<div class="ft-end"><p>' + esc(F.note) + '</p><p>' + esc(F.end) + '</p></div>';
+    }
+
+    return { inicio: inicio, controladoras: controladoras, footer: footer };
+  })({ C: C, MODELS: MODELS, esc: esc, pgHead: pgHead, priceOf: priceOf, thumbTag: thumbTag,
+    noteText: noteText, sizeOf: sizeOf, specOf: specOf, icon: icon, shopSvg: shopSvg, HOME_MEDIA: HOME_MEDIA, RES: RES });
+  RENDER.inicio = SITE_PAGES.inicio;
+  RENDER.controladoras = SITE_PAGES.controladoras;
+  SITE_PAGES.footer($('#site-footer'));
+
   /* O painel é remontado só quando MUDA o modelo que ele está mostrando — o
      atributo é a memória disso. Sem ele, cada ida e volta pelas seções
      recriaria as <img> e devolveria o piscar que o HOME evita. */
   function ensurePanel(key, mi) {
     var el = panels[key];
     if (!el || !RENDER[key] || key === 'apps') return;
-    if (el.getAttribute('data-for') === String(mi)) return;
+    var forKey = SITE_ONCE[key] ? 'site' : String(mi);
+    if (el.getAttribute('data-for') === forKey) return;
     el.innerHTML = RENDER[key](MODELS[mi]);
-    el.setAttribute('data-for', String(mi));
+    el.setAttribute('data-for', forKey);
     el.scrollTop = 0;
   }
 
@@ -1414,7 +1768,13 @@
   var mstrip = $('#mstrip'), msec = $('#msec'), brand = $('.mnav__brand');
   var SECS = [{ key: 'home', label: C.ui.overview }].concat(SUB.filter(function (s) { return s.menu !== false; }));
 
-  function viewHref(mi, view) { return '#' + MODELS[mi].hash + (view && view !== 'home' ? '/' + view : ''); }
+  var SITE_ROUTE = { inicio: 'inicio', controladoras: 'controladoras', comparar: 'comparar', apps: 'apps', downloads: 'suporte', manual: 'manual', loja: 'comprar' };
+  function viewHref(mi, view) {
+    if (SITE_ROUTE[view]) return '#' + SITE_ROUTE[view];
+    return '#' + MODELS[mi].hash + (view && view !== 'home' ? '/' + view : '');
+  }
+  /* O que vai para a barra de endereço: o Início é o endereço puro. */
+  function viewUrl(mi, view) { return view === 'inicio' ? location.pathname + location.search : viewHref(mi, view); }
   /* DENTRO de um modelo: a visão geral e as vistas de `sub` (INFO, IN/OUT,
      a compra dele). É onde as seções aparecem e onde o Comprar leva à
      compra daquele modelo; fora (Apps, Suporte, Manual, Comparar, Comprar),
@@ -1439,7 +1799,7 @@
     }).join('');
     mnavBuy.innerHTML = icon('buy') + '<span>' + esc(NAV.buy) + '</span>';
     mbar.setAttribute('aria-label', NAV.label);
-    mbar.innerHTML = NAV.main.concat([{ key: 'buy', short: NAV.buy }]).map(function (it) {
+    mbar.innerHTML = NAV.main.filter(function (it) { return it.bar !== false; }).concat([{ key: 'buy', short: NAV.buy }]).map(function (it) {
       return '<a class="mbar__item" ' + navAttrs(it) + ' data-key="' + esc(it.key) + '">' + icon(it.key) + '<span>' + esc(it.short) + '</span></a>';
     }).join('');
     mstrip.setAttribute('aria-label', NAV.models);
@@ -1463,9 +1823,9 @@
     var area = areaOf(view), own = inModel(view), buyView = view === 'comprar' || view === 'loja';
     var root = document.documentElement;
     function cur(el, on) { if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); }
-    root.setAttribute('data-area', area);
+    root.setAttribute('data-area', view === 'controladoras' ? 'lineup' : area);
     if (own) root.setAttribute('data-sec', ''); else root.removeAttribute('data-sec');
-    if (brand) brand.href = viewHref(mi, 'home');
+    if (brand) brand.href = viewHref(mi, 'inicio');
     mnavMain.querySelectorAll('.mnav__item').forEach(function (a) {
       var it = NAV.main.find(function (x) { return x.key === a.getAttribute('data-key'); }) || {};
       if (it.href) return;
@@ -1484,7 +1844,7 @@
       a.href = key === 'buy' ? mnavBuy.getAttribute('href') : viewHref(mi, it.view);
       cur(a, buyView ? key === 'buy' : key === area);
     });
-    mstrip.hidden = area !== 'ctrl';
+    mstrip.hidden = area !== 'ctrl' || view === 'controladoras';
     mstrip.querySelectorAll('.mstrip__card').forEach(function (a, i) { cur(a, i === mi && view !== 'comparar'); });
     var cmp = mstrip.querySelector('.mstrip__cmp');
     cmp.href = viewHref(mi, 'comparar');
@@ -1516,9 +1876,10 @@
     var helpDialog = $('#ajuda-dialog');
     if (view !== 'apps' && helpDialog && helpDialog.open) helpDialog.close();
     markNav(mi, view);
+    document.documentElement.removeAttribute('data-boot');
     /* O h1 mora fora dos painéis e acompanha a vista: o mesmo texto do
        document.title, sem o " | BFFX". */
-    heroH1b.textContent = special ? eyebrowOf(view) + ' — BFMIDI'
+    heroH1b.textContent = view === 'inicio' ? C.home.h1 : special ? eyebrowOf(view) + ' — BFMIDI'
       : view === 'home' ? m.id : m.id + ' · ' + eyebrowOf(view);
     if (heroWordmark.textContent !== m.h1[1]) {
       heroWordmark.textContent = m.h1[1];
@@ -1545,10 +1906,10 @@
        INFO abria o Comprar rolado pela metade, e a HOME abria descida. O
        foco não se mexe (quem clicou continua no item que clicou). */
     if (!first) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.title = (special ? eyebrowOf(view) + ' — BFMIDI'
+    document.title = (view === 'inicio' ? C.home.h1 : special ? eyebrowOf(view) + ' — BFMIDI'
       : view === 'home' ? m.id + ' — Controladoras MIDI de palco'
       : m.id + ' · ' + eyebrowOf(view)) + ' | BFFX';
-    if (!first && window.history && history.replaceState) history.replaceState(null, '', viewHref(mi, view));
+    if (!first && window.history && history.replaceState) history.replaceState(null, '', viewUrl(mi, view));
     if (!first && live) live.textContent = special ? eyebrowOf(view) : m.id + (view === 'home' ? ' selecionado.' : ' · ' + eyebrowOf(view));
   }
 
@@ -1600,20 +1961,24 @@
   });
   /* Esc fora da HOME volta à visão geral do modelo aberto. */
   document.addEventListener('keydown', function (event) {
-    if (event.key !== 'Escape' || curView === 'home' || document.querySelector('dialog[open]')) return;
+    if (event.key !== 'Escape' || curView === 'home' || !inModel(curView) || document.querySelector('dialog[open]')) return;
     apply(curModel, 'home');
     focusModel();
   });
   /* Hash sem modelo conhecido (o #panels do "Pular", um âncora qualquer)
      devolve null e é ignorado; hash vazio é a HOME do primeiro modelo. O
      antigo #<modelo>/software (painel que saiu) abre os Apps. */
+  var SITE_HASH = { inicio: 'inicio', controladoras: 'controladoras', comparar: 'comparar', apps: 'apps', software: 'apps',
+    suporte: 'downloads', downloads: 'downloads', manual: 'manual', comprar: 'loja', loja: 'loja' };
   function fromHash() {
     var parts = (location.hash || '').slice(1).toLowerCase().split('/');
-    if (!parts[0]) return { model: 0, view: 'home' };
+    var keep = curModel >= 0 ? curModel : 0;
+    if (!parts[0]) return { model: keep, view: 'inicio' };
+    if (SITE_HASH[parts[0]]) return { model: keep, view: SITE_HASH[parts[0]] };
     var model = MODELS.findIndex(function (m) { return m.hash === parts[0]; });
     if (model < 0) return null;
     if (parts[1] === 'software') parts[1] = 'apps';
-    return { model: model, view: isView(parts[1]) ? parts[1] : 'home' };
+    return { model: model, view: isView(parts[1]) && !SITE_ONCE[parts[1]] ? parts[1] : 'home' };
   }
   window.addEventListener('hashchange', function () { var state = fromHash(); if (state) apply(state.model, state.view); });
 
@@ -1624,8 +1989,9 @@
   document.querySelectorAll('[data-copy]').forEach(function (el) { var copy = C.ui && C.ui[el.getAttribute('data-copy')]; if (copy) el.textContent = copy; });
   buildNav();
 
-  var start = fromHash() || { model: 0, view: 'home' };
+  var start = fromHash() || { model: 0, view: 'inicio' };
   apply(start.model, start.view);
+  if (history.replaceState && location.hash && viewUrl(start.model, start.view) !== location.hash) history.replaceState(null, '', viewUrl(start.model, start.view));
   /* O link antigo #<modelo>/software abre os Apps e já corrige o endereço. */
   if (/\/software$/i.test(location.hash) && history.replaceState) history.replaceState(null, '', '#' + MODELS[start.model].hash + '/apps');
 })();
