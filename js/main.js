@@ -1655,6 +1655,26 @@
         }).join('') + '</ul></section>';
     }
 
+    /* A chamada para o canal (imagem do dono, 08/dez/2026): logo do YouTube,
+       "Inscreva-se no YouTube", o fio azul, o nome do canal e o botão. O
+       vermelho é a cor da MARCA do YouTube (como o verde do WhatsApp). */
+    function secSubscribe() {
+      var S = HM.subscribe;
+      if (!S) return '';
+      return '<section class="ini-sub pg-card" aria-labelledby="ini-sub-t">' +
+        '<svg class="ini-sub__logo" viewBox="0 0 68 48" aria-hidden="true" focusable="false">' +
+          '<path fill="#f03" d="M66.5 7.5a8.5 8.5 0 0 0-6-6C55.2 0 34 0 34 0S12.800 0 7.500 1.500a8.500 8.500 0 0 0-6 6C0 12.800 0 24 0 24s0 11.200 1.500 16.500a8.500 8.500 0 0 0 6 6C12.800 48 34 48 34 48s21.200 0 26.500-1.500a8.500 8.500 0 0 0 6-6C68 35.200 68 24 68 24s0-11.200-1.500-16.500z"/>' +
+          '<path fill="#fff" d="M27 34.300 45 24 27 13.700z"/></svg>' +
+        '<div class="ini-sub__txt">' +
+          '<h3 class="ini-sub__t" id="ini-sub-t">' + esc(S.title) + ' <span>' + esc(S.hot) + '</span></h3>' +
+          '<i class="ini-sub__bar" aria-hidden="true"></i>' +
+          '<p class="ini-sub__ch">' + esc(S.pre) + ' <b>' + esc(S.handle) + '</b></p>' +
+          '<p class="ini-sub__d">' + esc(S.text) + '</p>' +
+        '</div>' +
+        '<a class="pg-cta ini-sub__go" href="' + esc(S.href) + '"' + extAttrs() + '>' + esc(S.cta) + arrow(true) + newTab() + '</a>' +
+      '</section>';
+    }
+
     function secClose() {
       var K = HM.close;
       return '<section class="ini-close pg-card" style="--c:var(--orange)" aria-labelledby="ini-close-t">' +
@@ -1681,7 +1701,7 @@
         '<section class="ini-mosaic" aria-label="' + esc(HM.mosaic) + '">' +
           (feat ? tileFeature(feat) : '') + tileChannel() + tileApps() + tileRivus() +
         '</section>' +
-        secLineup() + secCompat() + secNews(rest) + secVideos() + secClose() +
+        secLineup() + secCompat() + secNews(rest) + secVideos() + secSubscribe() + secClose() +
       '</div></div>';
     }
 

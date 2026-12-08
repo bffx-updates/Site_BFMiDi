@@ -826,6 +826,10 @@ window.BF_CONTENT = (function () {
     news:   { title: 'O que há de novo', more: 'Todas as versões', href: TIMELINE },
     lineup: { title: 'Controladoras', more: 'Comparar os quatro', see: 'Ver' },
     videos: { title: 'Mais no canal', more: 'Todos os vídeos', href: YT },
+    /* A chamada para se inscrever no canal (o ?sub_confirmation=1 abre o
+       YouTube já com a pergunta "Inscrever-se?"). */
+    subscribe: { title: 'Inscreva-se', hot: 'no YouTube', pre: 'no canal', handle: '@BFXTECH-C2Z',
+                 text: 'Tutoriais de BFMiDi na prática', cta: 'Inscrever-se', href: YT + '?sub_confirmation=1' },
     close:  { title: 'Escolha a sua', hot: 'BFMIDI.', primary: 'Comprar', secondary: 'Ver as controladoras' }
   };
 

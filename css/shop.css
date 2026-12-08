@@ -91,21 +91,21 @@
     radial-gradient(ellipse 20% 26% at 84% 60%, #3d8bff1f 0%, transparent 70%),
     radial-gradient(ellipse 20% 26% at 16% 62%, #3d8bff1a 0%, transparent 72%);
 }
-/* O feixe âmbar vindo de cima, com os raios de poeira da vitrine dos
+/* O feixe frio vindo de cima, com os raios de poeira da vitrine dos
    Apps. Só gradiente: zero blur. */
 #panel-comprar .shop-light--beam {
   --bw: 42deg;
   --b0: calc(180deg - var(--bw) / 2);
   background:
-    radial-gradient(ellipse 26% 9% at 50% 22%, #ffc48a26 0%, transparent 70%),
-    repeating-conic-gradient(from var(--b0) at 50% -30%, #ffd9b000 0deg 1.1deg, #ffd9b00d 1.1deg 1.6deg, #ffd9b000 1.6deg 2.9deg),
+    radial-gradient(ellipse 26% 9% at 50% 22%, #b4d6ff26 0%, transparent 70%),
+    repeating-conic-gradient(from var(--b0) at 50% -30%, #d6e8ff00 0deg 1.1deg, #d6e8ff0d 1.1deg 1.6deg, #d6e8ff00 1.6deg 2.9deg),
     conic-gradient(from var(--b0) at 50% -30%,
       transparent 0deg,
-      #ffae6a14 calc(var(--bw) * .184),
-      #ffc48a30 calc(var(--bw) * .368),
-      #ffd3a242 calc(var(--bw) * .5),
-      #ffc48a30 calc(var(--bw) * .632),
-      #ffae6a14 calc(var(--bw) * .816),
+      #9cc8fb14 calc(var(--bw) * .184),
+      #b4d6ff30 calc(var(--bw) * .368),
+      #cfe4ff42 calc(var(--bw) * .5),
+      #b4d6ff30 calc(var(--bw) * .632),
+      #9cc8fb14 calc(var(--bw) * .816),
       transparent var(--bw));
   -webkit-mask-image:
     linear-gradient(180deg, #0000 0%, #000 14%, #000 58%, transparent 96%),
@@ -130,8 +130,8 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 38% 4.5% at 50% 88.5%, #000000c2 0%, #00000066 48%, transparent 74%),
-    radial-gradient(ellipse 52% 11% at 50% 89.5%, #ff8a3d4d 0%, #ff8a3d1a 46%, transparent 72%),
-    linear-gradient(90deg, transparent 6%, #a6bedd1c 30%, #ffc48a33 50%, #a6bedd1c 70%, transparent 94%) 0 89% / 100% 1px no-repeat;
+    radial-gradient(ellipse 52% 11% at 50% 89.5%, #3ba0f24d 0%, #3ba0f21a 46%, transparent 72%),
+    linear-gradient(90deg, transparent 6%, #a6bedd1c 30%, #b4d6ff33 50%, #a6bedd1c 70%, transparent 94%) 0 89% / 100% 1px no-repeat;
 }
 #panel-comprar .shop-stage__shot {
   position: absolute;
@@ -164,17 +164,17 @@
 
 /* ---------- 2. CARTÃO DE COMPRA ----------------------------- */
 
-/* O cartão grafite do sistema com o brilho de canto no laranja do
+/* O cartão grafite do sistema com o brilho de canto no azul do
    CTA — é o único cartão da vitrine cuja cor é a da ação. */
 #panel-comprar .shop-buy {
   display: grid;
   gap: 10px;
   min-width: 0;
   padding: var(--pad-card);
-  border: 1px solid #ffb0703d;
+  border: 1px solid #62b6f63d;
   border-radius: var(--r-card);
   background:
-    radial-gradient(120% 90% at 0% 0%, #ff8a3d14 0%, transparent 46%),
+    radial-gradient(120% 90% at 0% 0%, #3ba0f214 0%, transparent 46%),
     var(--surface);
   box-shadow: var(--card-shadow), 0 26px 60px -34px #000;
 }
@@ -210,10 +210,10 @@
   align-items: center;
   gap: 7px;
   padding: 4px 9px 3px;
-  border: 1px solid #ffb07047;
+  border: 1px solid #62b6f647;
   border-radius: var(--r-pill);
-  background: #ffb07014;
-  color: #ffc79d;
+  background: #62b6f614;
+  color: #8cc8f8;
   font: 600 var(--pg-min)/1.2 var(--font-mono);
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -225,8 +225,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #ffb070;
-  box-shadow: 0 0 8px #ffb070;
+  background: #62b6f6;
+  box-shadow: 0 0 8px #62b6f6;
 }
 
 /* Para onde o botão leva, à vista (o endereço sai do próprio link).
@@ -261,7 +261,7 @@
   letter-spacing: 0;
   color: var(--pg-ink-2);
 }
-#panel-comprar .shop-dest.is-off .shop-dest__ico { color: #ffc79d; }
+#panel-comprar .shop-dest.is-off .shop-dest__ico { color: #8cc8f8; }
 
 /* Divisória com o nome do bloco seguinte: o rótulo de cartão do
    sistema (mono, .14em, neutro) entre dois filetes. */
@@ -323,7 +323,7 @@
   margin: 0;
   color: var(--title-ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-readout);
   font-variant-numeric: tabular-nums;
   font-size: 26px;

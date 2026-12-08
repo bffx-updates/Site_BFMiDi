@@ -1,145 +1,301 @@
 /* ============================================================
    BFMIDI — VITRINE (Site/) · TOKENS
    ------------------------------------------------------------
-   A FONTE ÚNICA do tema publicado: o palco escuro. Só custom
-   properties, nenhuma regra de componente. Carregado ANTES de
-   todas as outras folhas.
+   A FONTE ÚNICA do tema publicado. Só custom properties, nenhuma
+   regra de componente. Carregado ANTES de todas as outras folhas.
+
+   DESDE 08/dez/2026 A PELE É A DO DESIGN SYSTEM BFX
+   (DESIGN_SYSTEM/DESIGN_SYSTEM.md, a mesma do editor e do
+   atualizador): palco quase preto com refletor azul e grão,
+   cartões de vidro, luz vindo de cima, UM azul de destaque.
+   Este arquivo tem duas partes:
+
+   1. TOKENS BFX — cópia do §11 do documento (tema escuro, os
+      nomes --bfx-*). Mudou um token lá, atualize a cópia daqui
+      (e a do atualizador, production/index.html).
+   2. TOKENS DO SITE — os nomes que as folhas do site já usavam
+      (--surface, --cta, --ink, --chrome-*…). Viraram APELIDOS
+      dos --bfx-*: nenhuma folha precisou trocar de nome.
 
    Quem consome:
-   · o cromo (css/style.css, css/refine.css): cápsula de
-     modelos, barras, rodapé, HOME;
+   · o cromo (css/style.css, css/refine.css): menu, faixa de
+     modelos, seções, barra do celular, rodapé, HOME;
    · a linguagem dos painéis (css/pages.css), que só cria
      APELIDOS (--pg-*) apontando para cá;
-   · os painéis (info/conects/shop/downloads.css) e os Apps.
+   · os painéis (info/conects/shop/downloads/inicio.css) e os Apps.
    Painel NÃO redefine token: se faltar um, ele entra aqui.
 
    SELETOR `html:root` (e não `:root`): especificidade 0,1,1.
    Assim nenhum `:root` solto que outra folha ainda declare
-   ganha deste arquivo por vir depois na cascata — a fonte é
-   uma só por construção, não por ordem de <link>.
+   ganha deste arquivo por vir depois na cascata.
 
-   Contrastes medidos sobre --bg (#080b10), o fundo real da
-   página. Sobre o cartão (--surface, ~#19212c) cada um perde
-   cerca de 20%, e ainda passa AA onde é usado.
-
-   Três regras de cor, iguais no site inteiro:
-   A) O LARANJA é o único estado aceso — o leito do modelo
-      ativo, a pílula ativa, o CTA, o ponto do micro-rótulo.
-   B) O AZUL é luz, nunca enfeite: anel de LED, contraluz.
-   C) A cor de LED diz o ASSUNTO (tabela --led-*), não a
-      posição do cartão. Ela mora só no anel, no brilho de
-      canto do cartão e nos pontos de LED; rótulo e botão
-      fantasma ficam neutros.
+   Três regras de cor, iguais no site inteiro (as do design system):
+   A) O AZUL é o único destaque, e quer dizer ACESO ou AÇÃO.
+      Aceso (onde você está: item do menu, modelo, seção) é aro
+      de 1 px + banho de luz, texto na tinta do aceso. Azul CHEIO
+      só no que faz algo: o botão principal. Não existe cor
+      quente de destaque; título e borda de cartão nunca são azuis.
+   B) Toda peça é LEVANTADA (dá para tocar), AFUNDADA (poço) ou
+      ACESA. A luz vem de cima em todas.
+   C) A cor de LED diz o ASSUNTO (tabela --led-*), como o anel
+      do footswitch da controladora: é dado, não interface. Mora
+      só no anel de LED e nos pontos de LED.
    ============================================================ */
 
 html:root {
   color-scheme: dark;
 
+  /* ═══ 1. TOKENS BFX · cópia do §11 do DESIGN_SYSTEM.md (tema escuro) ═══ */
+
+  /* Destaque (azul) */
+  --bfx-accent:      #3BA0F2;
+  --bfx-accent-2:    #62B6F6;
+  --bfx-accent-ink:  #8CC8F8;   /* azul para TEXTO pequeno */
+  --bfx-accent-grad: linear-gradient(180deg, #74C0FA 0%, #3B9CF0 44%, #1F72CC 100%);   /* azul cheio: só o botão central da barra */
+  --bfx-accent-lift: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(4,24,60,.40), 0 1px 2px rgba(0,0,0,.45), 0 0 14px -6px rgba(59,160,242,.32), 0 10px 20px -12px rgba(31,116,204,.50);
+  --bfx-accent-chip: inset 0 1px 0 rgba(255,255,255,.48), inset 0 -1px 0 rgba(4,24,60,.35), 0 1px 2px rgba(0,0,0,.40), 0 0 12px -6px rgba(59,160,242,.28), 0 8px 16px -12px rgba(31,116,204,.45);
+  --bfx-action:      linear-gradient(180deg, #318CE2 0%, #1D6CC0 52%, #155496 100%);   /* botão com texto branco: ~5:1 na faixa do texto */
+  --bfx-action-lift: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px -8px rgba(23,90,160,.65);
+  --bfx-hero:        linear-gradient(120deg, #3A93E6 0%, #1F72C6 55%, #175AA0 100%);
+  --bfx-hero-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.09), inset 0 -26px 36px -22px rgba(4,26,70,.70), 0 1px 2px rgba(0,0,0,.45), 0 0 20px -8px rgba(59,160,242,.30), 0 12px 24px -16px rgba(31,116,204,.52);
+  --bfx-home-shadow: inset 0 1px 0 rgba(255,255,255,.60), inset 0 -1px 0 rgba(4,24,60,.40), 0 1px 2px rgba(0,0,0,.50), 0 0 16px -4px rgba(59,160,242,.38), 0 9px 18px -10px rgba(31,116,204,.52);   /* botão central da barra */
+  --bfx-on-accent:   #FFFFFF;
+
+  /* Fundo: quase preto, com um refletor azul vindo de cima e grão fino */
+  --bfx-bg-solid: #0E1116;
+  --bfx-bg:       radial-gradient(120% 82% at 50% -14%, #22304A 0%, #171C26 40%, #0E1116 100%);
+  --bfx-ambient:
+    radial-gradient(64% 52% at 50% -14%, rgba(59,160,242,.22) 0%, rgba(59,160,242,.07) 46%, transparent 74%),
+    radial-gradient(44% 60% at 6% 34%, rgba(59,160,242,.085) 0%, transparent 70%),
+    radial-gradient(120% 78% at 50% 122%, rgba(0,0,0,.62) 0%, transparent 62%);
+  --bfx-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");   /* pontos brancos a 7,5% */
+
+  /* Superfícies (a luz vem de cima: todo degradê é de cima para baixo) */
+  --bfx-glass:        linear-gradient(180deg, rgba(190,215,255,.15) 0%, rgba(255,255,255,.05) 100%);
+  --bfx-card:         linear-gradient(180deg, rgba(190,215,255,.115) 0%, rgba(190,215,255,.045) 26%, rgba(255,255,255,.028) 100%), rgba(16,20,28,.42);
+  --bfx-modal:        linear-gradient(162deg, rgba(62,66,74,.92) 0%, rgba(46,49,56,.94) 55%, rgba(40,43,49,.95) 100%);
+  --bfx-raised:       linear-gradient(180deg, rgba(200,222,255,.105) 0%, rgba(255,255,255,.036) 100%);
+  --bfx-raised-hover: linear-gradient(180deg, rgba(200,222,255,.16) 0%, rgba(255,255,255,.06) 100%);
+  --bfx-raised-press: linear-gradient(180deg, rgba(200,222,255,.06) 0%, rgba(255,255,255,.022) 100%);
+  --bfx-disc:         linear-gradient(180deg, rgba(200,222,255,.17) 0%, rgba(255,255,255,.065) 100%);
+  --bfx-seg-on:       linear-gradient(180deg, rgba(200,222,255,.22) 0%, rgba(255,255,255,.09) 100%);
+  --bfx-well:         linear-gradient(180deg, rgba(0,2,5,.56) 0%, rgba(0,2,5,.38) 100%);
+  --bfx-well-deep:    linear-gradient(180deg, rgba(0,2,5,.64) 0%, rgba(0,2,5,.44) 100%);
+  --bfx-sub:          linear-gradient(180deg, rgba(0,2,5,.40) 0%, rgba(0,2,5,.26) 100%);
+  --bfx-pill-dark:    linear-gradient(180deg, rgba(0,2,5,.62) 0%, rgba(0,2,5,.44) 100%);
+  --bfx-pill-dark-ink:    #E9EBED;
+  --bfx-pill-dark-shadow: inset 0 0 0 1px rgba(255,255,255,.10), inset 0 2px 4px rgba(0,0,0,.62), inset 0 0 0 1px rgba(0,0,0,.26), 0 1px 0 rgba(200,225,255,.06);
+  --bfx-display:        linear-gradient(160deg, #14181D 0%, #0D1014 55%, #0A0D10 100%);
+  --bfx-display-ink:    #FFFFFF;
+  --bfx-display-edge:   rgba(255,255,255,.10);
+  --bfx-display-shadow: inset 0 1px 0 rgba(200,225,255,.14), inset 0 -1px 0 rgba(0,0,0,.50), inset 0 0 46px rgba(0,0,0,.60), inset 0 -30px 40px -30px rgba(59,160,242,.32), 0 1px 0 rgba(200,225,255,.07);
+  --bfx-display-glow:   0 0 22px rgba(120,185,255,.38), 0 0 2px rgba(255,255,255,.35);   /* text-shadow da letra grande */
+  --bfx-key:          linear-gradient(180deg, rgba(0,2,5,.62) 0%, rgba(0,2,5,.44) 100%);   /* tecla apagada */
+  --bfx-key-shadow:   inset 0 0 0 1px rgba(255,255,255,.10), inset 0 2px 4px rgba(0,0,0,.62), inset 0 0 0 1px rgba(0,0,0,.26), 0 1px 0 rgba(200,225,255,.06);
+  --bfx-tile:         linear-gradient(180deg, #30353B 0%, #22262B 100%);   /* tile do menu */
+  --bfx-tile-hover:   linear-gradient(180deg, #363C42 0%, #272B31 100%);
+  --bfx-tile-ink:     #F5F7F9;
+  --bfx-shadow-tile:  inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.05), 0 2px 5px rgba(0,0,0,.30);
+
+  /* Campo */
+  --bfx-field:        var(--bfx-well-deep);
+  --bfx-field-shadow: inset 0 0 0 1px rgba(255,255,255,.085), inset 0 2px 4px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.26), 0 1px 0 rgba(200,225,255,.07);
+  --bfx-field-font:   400 14px/1 var(--bfx-font-mono);
+  --bfx-field-ink:    var(--bfx-text);
+  --bfx-search-bg:     rgba(0,0,0,.34);
+  --bfx-search-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 2px 6px rgba(0,0,0,.22);
+
+  /* Texto */
+  --bfx-text:   #E9EBED;
+  --bfx-text-2: color-mix(in srgb, var(--bfx-text) 78%, transparent);
+  --bfx-lead:   color-mix(in srgb, var(--bfx-text) 74%, transparent);
+  --bfx-text-3: #8C9298;
+
+  /* Linhas */
+  --bfx-hair:       rgba(255,255,255,.12);
+  --bfx-hair-in:    rgba(255,255,255,.085);
+  --bfx-hair-hover: rgba(255,255,255,.20);
+  --bfx-edge:       rgba(255,255,255,.14);
+  --bfx-edge-glass: rgba(190,220,255,.24) rgba(170,205,255,.085) rgba(255,255,255,.03) rgba(170,205,255,.085);   /* border-color do card e da barra: cima, direita, baixo, esquerda */
+  --bfx-divider:    rgba(255,255,255,.09);
+
+  /* Relevo: levantada = filete no topo + sombra em camadas (contato, corpo, ambiente);
+     afundada = entalhe (sombra curta em cima, contorno escuro, filete de luz embaixo) */
+  --bfx-toplight:     inset 0 1px 0 rgba(255,255,255,.18);
+  --bfx-shadow-bar:   inset 0 1px 0 rgba(200,225,255,.30), inset 0 0 0 1px rgba(255,255,255,.025), inset 0 22px 30px -26px rgba(120,180,255,.30), 0 2px 4px rgba(0,0,0,.50), 0 16px 30px -14px rgba(0,0,0,.72), 0 50px 90px -30px rgba(0,0,0,.95), 0 30px 70px -34px rgba(59,160,242,.35);
+  --bfx-shadow-tabs:  inset 0 1px 0 rgba(200,225,255,.20), 0 1px 1px rgba(0,0,0,.50), 0 10px 18px -8px rgba(0,0,0,.62);
+  --bfx-shadow-card:  inset 0 1px 0 rgba(200,225,255,.24), inset 0 0 0 1px rgba(255,255,255,.02), inset 0 28px 40px -34px rgba(120,180,255,.22), 0 1px 2px rgba(0,0,0,.45), 0 14px 28px -14px rgba(0,0,0,.60), 0 44px 80px -34px rgba(0,0,0,.85);
+  --bfx-shadow-block: inset 0 1px 0 rgba(200,225,255,.17), inset 0 0 0 1px rgba(255,255,255,.026), 0 1px 1px rgba(0,0,0,.50), 0 8px 14px -6px rgba(0,0,0,.62);
+  --bfx-shadow-well:  inset 0 2px 4px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.26), 0 1px 0 rgba(200,225,255,.07);
+  --bfx-shadow-sub:   inset 0 2px 4px rgba(0,0,0,.50), inset 0 0 0 1px rgba(0,0,0,.20), 0 1px 0 rgba(200,225,255,.055);
+  --bfx-shadow-seg:   inset 0 1px 0 rgba(200,225,255,.30), inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 1px rgba(0,0,0,.50), 0 8px 14px -6px rgba(0,0,0,.66);
+  --bfx-shadow-modal: inset 0 1px 0 rgba(200,225,255,.20), 0 0 0 1px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.40), 0 28px 56px -20px rgba(0,0,0,.70), 0 70px 140px -40px rgba(0,0,0,.90), 0 40px 110px -50px rgba(59,160,242,.40);
+  --bfx-blur:         blur(30px) saturate(185%);
+  --bfx-modal-filter: blur(24px) saturate(140%);
+  --bfx-veil:         rgba(4,6,10,.74);
+  --bfx-veil-filter:  blur(16px) saturate(110%);
+  --bfx-press:        brightness(.92);
+
+  /* Movimento: uma curva só */
+  --bfx-ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Chave liga/desliga */
+  --bfx-toggle-on:        linear-gradient(180deg, var(--bfx-accent-2) 0%, var(--bfx-accent) 100%);
+  --bfx-toggle-on-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 10px -3px color-mix(in srgb, var(--bfx-accent) 40%, transparent);
+  --bfx-toggle-off:       var(--bfx-well);
+  --bfx-toggle-edge:      rgba(255,255,255,.42);
+  --bfx-knob:             linear-gradient(180deg, #FFFFFF 0%, #EEF1F4 100%);
+  --bfx-knob-shadow:      0 2px 5px rgba(0,0,0,.40);
+
+  /* Estado */
+  --bfx-ok:   #3ADC62;
+  --bfx-warn: #F5B544;
+  --bfx-err:  #FF7A72;
+  --bfx-info: #8CC0FF;
+  --bfx-off:  color-mix(in srgb, var(--bfx-text) 60%, transparent);
+  --bfx-select:      #3BA0F2;   /* igual ao destaque desde 01/nov/2026 */
+  --bfx-select-glow: rgba(59,160,242,.50);
+  --bfx-danger:      linear-gradient(180deg, #8F2723 0%, #571716 100%);
+  --bfx-danger-ring: rgba(255,92,80,.62);
+
+  /* Aceso (escolhido OU ligado): peça iluminada por trás. Luz azul descendo do
+     topo + aro de 1 px + um pouco de luz vazando em volta e embaixo (a luz de
+     FORA é discreta de propósito: forte, ela borra as peças vizinhas) */
+  --bfx-lit:        radial-gradient(130% 95% at 50% 0%, color-mix(in srgb, var(--bfx-select) 48%, transparent) 0%, color-mix(in srgb, var(--bfx-select) 15%, transparent) 60%, color-mix(in srgb, var(--bfx-select) 8%, transparent) 100%), var(--bfx-raised);
+  --bfx-lit-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bfx-select) 78%, #fff), inset 0 1px 0 1px rgba(255,255,255,.30), inset 0 -12px 18px -14px color-mix(in srgb, var(--bfx-select) 70%, transparent), 0 0 0 1px color-mix(in srgb, var(--bfx-select) 16%, transparent), 0 0 14px -5px color-mix(in srgb, var(--bfx-select) 34%, transparent), 0 10px 18px -14px color-mix(in srgb, var(--bfx-select) 48%, transparent);
+  --bfx-lit-ink:    #BFE0FC;
+  --bfx-lit-glow:   0 0 14px color-mix(in srgb, var(--bfx-select) 75%, transparent);   /* text-shadow do texto aceso */
+
+  /* Aro que respira em volta do campo que espera ação */
+  --bfx-pulse-ring: 0 0 0 1px color-mix(in srgb, var(--bfx-select) 92%, #fff), 0 0 0 4px color-mix(in srgb, var(--bfx-select) 20%, transparent), 0 0 30px -2px color-mix(in srgb, var(--bfx-select) 60%, transparent), 0 14px 30px -10px color-mix(in srgb, var(--bfx-select) 75%, transparent);
+
+  /* Famílias de dado: comando em azul, atributo em neutro */
+  --bfx-tag-pc:   linear-gradient(180deg, #5B96FF 0%, #2F6DF0 100%);
+  --bfx-tag-cc:   linear-gradient(180deg, #4DAAF5 0%, #1F74CC 100%);
+  --bfx-tag-attr: linear-gradient(180deg, #6E7A8A 0%, #4C5664 100%);   /* CANAL, VALOR */
+
+  /* Foco */
+  --bfx-ring: var(--bfx-accent);
+
+  /* Raios */
+  --bfx-r-modal: 30px;  --bfx-r-card: 28px;  --bfx-r-bar: 24px;  --bfx-r-rail: 22px;
+  --bfx-r-sub: 20px;    --bfx-r-block: 18px; --bfx-r-field: 18px; --bfx-r-seg: 17px;
+  --bfx-r-btn: 16px;    --bfx-r-chip: 14px;  --bfx-r-sm: 12px;    --bfx-r-pill: 999px;
+
+  /* Letras */
+  --bfx-font:         -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bfx-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bfx-font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+
+  /* Barra de rolagem */
+  --bfx-sb-thumb:       rgba(255,255,255,.16);
+  --bfx-sb-thumb-hover: rgba(255,255,255,.30);
+
+  /* ═══ 2. TOKENS DO SITE · apelidos dos --bfx-* ═══════════════════════ */
+
   /* ---------- PALCO ---------------------------------------- */
-  --bg:   #080b10;   /* fundo da página (o palco) */
-  --bg-2: #111720;   /* placa um degrau acima do fundo */
+  --bg:   var(--bfx-bg-solid);   /* a cor de base (o degradê e a luz moram no body::before) */
+  --bg-2: #171c26;               /* um degrau acima do fundo */
 
-  /* Superfície de cartão: grafite com alfa .95, para o bokeh das
-     partículas não atravessar o cartão e virar mancha. */
-  --surface: linear-gradient(180deg, #19212cf2, #121820f2);
-  /* Poço: o rebaixo dentro de um cartão (fileira de LEDs, miniatura). */
-  --well: #0c1118e6;
-  /* Filete do cartão (o limite de cima que pega luz). */
-  --card-edge: #ffffff0d;
-  /* Sombra do cartão: o filete de luz em cima + a sombra curta embaixo. */
-  --card-shadow: inset 0 1px 0 #ffffff0f, 0 16px 30px -24px #000;
-  --well-shadow: inset 0 1px 3px #0009, inset 0 0 0 1px #ffffff0c;
+  /* Cartão: a lâmina de vidro. No celular (sem desfoque) ele usa a
+     versão mais fechada, --surface-solid, para o brilho das partículas
+     não atravessar. */
+  --surface: var(--bfx-card);
+  --surface-solid: linear-gradient(180deg, rgba(190,215,255,.10) 0%, rgba(190,215,255,.04) 26%, rgba(255,255,255,.024) 100%), rgba(18,22,30,.90);
+  --well: var(--bfx-well);
+  /* Aresta do cartão num valor só (para quem usa o atalho border);
+     o cartão padrão usa os quatro lados de --bfx-edge-glass. */
+  --card-edge: rgba(190,220,255,.14);
+  --card-shadow: var(--bfx-shadow-card);
+  --well-shadow: inset 0 0 0 1px var(--bfx-hair-in), var(--bfx-shadow-well);
 
-  /* ---------- TINTA ----------------------------------------
-     Sobre #080b10: */
-  --ink:   #eef3fa;   /* 17,7:1 — títulos, números, texto forte */
-  --ink-2: #bdc8d8;   /* 11,7:1 — corpo de texto, rótulo de cartão */
-  --ink-3: #a4b0c2;   /*  9,0:1 (7,4:1 no cartão) — legenda, nota, micro-rótulo fraco */
-  --title-ink: #f5f8fc;   /* 18,5:1 — a primeira linha do título de página */
+  /* ---------- TINTA ---------------------------------------- */
+  --ink:   var(--bfx-text);     /* títulos, números, texto forte */
+  --ink-2: var(--bfx-text-2);   /* corpo de texto, rótulo de cartão */
+  --ink-3: #969ca4;             /* legenda, nota (6,6:1 no fundo, 5,6:1 no cartão) */
+  --title-ink: #f4f6f8;         /* a primeira linha do título de página */
 
-  /* Filetes: divisor decorativo (--line) e contorno de controle
-     (--line-2, o que identifica botão fantasma e pílula). */
-  --line:   #a6bedd24;
-  --line-2: #a6bedd3b;
+  --line:   var(--bfx-divider);
+  --line-2: var(--bfx-edge);
 
-  /* ---------- LARANJA (o único aceso) --------------------- */
-  --orange:  #ff792f;                                     /* ponto do micro-rótulo, leito */
-  --cta:     linear-gradient(155deg, #ffb765, #ff7838);   /* botão primário */
-  --cta-ink: #391508;                                     /* texto sobre o --cta: 9,5:1 a 6,2:1 */
-  --cta-edge: #ffc17e99;
-  --cta-shadow: inset 0 1px 1px #ffdfb2, 0 8px 18px -10px #000;
-  /* Botão fantasma (secundário): neutro, sem a cor do assunto. */
-  --ghost-bg: #0f1824cc;
-  --ghost-bg-hover: #16212fcc;
-  --ghost-edge-hover: #ffffff4d;
-  --kicker-ink: #ffc196;   /* micro-rótulo de página: 12,5:1 — o único acento de texto */
-  /* A segunda linha do título: degradê laranja (--hot) com a cor
-     sólida de reserva (--hot-ink) para navegador sem clip. */
-  --hot: linear-gradient(100deg, #ffd9ad 0%, #ffb765 28%, #ff8a45 62%, #ff6a26 100%);
-  --hot-ink: #ff9a4c;
+  /* ---------- AZUL (o único destaque) ----------------------
+     Os nomes são os de antes (--orange, --cta, --hot), para as
+     folhas não mudarem; o valor é o azul do design system. */
+  --orange:  var(--bfx-accent);     /* ponto do micro-rótulo */
+  --cta:     var(--bfx-action);     /* botão principal: azul de ação, texto branco */
+  --cta-ink: var(--bfx-on-accent);
+  --cta-edge: transparent;
+  --cta-shadow: var(--bfx-action-lift), 0 1px 2px rgba(0,0,0,.45);
+  /* Botão secundário: uma peça LEVANTADA, neutra. */
+  --ghost-bg: var(--bfx-raised);
+  --ghost-bg-hover: var(--bfx-raised-hover);
+  --ghost-edge-hover: var(--bfx-hair-hover);
+  --ghost-shadow: var(--bfx-shadow-block);
+  --kicker-ink: var(--bfx-text-2);   /* micro-rótulo de página: neutro; a cor fica no ponto */
+  /* A segunda linha do título: a mesma letra num tom mais baixo
+     (hierarquia por peso e tom, não por cor). */
+  --hot: linear-gradient(180deg, #c8d2de 0%, #909daf 100%);
+  --hot-ink: #9aa7b8;
 
-  /* Etiqueta branca do chassi (a serigrafia das portas e o nome do
-     modelo no micro-rótulo): 16,1:1. */
-  --tag-bg:  #e6eaf0;
-  --tag-ink: #0b0d11;
+  /* Etiqueta de porta e de modelo: família "atributo" do design
+     system (cinza-azulado, texto branco). --tag-fill é a mesma cor
+     num valor só, para SVG. */
+  --tag-bg:  var(--bfx-tag-attr);
+  --tag-ink: #ffffff;
+  --tag-fill: #5d6877;
 
-  /* Verde de sucesso — e a EXCEÇÃO documentada do código de LED:
-     o WhatsApp é sempre #39d98a, porque é a cor da marca dele. */
-  --ok: #39d98a;
+  --ok: var(--bfx-ok);
 
   /* ---------- FOCO ÚNICO -----------------------------------
-     #ffd2a6 sobre #080b10 = 14,1:1 (11,6:1 sobre o cartão). A espessura muda por faixa
-     (3px no celular, 3.75px CSS no desktop, que com o zoom .8
-     dão os mesmos 3px na tela). Em pílula ou tecla de navegação
-     o anel entra por DENTRO (outline-offset -4px). */
-  --focus: #ffd2a6;
-  --focus-w: 3px;
-  --focus-offset: 4px;
+     2px na cor de destaque, a 3px da peça (no desktop os valores
+     CSS já contam o zoom .8). Sobre o botão azul cheio o anel é
+     branco. */
+  --focus: var(--bfx-ring);
+  --focus-w: 2px;
+  --focus-offset: 3px;
 
   /* ---------- COR = ASSUNTO (o LED do pedal) ---------------
      Uma tabela só para INFO, IN/OUT, Apps e Downloads. Quem
-     desenha passa a STRING 'var(--led-x)' ao ledRing() e ao --c
-     do cartão. */
-  --led-midi:     #ffac61;  /* MIDI, DIN5/TRS, footswitches, editor/app, modo amigável */
-  --led-usb:      #3fa9ff;  /* USB device/host, cabo USB, atualizador de firmware */
-  --led-wireless: #b07cff;  /* Bluetooth, Wi-Fi, rede de casa */
+     desenha passa a STRING 'var(--led-x)' ao ledRing(). */
+  --led-midi:     #3ba0f2;  /* MIDI, DIN5/TRS, footswitches, editor/app, modo amigável */
+  --led-usb:      #8e9bff;  /* USB device/host, cabo USB, atualizador de firmware */
+  --led-wireless: #c58bff;  /* Bluetooth, Wi-Fi, rede de casa */
   --led-input:    #57df95;  /* EXP, 2SW (entradas) */
   --led-screen:   #39e1e9;  /* tela, tela e LEDs */
   --led-presets:  #ffd166;  /* presets, bancos, Backup View */
   --led-live:     #ff6fae;  /* comportamentos do LIVE, modo LIVE */
   --led-doc:      #dfe6ef;  /* manual, sem pedal / offline */
-  --led-whatsapp: var(--ok);  /* a exceção: a cor da marca do WhatsApp */
+  --led-whatsapp: #39d98a;  /* a exceção: a cor da marca do WhatsApp */
 
-  /* ---------- CROMO EM GRAFITE -----------------------------
-     Cápsula de modelos, pílulas da barra de baixo, barra de
-     recursos e botões utilitários: o mesmo material dos
-     cartões, opaco (sem backdrop-filter). */
-  --chrome-bg:     linear-gradient(180deg, #19212c, #121820);
-  --chrome-edge:   var(--line-2);
-  --chrome-shadow: inset 0 1px 0 #ffffff14, 0 16px 34px -20px #000;
-  --chrome-ink:    #c3cfdd;          /* texto inativo: 10,3:1 sobre #19212c */
-  --chrome-sep:    var(--line);      /* separador entre abas */
-  --chrome-hover-bg:   #ffffff0d;    /* só dentro de @media (hover: hover) */
-  --chrome-hover-edge: #a6bedd55;
-  /* A pílula ativa da barra (o laranja aceso em grafite). */
-  --chrome-on-bg:   linear-gradient(155deg, #3a2a1f, #231a14);
-  --chrome-on-edge: #e7a36b;
-  --chrome-on-ink:  #ffd2a4;          /* 9,8:1 no tom mais claro do fundo */
-  /* A tecla utilitária ativa (APP, engrenagem): anel + brilho. */
-  --chrome-util-on: 0 0 0 2px #ff8e3e, 0 10px 22px -12px #000;
+  /* ---------- CROMO EM VIDRO -------------------------------
+     Menu, faixa de modelos, seções e barra do celular: a lâmina
+     de vidro da barra do design system, com desfoque. */
+  --chrome-bg:     var(--bfx-glass), rgba(14,17,22,.58);
+  --chrome-edge:   var(--bfx-edge);
+  --chrome-shadow: var(--bfx-shadow-tabs);
+  --chrome-ink:    var(--bfx-text-2);
+  --chrome-sep:    var(--line);
+  --chrome-hover-bg:   rgba(200,222,255,.07);   /* só dentro de @media (hover: hover) */
+  --chrome-hover-edge: var(--bfx-hair-hover);
+  /* A peça ACESA do cromo (onde você está). */
+  --chrome-on-bg:   var(--bfx-lit);
+  --chrome-on-edge: color-mix(in srgb, var(--bfx-select) 78%, #fff);
+  --chrome-on-ink:  var(--bfx-lit-ink);
+  --chrome-on-shadow: var(--bfx-lit-shadow);
+  --chrome-util-on: var(--bfx-lit-shadow);
 
   /* ---------- TIPOGRAFIA -----------------------------------
-     Archivo é VARIÁVEL no eixo de largura. Três ajustes, e só
-     três: título e título de cartão em 'wdth' 108/800; número de
-     ficha e nome de modelo (a leitura de instrumento, a "placa")
-     em 'wdth' 115/800 com tabular-nums; a frase forte de cartão
-     em 'wdth' 100/700. O 900 é só da palavra da HOME. A mono é
-     de sistema: nos micro-rótulos, SF Mono / Cascadia / Consolas
-     são indistinguíveis. */
-  --font-display: "Archivo", "Arial Black", Helvetica, Arial, sans-serif;
-  --font-body:    "Barlow", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono:    ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+     A letra é a do SISTEMA (design system §3.1): SF Pro no Apple,
+     Roboto no Android, Segoe UI no Windows; mono do sistema nos
+     micro-rótulos e valores. Nenhuma fonte é baixada. Os ajustes
+     de largura ('wdth') que as folhas ainda citam são da Archivo,
+     a letra de antes, e não fazem nada numa fonte sem esse eixo. */
+  --font-display: var(--bfx-font-display);
+  --font-body:    var(--bfx-font);
+  --font-mono:    var(--bfx-font-mono);
 
+  /* Ajustes de largura da Archivo (a letra de antes): ficaram só para
+     as folhas que ainda os citam; na letra do sistema não fazem nada. */
   --wdth-title:   108;
   --wdth-readout: 115;
   --wdth-phrase:  100;
@@ -154,7 +310,7 @@ html:root {
   --ls-micro:  .14em;
   /* Título de página: duas linhas apertadas, a mesma em toda aba. */
   --lh-title: 1.02;
-  --ls-title: -.035em;
+  --ls-title: -.022em;
 
   /* Escala por CONTAINER (`pg`): o sufixo é o degrau
      (s < 700px, m ≥ 700px, l ≥ 1400px de container). O valor já
@@ -212,15 +368,14 @@ html:root {
   --fold: calc(100svh / var(--zoom));
 
   /* ---------- RAIOS ----------------------------------------
-     Todo cartão 22; poço e miniatura 18 (raio interno = externo
-     menos o respiro); todo botão retangular 14 — botão de ação não
-     é pílula; a etiqueta branca 3. Pílula (999) só em chip de
-     status e na cápsula de modelos do desktop. No celular a
-     navegação (cápsula, utilitários, pílulas de baixo) usa 18. */
-  --r-card: 22px;
-  --r-well: 18px;
-  --r-btn:  14px;
-  --r-tag:  3px;
+     A escada do design system: cartão 28, poço 20, botão 16,
+     aviso/ficha 14, etiqueta 6. Peça dentro de peça: canto de
+     dentro = canto de fora menos o respiro. Pílula (999) só em
+     selo, chave e trilho de seções. */
+  --r-card: var(--bfx-r-card);
+  --r-well: var(--bfx-r-sub);
+  --r-btn:  var(--bfx-r-btn);
+  --r-tag:  6px;
   --r-nav:  18px;
   --r-pill: 999px;
 
@@ -230,15 +385,16 @@ html:root {
      desktop os valores CSS já contam o zoom: 64 e 56 CSS dão 51
      e 44,8 na tela — o alvo mínimo de 44 continua de pé. */
   --btn-h:    52px;
-  --btn-fs:   16px;
+  --btn-fs:   14px;
   --btn2-h:   48px;
-  --btn2-fs:  15px;
+  --btn2-fs:  13px;
+  --btn-ls:   .07em;   /* botão é CAIXA ALTA com espaço entre letras (design system §3.2) */
   --btn-px:   24px;
 
   /* ---------- MOVIMENTO ------------------------------------
      Uma curva só. Tudo o que anima é transform ou opacity, e a
      regra global de reduced-motion para tudo. */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: var(--bfx-ease);
   --dur-slide: 0.44s;
   --dur-fade:  0.20s;
 
@@ -251,20 +407,20 @@ html:root {
   --paper-2: var(--bg-2);
   --hairline:        var(--line);
   --hairline-strong: var(--line-2);
-  --graphite:      #121820;
-  --graphite-lift: #19212c;
+  --graphite:      #12161d;
+  --graphite-lift: #1a2029;
   --on-graphite:     var(--ink);
   --on-graphite-dim: #9a9aa2;
   --edge-control:    #8e8e97;
   --contact: #0009;           /* sombra de contato sob a foto */
   --sweep:   var(--bg-2);     /* o ciclorama antigo (.app::before, desligado) */
   /* Azuis de link e do LED antigo do seletor (hoje apagado). */
-  --blue:     #4289ff;
-  --blue-ink: #91bcff;
-  --blue-lit: #99c4ff;
-  --led-core: 0 0 12px 0 rgba(61, 139, 255, 0.90);
-  --led-halo: 0 0 34px 4px rgba(61, 139, 255, 0.45);
-  --r-media: 14px;
+  --blue:     var(--bfx-accent);
+  --blue-ink: var(--bfx-accent-ink);
+  --blue-lit: var(--bfx-lit-ink);
+  --led-core: 0 0 12px 0 rgba(59, 160, 242, 0.90);
+  --led-halo: 0 0 34px 4px rgba(59, 160, 242, 0.45);
+  --r-media: var(--bfx-r-chip);
   --r-chip:  6px;
 
   --fs-label: .75rem;
@@ -305,11 +461,12 @@ html:root {
     --zoom: .8;
     --pg-top: 48px;
     --t-min: 14px;
-    --focus-w: 3.75px;
+    --focus-w: 2.5px;
+    --focus-offset: 3.75px;
     --btn-h: 64px;
-    --btn-fs: 18px;
+    --btn-fs: 16.5px;
     --btn2-h: 56px;
-    --btn2-fs: 17px;
+    --btn2-fs: 15.5px;
   }
 }
 @media (max-width: 860px) {

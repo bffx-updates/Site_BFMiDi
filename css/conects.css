@@ -5,7 +5,7 @@
 
    1. PALCO — o cabeçalho `.pg-head` (css/pages.css) e a foto
       traseira do modelo, iluminada como a controladora da home e
-      os aparelhos da página de Apps: feixe âmbar vindo de cima,
+      os aparelhos da página de Apps: feixe frio vindo de cima,
       contraluz azul fria atrás e sombra de contato no chão. Sob
       a foto, as etiquetas brancas do chassi caem em cima de cada
       conector (posição em % da largura da foto, medida no
@@ -102,7 +102,7 @@
      num corte vertical 12px antes da borda da tela (no tablet, com a
      margem maior). O azul é `closest-side`, para caber inteiro na caixa. */
   background:
-    radial-gradient(ellipse 70% 50% at 50% 0%, #ff8a3d26 0%, transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 0%, #3ba0f226 0%, transparent 70%),
     radial-gradient(closest-side at 80% 30%, #3d8bff1f 0%, transparent 100%);
   -webkit-mask-image:
     linear-gradient(180deg, transparent 0, #000 110px, #000 62%, transparent 100%),
@@ -154,15 +154,15 @@
   --bw: 44deg;
   --b0: calc(180deg - var(--bw) / 2);
   background:
-    radial-gradient(ellipse 26% 8% at 50% 26%, #ffc48a1f 0%, transparent 70%),
-    repeating-conic-gradient(from var(--b0) at 50% -40%, #ffd9b000 0deg 1.1deg, #ffd9b00c 1.1deg 1.6deg, #ffd9b000 1.6deg 2.9deg),
+    radial-gradient(ellipse 26% 8% at 50% 26%, #b4d6ff1f 0%, transparent 70%),
+    repeating-conic-gradient(from var(--b0) at 50% -40%, #d6e8ff00 0deg 1.1deg, #d6e8ff0c 1.1deg 1.6deg, #d6e8ff00 1.6deg 2.9deg),
     conic-gradient(from var(--b0) at 50% -40%,
       transparent 0deg,
-      #ffae6a10 calc(var(--bw) * .184),
-      #ffc48a26 calc(var(--bw) * .368),
-      #ffd3a236 calc(var(--bw) * .5),
-      #ffc48a26 calc(var(--bw) * .632),
-      #ffae6a10 calc(var(--bw) * .816),
+      #9cc8fb10 calc(var(--bw) * .184),
+      #b4d6ff26 calc(var(--bw) * .368),
+      #cfe4ff36 calc(var(--bw) * .5),
+      #b4d6ff26 calc(var(--bw) * .632),
+      #9cc8fb10 calc(var(--bw) * .816),
       transparent var(--bw));
   -webkit-mask-image: linear-gradient(180deg, #0000 0%, #000 14%, #000 58%, transparent 96%);
           mask-image: linear-gradient(180deg, #0000 0%, #000 14%, #000 58%, transparent 96%);
@@ -200,7 +200,7 @@
   border-radius: 50%;
   background:
     radial-gradient(closest-side, #000000c7 30%, #0000 100%),
-    radial-gradient(closest-side, #ff9a4c14, #0000);
+    radial-gradient(closest-side, #3ba0f214, #0000);
 }
 
 /* Etiquetas do chassi. Cada uma é uma coluna de largura zero que desce da
@@ -244,7 +244,7 @@
   bottom: 0;
   left: 0;
   transform: translateX(calc(-50% + var(--dx, 0) * var(--pg-min) / 11));
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
 }
 

@@ -53,7 +53,7 @@
   min-width: 0;
 }
 
-/* Luz de palco: o feixe âmbar vem de cima e passa por trás do título;
+/* Luz de palco: o feixe frio vem de cima e passa por trás do título;
    a contraluz azul fica atrás dos cartões. Só gradiente, sem blur, e
    sempre dentro da largura da caixa (nada vaza para os lados). */
 :is(#panel-downloads, #panel-manual) .dl-lights {
@@ -68,15 +68,15 @@
   --bw: 46deg;
   --b0: calc(180deg - var(--bw) / 2);
   background:
-    radial-gradient(ellipse 30% 10% at var(--lx) 12%, #ffc48a24 0%, transparent 72%),
-    repeating-conic-gradient(from var(--b0) at var(--lx) -20%, #ffd9b000 0deg 1.1deg, #ffd9b00b 1.1deg 1.6deg, #ffd9b000 1.6deg 2.9deg),
+    radial-gradient(ellipse 30% 10% at var(--lx) 12%, #b4d6ff24 0%, transparent 72%),
+    repeating-conic-gradient(from var(--b0) at var(--lx) -20%, #d6e8ff00 0deg 1.1deg, #d6e8ff0b 1.1deg 1.6deg, #d6e8ff00 1.6deg 2.9deg),
     conic-gradient(from var(--b0) at var(--lx) -20%,
       transparent 0deg,
-      #ffae6a14 calc(var(--bw) * .184),
-      #ffc48a2e calc(var(--bw) * .368),
-      #ffd3a23d calc(var(--bw) * .5),
-      #ffc48a2e calc(var(--bw) * .632),
-      #ffae6a14 calc(var(--bw) * .816),
+      #9cc8fb14 calc(var(--bw) * .184),
+      #b4d6ff2e calc(var(--bw) * .368),
+      #cfe4ff3d calc(var(--bw) * .5),
+      #b4d6ff2e calc(var(--bw) * .632),
+      #9cc8fb14 calc(var(--bw) * .816),
       transparent var(--bw));
   /* Duas máscaras: a vertical dissolve o feixe antes dos cartões e a
      cônica prende os raios de poeira dentro do cone (sem ela, a trama
@@ -102,7 +102,7 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 46% 40% at 50% 62%, #3d8bff1f 0%, #3d8bff0a 50%, transparent 74%),
-    radial-gradient(ellipse 60% 18% at 50% 100%, #ff8a3d14 0%, transparent 70%);
+    radial-gradient(ellipse 60% 18% at 50% 100%, #3ba0f214 0%, transparent 70%);
 }
 @keyframes dl-beam {
   0%, 100% { opacity: 1; }
@@ -163,7 +163,7 @@
   margin: 0;
   color: var(--title-ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title);
   font-size: var(--t-card);
   line-height: 1.12;
@@ -311,8 +311,8 @@
     height: 120%;
     background:
       radial-gradient(ellipse 48% 42% at 50% 50%, #3d8bff24 0%, #3d8bff0a 52%, transparent 74%),
-      radial-gradient(ellipse 50% 9% at 50% 93%, #ff8a3d29 0%, #ff8a3d0d 46%, transparent 72%),
-      linear-gradient(90deg, transparent 6%, #a6bedd1a 30%, #ffc48a2e 50%, #a6bedd1a 70%, transparent 94%) 0 93% / 100% 1px no-repeat;
+      radial-gradient(ellipse 50% 9% at 50% 93%, #3ba0f229 0%, #3ba0f20d 46%, transparent 72%),
+      linear-gradient(90deg, transparent 6%, #a6bedd1a 30%, #b4d6ff2e 50%, #a6bedd1a 70%, transparent 94%) 0 93% / 100% 1px no-repeat;
   }
   /* Um véu frio atrás do título. */
   :is(#panel-downloads, #panel-manual) .dl > .pg-head { position: relative; }

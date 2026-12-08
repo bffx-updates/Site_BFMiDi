@@ -15,7 +15,7 @@
    2. ESCALA POR CONTAINER — três degraus (s < 700px de
       container, m ≥ 700, l ≥ 1400). Dentro de um container
       `pg`, estes tokens já chegam resolvidos:
-        --t-page      título de página (Archivo 'wdth' 108/800)
+        --t-page      título de página (letra do sistema, 700)
         --t-card      título de cartão: 22 / 26 / 30
         --t-lead      lead: 15 / 17 / 19
         --gap-section entre cabeçalho+palco e a faixa de cartões,
@@ -38,9 +38,9 @@
       própria coluna (align-self: center).
 
    4. GRAMÁTICA DE ABERTURA (pgHead() no main.js): micro-rótulo
-      (ponto laranja de 7px + palavra em mono pêssego + etiqueta
-      branca do chassi) → título em duas linhas (branca +
-      __hot em degradê laranja) → lead. 10px do micro-rótulo ao
+      (ponto azul de 6px + palavra em mono neutra + etiqueta
+      cinza-azulada do modelo) → título em duas linhas (a de
+      baixo, __hot, num tom mais baixo da mesma letra) → lead. 10px do micro-rótulo ao
       título, 14px do título ao lead. INFO/IN/OUT/SHOP levam a
       etiqueta com o modelo; Downloads/Manual não levam; nos Apps
       um ícone de 20px pode substituir o ponto. Fora de `.pg`
@@ -58,15 +58,18 @@
         comportamentos do LIVE, modo LIVE ............. var(--led-live)
         manual, sem pedal / offline ................... var(--led-doc)
         WhatsApp (EXCEÇÃO: cor da marca) .............. var(--led-whatsapp)
-      A cor mora SÓ no anel, no brilho de canto do cartão (--c) e
-      nos pontos de LED. Rótulo de cartão (.pg-label), nome de
-      grupo e botão fantasma ficam neutros.
+      A cor mora SÓ no anel e nos pontos de LED (é dado, como o
+      LED do pedal). Cartão, rótulo (.pg-label), nome de grupo e
+      botão secundário ficam neutros: o cartão é vidro, sem cor.
 
-   6. RAIOS E BOTÕES — cartão 22, poço 18, botão 14, etiqueta 3;
-      pílula só em chip de status. Primário .pg-cta (52 / 64px
-      CSS a partir de 861) e secundário .pg-ghost (48 / 56).
+   6. RAIOS E BOTÕES (design system BFX, desde 08/dez/2026) —
+      cartão 28, poço 20, botão 16, etiqueta 6; pílula só em selo
+      e trilho. Primário .pg-cta = azul de AÇÃO cheio com texto
+      branco (52 / 64px CSS a partir de 861); secundário .pg-ghost
+      = peça LEVANTADA neutra (48 / 56). Os dois em CAIXA ALTA com
+      espaço entre letras; apertar escurece, não pula.
 
-   7. FOCO ÚNICO — --focus-w solid --focus, afastado 4px.
+   7. FOCO ÚNICO — --focus-w solid --focus (o azul), afastado 3px.
 
    8. ESTÚDIO ÚNICO — `.bf-stage`, fora de `.pg` para a HOME e o
       INFO usarem a mesma luz dos outros painéis (ver o bloco).
@@ -173,8 +176,8 @@
 .bf-kicker::before {
   content: '';
   flex: none;
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--orange);
 }
@@ -188,15 +191,15 @@
   border-radius: var(--r-tag);
   background: var(--tag-bg);
   color: var(--tag-ink);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
-  box-shadow: 0 1px 0 #000a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 1px 1px rgba(0,0,0,.45);
 }
 
 .pg .pg-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title);
   font-size: var(--t-page);
   line-height: var(--lh-title);
@@ -232,7 +235,7 @@
    do modelo. O tamanho fica com quem usa. */
 .pg .pg-readout {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-readout);
   font-variant-numeric: tabular-nums;
   line-height: .9;
@@ -259,23 +262,36 @@
   letter-spacing: .05em;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 0 1px 0 #000a, inset 0 -1px 0 #0000001f;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20), 0 1px 1px rgba(0,0,0,.45);
 }
 
 
-/* ---------- cartão grafite ---------------------------------- */
+/* ---------- cartão de vidro ---------------------------------
+   A lâmina do design system: aresta clara em cima e sumindo
+   embaixo, filete de luz no topo, sombra em camadas. O desfoque
+   só entra na tela grande; no celular o cartão usa a versão mais
+   fechada do vidro (--surface-solid), sem desfoque, que pesa
+   menos numa página com dezenas de cartões. A cor do assunto NÃO
+   pinta mais o canto do cartão: ela mora no anel e nos pontos
+   de LED. */
 
 .pg .pg-card {
   --c: #ffffff;
   position: relative;
   min-width: 0;
   padding: var(--pad-card);
-  border: 1px solid var(--card-edge);
+  border: 1px solid;
+  border-color: var(--bfx-edge-glass);
   border-radius: var(--r-card);
-  background:
-    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--c) 9%, transparent), transparent 70%),
-    var(--pg-surface);
+  background: var(--surface-solid);
   box-shadow: var(--card-shadow);
+}
+@media (min-width: 861px) {
+  .pg .pg-card {
+    background: var(--pg-surface);
+    -webkit-backdrop-filter: var(--bfx-blur);
+            backdrop-filter: var(--bfx-blur);
+  }
 }
 .pg .pg-well {
   border-radius: var(--r-well);
@@ -342,13 +358,16 @@
   border-radius: var(--r-btn);
   background: var(--pg-cta);
   color: var(--pg-cta-ink);
+  background-origin: border-box;
   font: 700 var(--btn-fs)/1.2 var(--font-body);
+  letter-spacing: var(--btn-ls);
+  text-transform: uppercase;
   text-decoration: none;
   box-shadow: var(--cta-shadow);
-  transition: filter .15s, transform .15s;
+  transition: filter .2s var(--ease);
 }
 .pg .pg-cta svg { width: 19px; height: 19px; flex: none; }
-/* Sobre o laranja, o anel pêssego some: ali ele é branco. */
+/* Sobre o azul cheio, o anel azul some: ali ele é branco. */
 .pg .pg-cta:focus-visible { outline-color: #fff; }
 .pg .pg-ghost {
   display: inline-flex;
@@ -357,19 +376,24 @@
   gap: 9px;
   min-height: var(--btn2-h);
   padding: 10px 20px;
-  border: 1px solid var(--pg-line-2);
+  border: 1px solid transparent;
   border-radius: var(--r-btn);
   background: var(--ghost-bg);
+  background-origin: border-box;
+  box-shadow: inset 0 0 0 1px var(--bfx-hair-in), var(--ghost-shadow);
   color: var(--pg-ink);
   font: 600 var(--btn2-fs)/1.2 var(--font-body);
+  letter-spacing: var(--btn-ls);
+  text-transform: uppercase;
   text-decoration: none;
-  transition: border-color .15s, background-color .15s;
+  transition: filter .2s var(--ease), box-shadow .28s var(--ease);
 }
 .pg .pg-ghost svg { width: 18px; height: 18px; flex: none; }
-.pg :is(.pg-cta, .pg-ghost):active { transform: translateY(1px); }
+/* Apertar escurece; não encolhe nem pula (design system §8). */
+.pg :is(.pg-cta, .pg-ghost):active { filter: var(--bfx-press); }
 @media (hover: hover) {
-  .pg .pg-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
-  .pg .pg-ghost:hover { border-color: var(--ghost-edge-hover); background: var(--ghost-bg-hover); }
+  .pg .pg-cta:hover { filter: brightness(1.07); }
+  .pg .pg-ghost:hover { background: var(--ghost-bg-hover); box-shadow: inset 0 0 0 1px var(--bfx-hair-hover), var(--ghost-shadow); }
 }
 
 
@@ -439,10 +463,10 @@
        …a foto…
      </div>
 
-   · key   — feixe âmbar (#ffb36a) vindo de cima, opacidade máxima
+   · key   — feixe frio, branco-azulado (#9cc8fb), vindo de cima, opacidade máxima
              .12, dissolvido por máscara radial antes do chão;
    · rim   — contraluz azul (#4c8dff, .14) atrás do objeto;
-   · floor — poça quente (#ff9a4c, .10) + sombra de contato (#000,
+   · floor — poça de luz azul (#3ba0f2, .10) + sombra de contato (#000,
              .55): uma elipse achatada, 70% da largura do objeto e
              6% da altura do palco, logo abaixo da base.
 
@@ -480,13 +504,13 @@
   top: calc(var(--stage-reach) * -1);
   bottom: calc(100% - var(--stage-base));
   background:
-    radial-gradient(ellipse 24% 9% at var(--stage-x) 3%, #ffb36a1f 0%, #ffb36a0a 50%, transparent 78%),
-    repeating-conic-gradient(from var(--b0) at var(--stage-x) -18%, #ffd9b000 0deg 1.1deg, #ffd9b00c 1.1deg 1.6deg, #ffd9b000 1.6deg 2.9deg),
+    radial-gradient(ellipse 24% 9% at var(--stage-x) 3%, #9cc8fb1f 0%, #9cc8fb0a 50%, transparent 78%),
+    repeating-conic-gradient(from var(--b0) at var(--stage-x) -18%, #d6e8ff00 0deg 1.1deg, #d6e8ff0c 1.1deg 1.6deg, #d6e8ff00 1.6deg 2.9deg),
     conic-gradient(from var(--b0) at var(--stage-x) -18%,
       transparent 0deg,
-      #ffb36a0d 9deg,
-      #ffb36a1f 25deg,
-      #ffb36a0d 41deg,
+      #9cc8fb0d 9deg,
+      #9cc8fb1f 25deg,
+      #9cc8fb0d 41deg,
       transparent 50deg);
   /* Três máscaras cruzadas: a radial dissolve o feixe antes do chão,
      a linear o acende sem aresta no alto da caixa e a cônica prende a
@@ -521,7 +545,7 @@
     radial-gradient(ellipse calc(var(--stage-w) * .35) 12.5% at var(--stage-x) 50%,
       #0000008c 0%, #0000004d 50%, transparent 100%),
     radial-gradient(ellipse min(calc(var(--stage-w) * .66), 50%) 44% at var(--stage-x) 56%,
-      #ff9a4c1a 0%, #ff9a4c0f 45%, transparent 100%);
+      #3ba0f21a 0%, #3ba0f20f 45%, transparent 100%);
 }
 @keyframes bf-stage-breathe {
   0%, 100% { opacity: 1; }

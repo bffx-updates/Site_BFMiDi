@@ -3,10 +3,10 @@
    ------------------------------------------------------------
    Primeira dobra de keynote: os aparelhos montados em CSS com
    os screenshots reais, iluminados como a controladora é
-   fotografada na home — spot âmbar vindo de cima, contraluz
+   fotografada na home — spot frio vindo de cima, contraluz
    azul fria atrás e poça de luz no chão. Ao lado do título, o
    dock de plataformas: teclas grafite como as do próprio
-   editor, e a do visitante já vem acesa em laranja. A barra da
+   editor, e a do visitante já vem acesa em azul. A barra da
    janela do notebook muda com a plataforma escolhida (macOS,
    Windows ou navegador).
 
@@ -112,7 +112,7 @@
   height: 420px;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 0%, #ff8a3d2e 0%, transparent 70%),
+    radial-gradient(ellipse 70% 55% at 50% 0%, #3ba0f22e 0%, transparent 70%),
     radial-gradient(closest-side at 80% 30%, #3d8bff24 0%, transparent 100%);
   -webkit-mask-image:
     linear-gradient(180deg, transparent 0, #000 110px, #000 62%, transparent 100%),
@@ -123,7 +123,7 @@
     linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%);
           mask-composite: intersect;
 }
-/* Celular: o mesmo feixe âmbar do palco do desktop, vindo de cima e
+/* Celular: o mesmo feixe frio do palco do desktop, vindo de cima e
    passando por trás do título — a primeira tela já tem luz de palco sem
    gastar um pixel de layout. Um gradiente só, sem os raios de poeira. */
 @container aps (max-width: 699px) {
@@ -139,14 +139,14 @@
     --bw: 46deg;
     --b0: calc(180deg - var(--bw) / 2);
     background:
-      radial-gradient(ellipse 34% 12% at 50% 13%, #ffc48a2b 0%, transparent 72%),
+      radial-gradient(ellipse 34% 12% at 50% 13%, #b4d6ff2b 0%, transparent 72%),
       conic-gradient(from var(--b0) at 50% -24%,
         transparent 0deg,
-        #ffae6a1f calc(var(--bw) * .184),
-        #ffc48a47 calc(var(--bw) * .368),
-        #ffd3a25c calc(var(--bw) * .5),
-        #ffc48a47 calc(var(--bw) * .632),
-        #ffae6a1f calc(var(--bw) * .816),
+        #9cc8fb1f calc(var(--bw) * .184),
+        #b4d6ff47 calc(var(--bw) * .368),
+        #cfe4ff5c calc(var(--bw) * .5),
+        #b4d6ff47 calc(var(--bw) * .632),
+        #9cc8fb1f calc(var(--bw) * .816),
         transparent var(--bw));
     -webkit-mask-image: linear-gradient(180deg, #0000 0%, #000 16%, #000 42%, transparent 88%);
             mask-image: linear-gradient(180deg, #0000 0%, #000 16%, #000 42%, transparent 88%);
@@ -156,7 +156,7 @@
 .apps-page .ap-copy { position: relative; min-width: 0; }
 
 /* Luz. Três camadas, dentro da caixa do palco: névoa fria de ciclorama,
-   contraluz azul e o feixe âmbar. Só gradiente: zero blur. */
+   contraluz azul e o feixe frio. Só gradiente: zero blur. */
 .apps-page .ap-lights { position: absolute; inset: -16% 0 -4%; z-index: -1; pointer-events: none; --lx: 50%; }
 .apps-page .ap-light { position: absolute; inset: 0; display: block; }
 .apps-page .ap-light--haze {
@@ -175,15 +175,15 @@
   --bw: 38deg;
   --b0: calc(180deg - var(--bw) / 2);
   background:
-    radial-gradient(ellipse 22% 9% at var(--lx) 20%, #ffc48a24 0%, transparent 70%),
-    repeating-conic-gradient(from var(--b0) at var(--lx) -34%, #ffd9b000 0deg 1.1deg, #ffd9b00d 1.1deg 1.6deg, #ffd9b000 1.6deg 2.9deg),
+    radial-gradient(ellipse 22% 9% at var(--lx) 20%, #b4d6ff24 0%, transparent 70%),
+    repeating-conic-gradient(from var(--b0) at var(--lx) -34%, #d6e8ff00 0deg 1.1deg, #d6e8ff0d 1.1deg 1.6deg, #d6e8ff00 1.6deg 2.9deg),
     conic-gradient(from var(--b0) at var(--lx) -34%,
       transparent 0deg,
-      #ffae6a12 calc(var(--bw) * .184),
-      #ffc48a2b calc(var(--bw) * .368),
-      #ffd3a23d calc(var(--bw) * .5),
-      #ffc48a2b calc(var(--bw) * .632),
-      #ffae6a12 calc(var(--bw) * .816),
+      #9cc8fb12 calc(var(--bw) * .184),
+      #b4d6ff2b calc(var(--bw) * .368),
+      #cfe4ff3d calc(var(--bw) * .5),
+      #b4d6ff2b calc(var(--bw) * .632),
+      #9cc8fb12 calc(var(--bw) * .816),
       transparent var(--bw));
   -webkit-mask-image:
     linear-gradient(180deg, #0000 0%, #000 12%, #000 50%, transparent 94%),
@@ -219,7 +219,7 @@
 .apps-page .ap-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title, 108);
   font-size: var(--t-page);
   line-height: var(--lh-title, 1.02);
@@ -230,7 +230,7 @@
 .apps-page .ap-title__line { display: block; }
 .apps-page .ap-title__line--hot {
   /* Cor sólida (13/11/2026): o degradê dentro da letra era enfeite. */
-  color: var(--hot-ink, #ff9a4c);
+  color: var(--hot-ink, #3ba0f2);
 }
 .apps-page .ap-lead {
   max-width: 34em;
@@ -298,7 +298,7 @@
   container: apdock / inline-size;
 }
 /* As teclas são as do próprio editor: grafite, cantos generosos, luz de
-   cima e sombra de base — e a selecionada acende laranja. Grade fixa
+   cima e sombra de base — e a selecionada acende em azul. Grade fixa
    (subgrid) em todas: ícone / nome / subtítulo, na mesma linha de base
    de tecla para tecla, mesmo quando "iPhone e iPad" quebra. */
 .apps-page .ap-key {
@@ -386,19 +386,19 @@
 .apps-page .ap-key:active { transform: translateY(1px); box-shadow: inset 0 1px 0 #ffffff12, inset 0 -1px 0 #0000005c, 0 1px 0 #05080c; }
 .apps-page .ap-key[aria-selected="true"] {
   /* A tecla escolhida acende como TODA peça acesa da navegação (a pílula
-     da vista aberta, as teclas APP e engrenagem): fundo âmbar escuro,
-     aresta e tinta pêssego, anel laranja. O laranja CHEIO fica só no
-     botão de baixar (.ap-cta) — antes eram duas placas laranja, uma
+     da vista aberta, as teclas APP e engrenagem): banho de luz azul,
+     aro de 1px e tinta do aceso. O azul CHEIO fica só no
+     botão de baixar (.ap-cta) — antes eram duas placas cheias, uma
      sobre a outra, e a tecla parecia um segundo botão de compra. */
-  color: var(--chrome-on-ink, #ffd2a4);
-  border-color: var(--chrome-on-edge, #e7a36b);
-  background: var(--chrome-on-bg, linear-gradient(155deg, #3a2a1f, #231a14));
+  color: var(--chrome-on-ink, #bfe0fc);
+  border-color: var(--chrome-on-edge, #62b6f6);
+  background: var(--chrome-on-bg, linear-gradient(155deg, #1c2c40, #141d2b));
   box-shadow:
-    var(--chrome-util-on, 0 0 0 2px #ff8e3e, 0 10px 22px -12px #000),
-    inset 0 1px 0 #ffd7ad2e,
+    var(--chrome-util-on, 0 0 0 2px #3ba0f2, 0 10px 22px -12px #000),
+    inset 0 1px 0 #cfe4ff2e,
     0 12px 22px -14px #000;
 }
-.apps-page .ap-key[aria-selected="true"] .ap-key__sub { color: var(--chrome-on-ink, #ffd2a4); }
+.apps-page .ap-key[aria-selected="true"] .ap-key__sub { color: var(--chrome-on-ink, #bfe0fc); }
 .apps-page .ap-key[aria-selected="true"]:hover { transform: none; }
 /* Android: ainda não existe — a tecla fica tracejada, como algo por vir. */
 .apps-page .ap-key--soon:not([aria-selected="true"]) {
@@ -425,8 +425,8 @@
   height: 16px;
   rotate: 45deg;
   border-radius: 4px 0 0 0;
-  border-top: 1px solid #ffb07061;
-  border-left: 1px solid #ffb07061;
+  border-top: 1px solid #62b6f661;
+  border-left: 1px solid #62b6f661;
   background: #1a2433;
   transition: left .3s var(--ap-ease);
 }
@@ -442,11 +442,11 @@
   border: 1px solid var(--ap-line-2);
   border-radius: var(--r-card, 22px);
   background:
-    radial-gradient(120% 90% at 0% 0%, #ff8a3d14 0%, transparent 46%),
+    radial-gradient(120% 90% at 0% 0%, #3ba0f214 0%, transparent 46%),
     linear-gradient(180deg, #1a2433f2 0%, #111925f5 60%, #0d141ef7 100%);
   box-shadow: inset 0 1px 0 #ffffff12, 0 26px 60px -34px #000;
 }
-.apps-page.is-js .ap-plat { border-color: #ffb07047; }
+.apps-page.is-js .ap-plat { border-color: #62b6f647; }
 
 .apps-page .ap-plat__top {
   display: grid;
@@ -469,7 +469,7 @@
 .apps-page .ap-plat h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title, 108);
   font-size: var(--t-card, 22px);
   line-height: 1.1;
@@ -535,21 +535,23 @@
   width: 100%;
   min-height: var(--btn-h, 52px);
   padding: 12px var(--btn-px, 24px);
-  border: 1px solid var(--cta-edge, #ffc17e99);
+  border: 1px solid var(--cta-edge, #62b6f699);
   border-radius: var(--r-btn, 14px);
   background: var(--ap-cta);
   color: var(--ap-cta-ink);
+  background-origin: border-box;
   font: 700 var(--btn-fs, 16px)/1.2 var(--font-body);
-  letter-spacing: .005em;
+  letter-spacing: var(--btn-ls, .07em);
+  text-transform: uppercase;
   text-decoration: none;
-  box-shadow: var(--cta-shadow), inset 0 -2px 0 #b8401433;
-  transition: filter .15s, transform .15s var(--ap-ease);
+  box-shadow: var(--cta-shadow);
+  transition: filter .2s var(--ap-ease);
 }
 .apps-page .ap-cta svg { width: 20px; height: 20px; flex: none; }
 @media (hover: hover) {
-  .apps-page .ap-cta:hover { color: var(--ap-cta-ink); filter: brightness(1.07); transform: translateY(-1px); }
+  .apps-page .ap-cta:hover { color: var(--ap-cta-ink); filter: brightness(1.07); }
 }
-.apps-page .ap-cta:active { transform: translateY(1px); }
+.apps-page .ap-cta:active { filter: var(--bfx-press, brightness(.92)); }
 .apps-page .ap-cta:focus-visible { outline-color: #fff; }
 .apps-page .ap-plat__file {
   margin: 6px 0 0;
@@ -609,7 +611,7 @@
   background: linear-gradient(180deg, #2b3647, #18212e);
   box-shadow: inset 0 1px 0 #ffffff1a, 0 2px 0 #05080c;
   color: #f5f7fa;
-  font: 800 max(12px, var(--ap-min))/1 var(--font-mono);
+  font: 700 max(12px, var(--ap-min))/1 var(--font-mono);
 }
 .apps-page .ap-path__steps li + li .ap-path__n { margin-top: 9px; }
 .apps-page .ap-path__net { margin: 2px 0 0; color: var(--ap-ink-2); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
@@ -667,7 +669,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 46% 11% at 50% 93%, #ff8a3d2e 0%, #ff8a3d0f 45%, transparent 72%);
+  background: radial-gradient(ellipse 46% 11% at 50% 93%, #3ba0f22e 0%, #3ba0f20f 45%, transparent 72%);
   transition: opacity .7s var(--ap-ease);
 }
 .apps-page:is([data-focus="mobile"], [data-focus="phone"]) .ap-stage__floor::before { opacity: .3; }
@@ -677,7 +679,7 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 56% 6% at 50% 97%, #00000080 0%, transparent 70%),
-    linear-gradient(90deg, transparent 6%, #a6bedd1c 30%, #ffc48a2e 50%, #a6bedd1c 70%, transparent 94%) 0 97.5% / 100% 1px no-repeat;
+    linear-gradient(90deg, transparent 6%, #a6bedd1c 30%, #b4d6ff2e 50%, #a6bedd1c 70%, transparent 94%) 0 97.5% / 100% 1px no-repeat;
 }
 
 .apps-page .ap-dev {
@@ -712,7 +714,7 @@
   height: 22%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(closest-side, #ff9a4d7a, #ff8a3d29 52%, transparent);
+  background: radial-gradient(closest-side, #3ba0f27a, #3ba0f229 52%, transparent);
   opacity: 0;
   transition: opacity .7s var(--ap-ease);
 }
@@ -729,7 +731,7 @@
   left: -26%;
   right: -26%;
   height: 15%;
-  background: radial-gradient(closest-side, #ffa75e99, #ff8a3d38 50%, transparent);
+  background: radial-gradient(closest-side, #3ba0f299, #3ba0f238 50%, transparent);
 }
 .apps-page .ap-phone .ap-dev__glow { top: 97.5%; left: -42%; right: -42%; height: 10%; }
 /* Halo quente atrás do aparelho escolhido: o destaca do fundo. */
@@ -739,7 +741,7 @@
   inset: -9% -30% -3%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(closest-side, #ff965033, #ff8a3d12 58%, transparent);
+  background: radial-gradient(closest-side, #3ba0f233, #3ba0f212 58%, transparent);
   opacity: 0;
   transition: opacity .7s var(--ap-ease);
 }
@@ -760,7 +762,7 @@
     0 0 0 .28cqi #3a4049,
     0 0 0 .46cqi #0b0d10,
     inset 0 0 0 .16cqi #1b1f25,
-    0 -1.2cqi 4cqi -1cqi #ffb57030,
+    0 -1.2cqi 4cqi -1cqi #9cc8fb30,
     0 3cqi 7cqi -2cqi #000;
 }
 /* A tela acesa tinge a névoa em volta da tampa — é o que faz o aparelho
@@ -773,7 +775,7 @@
   pointer-events: none;
   background:
     radial-gradient(ellipse 50% 46% at 30% 55%, #8f5bff1c, transparent 70%),
-    radial-gradient(ellipse 46% 44% at 72% 48%, #ff7a2f17, transparent 70%),
+    radial-gradient(ellipse 46% 44% at 72% 48%, #3ba0f217, transparent 70%),
     radial-gradient(ellipse 60% 55% at 50% 50%, #9fc3ff12, transparent 75%);
 }
 .apps-page .ap-mac__cam {
@@ -943,8 +945,8 @@
     0 0 0 .75cqi #333a43,
     0 0 0 1.05cqi #0a0c0f,
     inset 0 0 0 .4cqi #14171c,
-    inset 1.1cqi 0 1.4cqi -1cqi #ffc0852b,
-    -1.5cqi -1cqi 4cqi -2.5cqi #ffb0703d,
+    inset 1.1cqi 0 1.4cqi -1cqi #9cc8fb2b,
+    -1.5cqi -1cqi 4cqi -2.5cqi #62b6f63d,
     3cqi 6cqi 10cqi -4cqi #000;
 }
 .apps-page .ap-ipad .ap-screen { border-radius: 3.4cqi; }
@@ -986,7 +988,7 @@
     0 0 0 1.6cqi #0c0e11,
     inset 0 0 0 .55cqi #15181d,
     inset -1.6cqi 0 2cqi -1.4cqi #9cc2ff26,
-    2cqi -2cqi 6cqi -4cqi #ffb0704d,
+    2cqi -2cqi 6cqi -4cqi #62b6f64d,
     -4cqi 8cqi 14cqi -6cqi #000;
 }
 /* Botões laterais: ação + volume à esquerda, lateral à direita. */
@@ -1034,8 +1036,8 @@
 @container aps (max-width: 599px) {
   .apps-page .ap-light--beam {
     background:
-      radial-gradient(ellipse 22% 9% at var(--lx) 20%, #ffc48a24 0%, transparent 70%),
-      conic-gradient(from var(--b0) at var(--lx) -34%, transparent 0deg, #ffae6a12 calc(var(--bw) * .184), #ffc48a2b calc(var(--bw) * .368), #ffd3a23d calc(var(--bw) * .5), #ffc48a2b calc(var(--bw) * .632), #ffae6a12 calc(var(--bw) * .816), transparent var(--bw));
+      radial-gradient(ellipse 22% 9% at var(--lx) 20%, #b4d6ff24 0%, transparent 70%),
+      conic-gradient(from var(--b0) at var(--lx) -34%, transparent 0deg, #9cc8fb12 calc(var(--bw) * .184), #b4d6ff2b calc(var(--bw) * .368), #cfe4ff3d calc(var(--bw) * .5), #b4d6ff2b calc(var(--bw) * .632), #9cc8fb12 calc(var(--bw) * .816), transparent var(--bw));
     -webkit-mask-image: linear-gradient(180deg, #0000 0%, #000 12%, #000 50%, transparent 94%);
             mask-image: linear-gradient(180deg, #0000 0%, #000 12%, #000 50%, transparent 94%);
   }
@@ -1063,7 +1065,7 @@
   align-items: center;
   gap: 9px;
   margin: 0 0 10px;
-  color: var(--kicker-ink, #ffc196);
+  color: var(--kicker-ink, #bcc1c7);
   font: 600 var(--ap-min)/1.3 var(--font-mono);
   letter-spacing: var(--ls-kicker, .16em);
   text-transform: uppercase;
@@ -1072,7 +1074,7 @@
 .apps-page .ap-sec-head h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title, 108);
   font-size: clamp(24px, 6.6cqi, 34px);
   line-height: 1.05;
@@ -1152,7 +1154,7 @@
   grid-area: big;
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title, 108);
   font-size: var(--t-card, 22px);
   line-height: 1.15;
@@ -1635,7 +1637,7 @@
 @keyframes ap-swap { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ap-gleam { from { opacity: 1; transform: translateX(-70%); } 70% { opacity: 1; } to { opacity: 0; transform: translateX(70%); } }
 
-/* Alto contraste do Windows: o laranja da tecla escolhida some; ela
+/* Alto contraste do Windows: a luz da tecla escolhida some; ela
    passa a usar a cor de seleção do sistema. */
 @media (forced-colors: active) {
   .apps-page .ap-key[aria-selected="true"] {
@@ -1661,7 +1663,7 @@
   border-radius: var(--r-card, 22px);
   color: #e8edf5;
   background:
-    radial-gradient(90% 50% at 0% 0%, #ff8a3d14, transparent 55%),
+    radial-gradient(90% 50% at 0% 0%, #3ba0f214, transparent 55%),
     linear-gradient(180deg, #151f2d, #0e151f);
   box-shadow: inset 0 1px 0 #ffffff12, 0 40px 120px #000c;
   font: 400 16px/1.6 var(--font-body);
@@ -1679,13 +1681,13 @@
 #ajuda-dialog .apps-dialog-icon { width: 46px; height: 46px; flex: none; border-radius: 12px; box-shadow: 0 0 0 1px #ffffff1a, 0 8px 18px -8px #000; }
 #ajuda-dialog .apps-dialog-titles { flex: 1 1 auto; min-width: 0; }
 /* O micro-rótulo é o mesmo da página (.bf-kicker do pages.css): a
-   palavra em mono pêssego e a etiqueta branca "Versão 14". O ícone do
+   palavra em mono neutra e a etiqueta "Versão 14". O ícone do
    app ao lado já faz o papel do ponto. */
 #ajuda-dialog .apps-dialog-label::before { display: none; }
 #ajuda-dialog h2 {
   margin: 4px 0 0;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' 108;
   font-size: 26px;
   line-height: 1.1;
@@ -1707,7 +1709,7 @@
 @media (hover: hover) {
   #ajuda-dialog .apps-close-help:hover { border-color: var(--ghost-edge-hover, #ffffff4d); background: #1f2935; }
 }
-#ajuda-dialog :is(a, button):focus-visible { outline: var(--focus-w, 3px) solid var(--focus, #ffd2a6); outline-offset: var(--focus-offset, 4px); }
+#ajuda-dialog :is(a, button):focus-visible { outline: var(--focus-w, 3px) solid var(--focus, #3ba0f2); outline-offset: var(--focus-offset, 4px); }
 #ajuda-dialog .apps-dialog-body { position: relative; padding: 0 22px 24px; overflow-y: auto; overscroll-behavior: contain; }
 #ajuda-dialog .apps-section { margin-top: 22px; }
 #ajuda-dialog .apps-section h3 {
@@ -1797,7 +1799,7 @@
   background: linear-gradient(180deg, #2b3647, #18212e);
   box-shadow: inset 0 1px 0 #ffffff1a, 0 2px 0 #05080c, 0 4px 8px #0008;
   color: #f5f7fa;
-  font: 800 14px/1 var(--font-mono);
+  font: 700 14px/1 var(--font-mono);
 }
 #ajuda-dialog .apps-steps b { color: #eef2f7; font-weight: 600; }
 #ajuda-dialog .apps-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }

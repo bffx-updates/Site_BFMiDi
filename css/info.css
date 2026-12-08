@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    A língua comum dos painéis (css/pages.css) aplicada à ficha
    do modelo: cabeçalho `pgHead`, a controladora no ESTÚDIO ÚNICO
-   (`.bf-stage` — feixe âmbar de cima, contraluz azul atrás, poça
+   (`.bf-stage` — feixe frio de cima, contraluz azul atrás, poça
    e sombra de contato no chão) com as cotas em desenho técnico,
    os quatro números da ficha lidos como painel de instrumento,
    o cartão dos anéis de LED e o cartão de PRÓXIMO PASSO.
@@ -209,7 +209,7 @@
      centro x ... meio da coluna, menos meia cota (a moldura é centrada)
      base ....... --st-e acima do fim da caixa
      altura ..... --ph, a largura da foto dividida pela proporção
-   O feixe âmbar cobre a caixa inteira, então no desktop ele desce do
+   O feixe frio cobre a caixa inteira, então no desktop ele desce do
    alto da coluna até o pedal. A contraluz é presa à FOTO (a caixa dela é
    a altura da foto e mais metade, centrada no pedal): numa caixa alta, o
    raio de 50% da caixa inteira viraria uma coluna azul. Tudo fica dentro
@@ -238,14 +238,14 @@
 
 /* A caixa tem a proporção do CORPO do pedal (main.js); a imagem, maior
    que ela, leva as margens transparentes do arquivo para fora do recorte.
-   A luz é do estúdio; aqui fica só o filete de cima pegando o feixe âmbar
+   A luz é do estúdio; aqui fica só o filete de cima pegando o feixe frio
    e a sombra curta do chassi. */
 #panel-info .inf-shot__photo {
   position: relative;
   overflow: hidden;
   border-radius: 1.4% / 2%;
   box-shadow:
-    0 -1px 0 #ffd9b033,
+    0 -1px 0 #d6e8ff33,
     0 0 0 1px #ffffff0a,
     0 22px 30px -24px #000;
 }
@@ -490,7 +490,7 @@
   margin: 0;
   color: var(--title-ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-variation-settings: 'wdth' var(--wdth-title);
   font-size: var(--t-card);
   line-height: 1.08;
