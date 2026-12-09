@@ -32,6 +32,8 @@
   d.setAttribute('data-area', area);
   if (model && (!v || v === 'info' || v === 'conects' || v === 'comprar')) d.setAttribute('data-sec', '');
   if (!model || v) d.setAttribute('data-boot', '');
+  /* A 8SW+ na visão geral é a leitura guiada (js/story.js, css/story.css). */
+  if (a === '8sw' && !v) d.setAttribute('data-story', '');
 })();
 /* A foto da 8SW+ só é pré-carregada quando ela é a primeira coisa na tela
    (hash vazio ou #8sw). Quem entra por #nano, #nano/info ou #8sw/apps não
@@ -50,6 +52,7 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
 <link rel="stylesheet" href="css/downloads.css">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="stylesheet" href="css/inicio.css">
+<link rel="stylesheet" href="css/story.css">
 <!-- SEM JAVASCRIPT: nenhum item de navegação funciona (todos dependem do
      main.js), então os menus saem (fica só a marca), e a HOME ganha embaixo
      dela o painel Apps, que tem layout próprio sem JS e os links diretos de
@@ -562,6 +565,7 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
 </div>
 <script src="js/content.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/story.js" defer></script>
 <script src="js/apps.js" defer></script>
 <script src="js/particles.js" defer></script>
 </body>

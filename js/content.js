@@ -950,3 +950,96 @@ window.BF_CONTENT = (function () {
     ]
   };
 })();
+
+/* A VISÃO GERAL DA 8SW+ (#8sw) como uma leitura guiada (dez/2026).
+   Montada pelo js/story.js no lugar do palco compartilhado da HOME, só
+   quando a 8SW+ está aberta; os outros três modelos seguem com a HOME de
+   sempre. Cada `steps[]` responde uma pergunta de quem está avaliando a
+   controladora, e o `shot` diz para onde a câmera do palco 3D vai
+   (js/story3d.js; as cenas moram em scripts/story3d/palco.mjs).
+   Números e portas: os mesmos do modelo 8SW+ acima (specs, ports) — mudou
+   lá, confira aqui. `{price}` vira o preço do modelo. */
+(function () {
+  var C = window.BF_CONTENT;
+  if (!C) return;
+  C.story8sw = {
+    hash: '8sw',
+    stageLabel: 'BFMIDI 8SW+ em 3D. Arraste para os lados, ou use as setas, para girar.',
+    hint: 'Arraste para girar',
+    hero: {
+      kicker: 'BFMIDI 8SW+',
+      title: ['Seu rig inteiro', 'no pé.'],
+      lead: 'Oito footswitches com anel de LED, tela colorida de 3,5″ e MIDI por DIN5, TRS e USB ao mesmo tempo. Troque presets, ligue efeitos e bata o tempo sem tirar a mão da guitarra.',
+      buy: 'Comprar 8SW+',
+      how: 'Ver como funciona',
+      facts: [
+        { v: '8', l: 'footswitches' },
+        { v: '60', l: 'presets no pé' },
+        { v: '3,5″', l: 'tela colorida' },
+        { v: '3', l: 'saídas MIDI juntas' }
+      ]
+    },
+    steps: [
+      {
+        shot: 'controle',
+        n: '01',
+        q: 'O que eu consigo controlar?',
+        title: 'Tudo que recebe MIDI. De uma vez só.',
+        body: 'O mesmo comando sai pela DIN5, pela TRS e pela USB ao mesmo tempo. E a porta HOST liga direto pedais USB como TONEX ONE, GP-5 e Nano Cortex, sem computador no meio.',
+        nums: [
+          { v: '60', l: 'presets', note: '10 bancos, de A a J, com 6 em cada' },
+          { v: '9', l: 'comportamentos', note: 'por footswitch, no modo LIVE' },
+          { v: '60+', l: 'aparelhos', note: 'com os comandos já nomeados no editor' }
+        ],
+        brandsLabel: 'Comandos prontos para'
+      },
+      {
+        shot: 'preset',
+        n: '02',
+        q: 'Como eu troco de som no show?',
+        title: 'Pise, e o rig inteiro muda de cena.',
+        body: 'No modo PRESET, cada um dos seis footswitches chama um preset: o PC certo vai para cada aparelho, junto com os comandos extras que você definiu. O anel aceso mostra o que está tocando.',
+        live: 'Tocando agora',
+        presets: ['A1 · LIMPO', 'A2 · CRUNCH', 'A3 · SOLO']
+      },
+      {
+        shot: 'live',
+        n: '03',
+        q: 'E dentro da música?',
+        title: 'Um toque no LIVE MODE e cada pé vira um efeito.',
+        body: 'No modo LIVE, os seis footswitches ligam e desligam efeitos, batem o tempo, disparam rampas e sequências, cada um com o comportamento que você escolher. O GLOBAL SWITCH fica fora dos presets: faz a mesma coisa em qualquer banco.',
+        modesLabel: 'Comportamentos',
+        modes: ['Stomp', 'Macros', 'Momentâneo', 'Tap tempo', 'Spin', 'Rampa', 'Envio único', 'Steps', 'Control'],
+        live: 'FS 3 · BOOST',
+        on: 'ligado',
+        off: 'desligado'
+      },
+      {
+        shot: 'tela',
+        n: '04',
+        q: 'Qual detalhe faz diferença no palco?',
+        title: 'Você lê o pedalboard. Não decora.',
+        body: 'A tela de 3,5″ mostra o nome e o ícone de cada efeito, e o anel de cada footswitch repete a cor dele. Você escolhe a cor de ligado e de desligado, o ícone e até a imagem de fundo de cada preset.',
+        points: ['Anel de LED próprio em cada footswitch', 'Cor de ligado e de desligado definidas por você', 'Fundo por imagem em cada preset']
+      },
+      {
+        shot: 'conexoes',
+        n: '05',
+        q: 'Cabe no meu setup?',
+        title: 'Uma traseira para o rig inteiro.',
+        body: 'MIDI clássico, MIDI por TRS e MIDI por USB, entradas para pedal de expressão e dois footswitches externos, Bluetooth MIDI e Wi-Fi para o app.',
+        ports: ['usbDevice', 'dualSw', 'exp', 'din5', 'trs', 'usbHost'],
+        power: { tag: '9V', role: 'Fonte de 9 V.' },
+        more: 'Ver todas as conexões'
+      }
+    ],
+    final: {
+      title: ['A 8SW+', 'no seu pedalboard.'],
+      lead: 'Configure tudo pelo BFMiDi Editor, no celular ou no computador.',
+      buy: 'Comprar 8SW+',
+      compare: 'Comparar os modelos',
+      app: 'Conhecer o BFMiDi Editor',
+      details: 'Ver todos os recursos'
+    }
+  };
+})();
