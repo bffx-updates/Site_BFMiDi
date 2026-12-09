@@ -55,8 +55,16 @@ const CENAS_NANO = {
   conexoes: { angulo: 'traseira', escala: .86,  foco: 'objeto',  exposicao: -.1, tela: 'live', aneis: 'todos' },
   final:    { angulo: 'heroi',    escala: 1.02, foco: 'objeto',  tela: 'live',   aneis: 'todos' }
 };
-/* 6SW+ e MICRO S3: o molde da NANO+ (ajustes finos nas próprias fotos). */
-const POR_MODELO = { '8sw': CENAS, nano: CENAS_NANO, '6sw': CENAS_NANO, micro: CENAS_NANO };
+/* 6SW+: a tela fica à esquerda das teclas; no trecho dos presets o quadro
+   pega a caixa inteira (com fs123 a tela saía pela esquerda). A caixa é
+   comprida e fica pequena nas vistas de 3/4: chega mais perto. */
+const CENAS_6SW = { ...CENAS_NANO,
+  controle: { ...CENAS_NANO.controle, escala: .98 },
+  preset:   { ...CENAS_NANO.preset, escala: 1.12, foco: 'objeto', desvio: [0, -.02] },
+  live:     { ...CENAS_NANO.live, escala: 1.12 }
+};
+/* MICRO S3: o molde da NANO+. */
+const POR_MODELO = { '8sw': CENAS, nano: CENAS_NANO, '6sw': CENAS_6SW, micro: CENAS_NANO };
 const CONTORNO = 'rgb(110,160,255)';   // a luz fria atrás da caixa (separa a chapa preta do fundo)
 const TRANSICAO = 650;   // ms da passagem entre ângulos
 const HALO = 1;          // força do halo dos anéis e da tela (0 = sem halo)

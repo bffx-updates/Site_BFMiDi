@@ -1187,9 +1187,7 @@ window.BF_CONTENT = (function () {
     ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi']
   });
 
-  /* Os modelos com leitura guiada, pela `hash` (js/story.js, main.js).
-     6SW+ e MICRO S3 entram quando o pacote de fotos delas existir
-     (assets/story6sw/, assets/storymicro/): acrescente aqui e no <head> do
-     index.html. */
-  C.stories = { '8sw': C.story8sw, nano: C.storyNano };
+  /* Os modelos com leitura guiada, pela `hash` (js/story.js, main.js; e o
+     <head> do index.html). */
+  C.stories = { '8sw': C.story8sw, '6sw': C.story6sw, nano: C.storyNano, micro: C.storyMicro };
 })();
