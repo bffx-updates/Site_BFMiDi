@@ -1,8 +1,8 @@
 #!/bin/sh
 # Copia o pacote gerado fora do site (SAIDA=... preparar.py) para Site/assets/story8sw,
 # conferindo cada arquivo byte a byte e tentando de novo quando o OneDrive zera a cópia.
-# Uso: sh scripts/story_fotos/copiar_pacote.sh <pasta gerada>
-ORIG="$1"; DEST="$(cd "$(dirname "$0")/../.." && pwd)/assets/story8sw"
+# Uso: sh scripts/story_fotos/copiar_pacote.sh <pasta gerada> [pasta em assets/, padrão story8sw]
+ORIG="$1"; DEST="$(cd "$(dirname "$0")/../.." && pwd)/assets/${2:-story8sw}"
 [ -d "$ORIG" ] || { echo "uso: $0 <pasta gerada>"; exit 1; }
 falhas=0
 cd "$ORIG" && find . -type f | while read -r f; do

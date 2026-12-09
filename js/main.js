@@ -1671,10 +1671,19 @@
       var feat = news.filter(function (n) { return n.feature; })[0] || news[0];
       var rest = news.filter(function (n) { return n !== feat; });
       return '<div class="panel-inner pg"><div class="ini">' +
-        '<div class="ini-top">' +
-          H.pgHead({ id: 'inicio-title', title: HM.head.title, hot: HM.head.hot, lead: HM.head.lead }) +
-          '<div class="ini-top__go">' +
-            '<a class="pg-cta" href="#controladoras" data-go="view:controladoras">' + esc(HM.toLineup) + arrow(false) + '</a>' +
+        '<div class="ini-top ini-top--3d">' +
+          '<div class="ini-top__txt">' +
+            H.pgHead({ id: 'inicio-title', title: HM.head.title, hot: HM.head.hot, lead: HM.head.lead }) +
+            '<div class="ini-top__go">' +
+              '<a class="pg-cta" href="#controladoras" data-go="view:controladoras">' + esc(HM.toLineup) + arrow(false) + '</a>' +
+            '</div>' +
+          '</div>' +
+          /* A 8SW+ em 3D (09/12/2026): o mesmo palco da leitura guiada, só
+             com a abertura. Quem monta é o js/story.js; sem WebGL 2 fica a foto. */
+          '<div class="ini-stage" data-model="8sw">' +
+            '<img class="ini-stage__photo" src="assets/8sw-hero-front-sm.webp" srcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w"' +
+              ' sizes="(max-width: 860px) 92vw, 50vw" alt="' + esc(HM.stageAlt) + '" decoding="async">' +
+            '<canvas class="ini-stage__canvas" aria-hidden="true"></canvas>' +
           '</div>' +
         '</div>' +
         '<section class="ini-mosaic" aria-label="' + esc(HM.mosaic) + '">' +
@@ -1867,11 +1876,11 @@
      Recursos e Conexões rolam juntos, um embaixo do outro. As três abas do
      #msec viram atalhos para a seção (o endereço continua #8sw, #8sw/info,
      #8sw/conects) e a aba acesa acompanha a rolagem.
-     Na 8SW+ a leitura guiada (js/story.js) já cobre recursos e portas:
+     Na 8SW+ e na NANO+ a leitura guiada (js/story.js) já cobre recursos e portas:
      Recursos leva ao trecho 01 e Conexões ao trecho 05, sem painel a mais.
      Nos outros modelos os painéis INFO e IN/OUT entram abaixo da HOME. */
   var STACK = { home: 1, info: 1, conects: 1 };
-  function hasStory(m) { return !!(C.story8sw && C.story8sw.hash === m.hash); }
+  function hasStory(m) { return !!(C.stories && C.stories[m.hash]); }
   function stackOf(m) { return hasStory(m) ? [] : ['info', 'conects']; }
   var STORY_SEC = { info: 'st-controle', conects: 'st-conexoes' };
   function sectionEl(mi, view) {

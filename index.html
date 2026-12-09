@@ -32,8 +32,8 @@
   d.setAttribute('data-area', area);
   if (model && (!v || v === 'info' || v === 'conects' || v === 'comprar')) d.setAttribute('data-sec', '');
   if (!model || v) d.setAttribute('data-boot', '');
-  /* A 8SW+ na visão geral é a leitura guiada (js/story.js, css/story.css). */
-  if (a === '8sw' && (!v || v === 'info' || v === 'conects')) d.setAttribute('data-story', '');
+  /* A 8SW+ e a NANO+ na visão geral são a leitura guiada (js/story.js, css/story.css). */
+  if (/^(8sw|nano)$/.test(a) && (!v || v === 'info' || v === 'conects')) d.setAttribute('data-story', '');
 })();
 /* A foto da 8SW+ só é pré-carregada quando ela é a primeira coisa na tela
    (hash vazio ou #8sw). Quem entra por #nano, #nano/info ou #8sw/apps não

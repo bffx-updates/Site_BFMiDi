@@ -1,6 +1,6 @@
-/* A VISÃO GERAL DA 8SW+ como leitura guiada (dez/2026).
+/* A VISÃO GERAL como leitura guiada (dez/2026): 8SW+ e NANO+.
 
-   Só vale com a 8SW+ aberta na visão geral (#8sw). Monta, dentro do
+   Só vale com um modelo de C.stories aberto na visão geral (#8sw, #nano). Monta, dentro do
    #panel-home, uma coluna de texto com as perguntas de quem avalia a
    controladora e, ao lado (embaixo dela no celular, presa no topo), o
    PALCO: a 8SW+ nas fotos do estúdio do Blender, animadas (js/story3d.js,
@@ -15,14 +15,16 @@
    O main.js não sabe deste arquivo: ele continua trocando o modelo e o
    painel, e daqui só se OBSERVA o resultado (a figura da 8SW+ acesa e o
    painel HOME aceso), como o próprio main.js faz com a HOME. Textos no
-   C.story8sw do content.js. */
+   C.stories do content.js. */
 (function () {
   'use strict';
-  var C = window.BF_CONTENT, S = C && C.story8sw;
+  /* Desde 09/12/2026 vale para todo modelo com roteiro em C.stories (8SW+ e
+     NANO+): um modelo de cada vez, e trocar de modelo desmonta o anterior
+     (texto e palco), para a memória da placa não acumular. */
+  var C = window.BF_CONTENT, STORIES = (C && C.stories) || {};
   var panel = document.getElementById('panel-home');
-  if (!S || !panel) return;
-  var model = (C.models || []).filter(function (m) { return m.hash === S.hash; })[0];
-  if (!model) return;
+  if (!panel || !Object.keys(STORIES).length) return;
+  var S = null, model = null;
   var html = document.documentElement;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -37,19 +39,10 @@
   }
 
   /* Fotos de reserva (e de espera, enquanto o 3D carrega): uma por trecho,
-     da mesma galeria do site. */
-  var PHOTOS = {
-    hero:     { img: '8sw-hero-front', w: 1600, sm: 800 },
-    controle: { img: '8sw-gallery-4',  w: 1600, sm: 800 },
-    preset:   { img: '8sw-gallery-1',  w: 1600, sm: 800 },
-    live:     { img: '8sw-gallery-6',  w: 1600, sm: 800 },
-    tela:     { img: '8sw-top',        w: 1600, sm: 800 },
-    conexoes: { img: '8sw-rear',       w: 1200, sm: 800 },
-    final:    { img: '8sw-gallery-4',  w: 1600, sm: 800 }
-  };
+     da mesma galeria do site, em S.photos: trecho -> [arquivo, largura]. */
   var PHOTO_SIZES = '(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px';   /* = a pré-carga do <head> */
   function photoTag(key, eager) {
-    var p = PHOTOS[key], base = 'assets/' + p.img;
+    var p = { img: S.photos[key][0], w: S.photos[key][1], sm: 800 }, base = 'assets/' + p.img;
     return '<img class="st-photo" data-shot="' + key + '" src="' + base + '.webp" srcset="' + base + '-sm.webp ' + p.sm + 'w, ' + base + '.webp ' + p.w + 'w"' +
            ' sizes="' + PHOTO_SIZES + '" alt="" decoding="async"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
   }
@@ -105,7 +98,7 @@
     root.innerHTML =
       '<div class="st-stage" data-shot="hero">' +
         '<div class="st-stage__light" aria-hidden="true"></div>' +
-        '<div class="st-stage__photos" aria-hidden="true">' + Object.keys(PHOTOS).filter(function (k) { return k !== 'final'; }).map(function (k) { return photoTag(k, k === 'hero'); }).join('') + '</div>' +
+        '<div class="st-stage__photos" aria-hidden="true">' + Object.keys(S.photos).filter(function (k) { return k !== 'final'; }).map(function (k) { return photoTag(k, k === 'hero'); }).join('') + '</div>' +
         '<canvas class="st-stage__canvas" role="img" aria-label="' + esc(S.stageLabel) + '"></canvas>' +
       '</div>' +
       '<div class="st-flow">' +
@@ -189,16 +182,19 @@
   function load3d() {
     if (tried || !root) return;
     tried = true;
+    var mine = S;
     if (!canRun3d()) { stage.classList.add('is-photo'); return; }
     stage.classList.add('is-loading');
     var url = new URL('js/story3d.js', document.baseURI).href;
     import(url).then(function (mod) {
       return mod.montarPalco(canvas, {
-        base: new URL('assets/story8sw/', document.baseURI).href,
+        base: new URL('assets/' + S.assets + '/', document.baseURI).href,
+        modelo: S.hash,
         reduzido: reduce.matches,
         aoMudar: onDemo
       });
     }).then(function (p) {
+      if (S !== mine) { p.destruir(); return; }   /* trocou de modelo enquanto carregava */
       palco = p;
       stage.classList.remove('is-loading');
       stage.classList.add('is-3d');
@@ -254,20 +250,80 @@
     else window.addEventListener('load', later, { once: true });
   }
 
-  /* Ligado só com a 8SW+ na visão geral. */
-  var shot0 = document.querySelector('#hero-stage .shot[data-i="0"]');
+  /* Desmonta a leitura do modelo anterior (texto, palco e escutas). */
+  function teardown() {
+    if (!root) return;
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onScroll);
+    if (palco) { try { palco.destruir(); } catch (e) {} }
+    root.remove();
+    root = null; palco = null; tried = false; current = ''; steps = [];
+  }
+
+  /* Ligado só com um modelo que tem roteiro, na visão geral. O modelo aceso
+     é a figura acesa do palco compartilhado (#hero-stage, uma por modelo, na
+     ordem de C.models). */
+  var shots = Array.prototype.slice.call(document.querySelectorAll('#hero-stage .shot'));
+  function activeStory() {
+    var on = shots.filter(function (s) { return s.classList.contains('is-on'); })[0];
+    var m = on && (C.models || [])[+on.getAttribute('data-i')];
+    return m && STORIES[m.hash] ? { s: STORIES[m.hash], m: m } : null;
+  }
   function sync() {
-    var on = panel.classList.contains('is-on') && !!shot0 && shot0.classList.contains('is-on');
-    panel.classList.toggle('is-story', on);
-    if (on) html.setAttribute('data-story', ''); else html.removeAttribute('data-story');
-    if (on && !root) setup();
-    if (on) { current = ''; onScroll(); }
+    var a = panel.classList.contains('is-on') ? activeStory() : null;
+    panel.classList.toggle('is-story', !!a);
+    if (a) html.setAttribute('data-story', ''); else html.removeAttribute('data-story');
+    if (a && S !== a.s) { teardown(); S = a.s; model = a.m; }
+    if (a && !root) setup();
+    if (a) { current = ''; onScroll(); }
   }
   if (window.MutationObserver) {
     var mo = new MutationObserver(sync);
     mo.observe(panel, { attributes: true, attributeFilter: ['class'] });
-    if (shot0) mo.observe(shot0, { attributes: true, attributeFilter: ['class'] });
+    shots.forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ['class'] }); });
   }
   sync();
   Promise.resolve().then(sync);
+})();
+
+/* O TOPO DO INÍCIO (09/12/2026): a 8SW+ em 3D ao lado do título, no mesmo
+   palco da leitura guiada (js/story3d.js), só com a abertura e os presets
+   trocando. O main.js monta o painel do Início quando ele abre; daqui se
+   espera o .ini-stage aparecer. Sem WebGL 2, economia de dados ou rede
+   lenta, fica a foto que já está lá. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var CENA = { hero: { angulo: 'heroi', escala: 1.12, foco: 'objeto', tela: 'preset', aneis: 'preset', demo: 'presets' } };
+  function canRun3d() {
+    var nc = navigator.connection;
+    if (nc && (nc.saveData || /(^|-)2g|3g/.test(nc.effectiveType || ''))) return false;
+    if (navigator.deviceMemory && navigator.deviceMemory < 3) return false;
+    try { var t = document.createElement('canvas'); return !!t.getContext('webgl2'); } catch (e) { return false; }
+  }
+  function mount(stage) {
+    stage.setAttribute('data-on', '');
+    if (!canRun3d()) return;
+    var canvas = stage.querySelector('canvas');
+    var go = function () {
+      import(new URL('js/story3d.js', document.baseURI).href).then(function (mod) {
+        return mod.montarPalco(canvas, {
+          base: new URL('assets/story8sw/', document.baseURI).href,
+          modelo: stage.getAttribute('data-model') || '8sw',
+          cenas: CENA,
+          reduzido: reduce.matches
+        });
+      }).then(function () { stage.classList.add('is-3d'); })
+        .catch(function (err) { if (window.console) console.warn('Palco 3D do Início indisponível, fica a foto:', err); });
+    };
+    /* depois da primeira pintura: a foto e o texto chegam antes */
+    var later = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 900); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+  }
+  function scan() {
+    var s = document.querySelector('.ini-stage:not([data-on])');
+    if (s) mount(s);
+  }
+  scan();
+  if (window.MutationObserver) new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
 })();

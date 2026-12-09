@@ -1,0 +1,160 @@
+{
+ "1800": {
+  "heroi": {
+   "pisada": false,
+   "total": 385587,
+   "arquivos": {
+    "": 285336,
+    "-mapa": 24492,
+    "-led-dif": 32750,
+    "-lcdluz-dif": 40302,
+    ".json": 285,
+    "-lcd.json": 169,
+    "-aneis.json": 865,
+    "-info.json": 1388
+   }
+  },
+  "geral": {
+   "pisada": true,
+   "total": 493103,
+   "arquivos": {
+    "": 290910,
+    "-mapa": 31746,
+    "-led-dif": 21068,
+    "-lcdluz-dif": 24618,
+    "-baixo-recortes": 60514,
+    "-baixo-recortes.json": 9005,
+    "-baixo-mapa": 31968,
+    "-baixo-led-dif": 20568,
+    ".json": 280,
+    "-lcd.json": 170,
+    "-aneis.json": 868,
+    "-info.json": 1388
+   }
+  },
+  "saidas": {
+   "pisada": false,
+   "total": 382735,
+   "arquivos": {
+    "": 295180,
+    "-mapa": 24194,
+    "-led-dif": 32592,
+    "-lcdluz-dif": 28058,
+    ".json": 282,
+    "-lcd.json": 169,
+    "-aneis.json": 867,
+    "-info.json": 1393
+   }
+  },
+  "traseira": {
+   "pisada": false,
+   "total": 335894,
+   "arquivos": {
+    "": 258818,
+    "-mapa": 14414,
+    "-led-dif": 30392,
+    "-lcdluz-dif": 29566,
+    ".json": 281,
+    "-lcd.json": 166,
+    "-aneis.json": 868,
+    "-info.json": 1389
+   }
+  },
+  "tela": {
+   "pisada": false,
+   "total": 351836,
+   "arquivos": {
+    "": 270362,
+    "-mapa": 23142,
+    "-led-dif": 26862,
+    "-lcdluz-dif": 28984,
+    ".json": 254,
+    "-lcd.json": 167,
+    "-aneis.json": 807,
+    "-info.json": 1258
+   }
+  }
+ },
+ "1000": {
+  "heroi": {
+   "pisada": false,
+   "total": 145621,
+   "arquivos": {
+    "": 107856,
+    "-mapa": 12862,
+    "-led-dif": 10298,
+    "-lcdluz-dif": 11898,
+    ".json": 285,
+    "-lcd.json": 169,
+    "-aneis.json": 865,
+    "-info.json": 1388
+   }
+  },
+  "geral": {
+   "pisada": true,
+   "total": 190983,
+   "arquivos": {
+    "": 108164,
+    "-mapa": 13054,
+    "-led-dif": 7070,
+    "-lcdluz-dif": 7146,
+    "-baixo-recortes": 29196,
+    "-baixo-recortes.json": 3537,
+    "-baixo-mapa": 13110,
+    "-baixo-led-dif": 7000,
+    ".json": 280,
+    "-lcd.json": 170,
+    "-aneis.json": 868,
+    "-info.json": 1388
+   }
+  },
+  "saidas": {
+   "pisada": false,
+   "total": 144577,
+   "arquivos": {
+    "": 111416,
+    "-mapa": 11650,
+    "-led-dif": 9970,
+    "-lcdluz-dif": 8830,
+    ".json": 282,
+    "-lcd.json": 169,
+    "-aneis.json": 867,
+    "-info.json": 1393
+   }
+  },
+  "traseira": {
+   "pisada": false,
+   "total": 123160,
+   "arquivos": {
+    "": 93294,
+    "-mapa": 8062,
+    "-led-dif": 9802,
+    "-lcdluz-dif": 9298,
+    ".json": 281,
+    "-lcd.json": 166,
+    "-aneis.json": 868,
+    "-info.json": 1389
+   }
+  },
+  "tela": {
+   "pisada": false,
+   "total": 127018,
+   "arquivos": {
+    "": 96550,
+    "-mapa": 11530,
+    "-led-dif": 8664,
+    "-lcdluz-dif": 7788,
+    ".json": 254,
+    "-lcd.json": 167,
+    "-aneis.json": 807,
+    "-info.json": 1258
+   }
+  }
+ },
+ "semPisada": [
+  "heroi",
+  "saidas",
+  "tela",
+  "traseira"
+ ]
+}

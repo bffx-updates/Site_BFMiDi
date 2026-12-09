@@ -769,15 +769,16 @@ window.BF_CONTENT = (function () {
     head: {
       title: 'Controladoras MIDI',
       hot: 'de palco.',
-      lead: 'Um pé chama o preset, outro liga o delay, outro bate o tempo. Tela colorida, anel de LED em cada footswitch e um app em todo lugar.'
+      lead: 'Quatro modelos, de 4 a 8 footswitches. Tela colorida de 3,5″, anel de LED em cada footswitch e o mesmo app.'
     },
+    stageAlt: 'BFMIDI 8SW+ em 3D, com a tela acesa e os anéis de LED dos footswitches.',
     toLineup: 'Ver as controladoras',
     mosaic: 'Destaques',
     newTab: 'abre em nova aba',
 
     channel: {
       title: 'Canal BFX TECH',
-      text: 'Tutoriais em português, do primeiro preset ao Kemper Player.',
+      text: 'Tutoriais em português.',
       latest: 'Vídeo novo',
       watch: 'Assistir',
       go: 'Ver o canal',
@@ -785,7 +786,7 @@ window.BF_CONTENT = (function () {
     },
     apps: {
       title: 'BFMiDi Editor',
-      text: 'Configure a controladora pelo celular, pelo tablet ou pelo computador.',
+      text: 'Configuração pelo celular, tablet ou computador.',
       platforms: ['Navegador', 'Windows', 'Mac', 'iPhone e iPad', 'Android'],
       go: 'Baixar o app',
       alt: 'BFMiDi Editor aberto no computador e no celular.'
@@ -796,7 +797,7 @@ window.BF_CONTENT = (function () {
        se o Rivus autoriza o nome e o link aqui. */
     rivus: {
       title: 'Rivus Board Planner',
-      text: 'Monte o pedalboard na tela, com a controladora e os pedais, e dimensione os cabos antes de comprar.',
+      text: 'Monte o pedalboard na tela e meça os cabos antes de comprar.',
       go: 'Abrir o planner',
       href: 'https://www.rivusboardplanner.com/',
       site: 'rivusboardplanner.com',
@@ -822,7 +823,7 @@ window.BF_CONTENT = (function () {
   C.news = [
     { key: 'fw-16-5', feature: true, tag: 'Versão 16.5', date: '2026-12-07',
       title: 'O efeito liga e desliga sozinho na rampa',
-      text: 'No modo RAMP, a controladora agora liga o efeito antes de a rampa subir e desliga no fim.',
+      text: 'No modo RAMP, o efeito liga antes de a rampa subir e desliga no fim.',
       shot: '8sw-gallery-5',
       alt: 'BFMIDI 8SW+ vista em ângulo, com a tela acesa e os anéis de LED coloridos.',
       actions: [
@@ -843,7 +844,7 @@ window.BF_CONTENT = (function () {
       href: TIMELINE, img: 'dez-led', alt: 'Seis anéis de LED em dois grupos, um aceso em cada grupo.' },
     { key: 'minimalista', tag: 'Versão 15.21', date: '2026-11-24',
       title: 'Design minimalista na tela',
-      text: 'Um visual novo para a tela da controladora, com um bloco grande por footswitch.',
+      text: 'Um bloco grande por footswitch na tela.',
       href: TIMELINE, img: 'minimalista', alt: 'Tela da controladora no design minimalista, com seis blocos.' }
   ];
 
@@ -946,6 +947,12 @@ window.BF_CONTENT = (function () {
   if (!C) return;
   C.story8sw = {
     hash: '8sw',
+    assets: 'story8sw',
+    /* fotos de reserva (sem WebGL 2 ou economia de dados): trecho -> [arquivo, largura] */
+    photos: {
+      hero: ['8sw-hero-front', 1600], controle: ['8sw-gallery-4', 1600], preset: ['8sw-gallery-1', 1600],
+      live: ['8sw-gallery-6', 1600], tela: ['8sw-top', 1600], conexoes: ['8sw-rear', 1200], final: ['8sw-gallery-4', 1600]
+    },
     stageLabel: 'BFMIDI 8SW+, fotografada em estúdio, mostrando o que o trecho ao lado descreve.',
     hero: {
       kicker: 'BFMIDI 8SW+',
@@ -1021,4 +1028,168 @@ window.BF_CONTENT = (function () {
       app: 'BFMiDi Editor'
     }
   };
+
+  /* A NANO+ (09/12/2026): o mesmo roteiro, com o que ela tem de diferente.
+     Sem DIN5 (MIDI por TRS e USB), sem LIVE MODE e GLOBAL SWITCH dedicados:
+     entra no LIVE por um combo de dois footswitches, e o footswitch 6 pode
+     virar GLOBAL (BOARDS.h, "BFMIDI-S3 NANO+"). 18 × 11 cm. Fotos do palco em
+     assets/storynano/, do estudio2_nano/ do kit. */
+  C.storyNano = {
+    hash: 'nano',
+    assets: 'storynano',
+    photos: {
+      hero: ['nano-hero', 1536], controle: ['nano-gallery-2', 1536], preset: ['nano-gallery-1', 1536],
+      live: ['nano-gallery-3', 1536], tela: ['nano-top', 1200], conexoes: ['nano-rear', 1200], final: ['nano-hero', 1536]
+    },
+    stageLabel: 'BFMIDI NANO+, fotografada em estúdio, mostrando o que o trecho ao lado descreve.',
+    hero: {
+      kicker: 'BFMIDI NANO+',
+      title: ['Controladora MIDI', 'compacta.'],
+      lead: 'Seis footswitches com anel de LED, tela colorida de 3,5″ e MIDI por TRS e USB, em 18 × 11 cm.',
+      buy: 'Comprar NANO+',
+      how: 'Ver como funciona',
+      facts: [
+        { v: '6', l: 'footswitches' },
+        { v: '60', l: 'presets no pé' },
+        { v: '3,5″', l: 'tela colorida' },
+        { v: '18 × 11', l: 'cm' }
+      ]
+    },
+    steps: [
+      {
+        shot: 'controle',
+        n: '01',
+        q: 'Saídas MIDI',
+        title: 'TRS e USB ao mesmo tempo.',
+        body: 'A porta HOST controla pedais USB, como TONEX ONE, GP-5 e Nano Cortex, sem computador.',
+        nums: [
+          { v: '60', l: 'presets', note: '10 bancos, de A a J, com 6 em cada' },
+          { v: '9', l: 'comportamentos', note: 'por footswitch, no modo LIVE' },
+          { v: '60+', l: 'aparelhos', note: 'com comandos prontos no editor' }
+        ],
+        brandsLabel: 'Comandos prontos para'
+      },
+      {
+        shot: 'preset',
+        n: '02',
+        q: 'Modo PRESET',
+        title: 'Um footswitch, um preset.',
+        body: 'Cada footswitch envia o PC e os comandos extras para todos os aparelhos. O anel aceso indica o preset ativo.',
+        live: 'Tocando agora',
+        presets: ['A1 · LIMPO', 'A2 · CRUNCH', 'A3 · SOLO']
+      },
+      {
+        shot: 'live',
+        n: '03',
+        q: 'Modo LIVE',
+        title: 'Cada footswitch controla um efeito.',
+        body: 'Liga e desliga efeitos, tap tempo, rampas e sequências. Entra no LIVE pisando dois footswitches juntos; o 6 pode virar GLOBAL SWITCH.',
+        modesLabel: 'Comportamentos',
+        modes: ['Stomp', 'Macros', 'Momentâneo', 'Tap tempo', 'Spin', 'Rampa', 'Envio único', 'Steps', 'Control'],
+        live: 'FS 3 · BOOST',
+        on: 'ligado',
+        off: 'desligado'
+      },
+      {
+        shot: 'tela',
+        n: '04',
+        q: 'Tela e LEDs',
+        title: 'Nome, ícone e cor de cada efeito.',
+        body: 'A mesma tela de 3,5″ da 8SW+, entre as duas fileiras; o anel de cada footswitch repete a cor.',
+        points: ['Cor de ligado e desligado por footswitch', 'Ícone e imagem de fundo por preset']
+      },
+      {
+        shot: 'conexoes',
+        n: '05',
+        q: 'Conexões',
+        title: 'Portas e medidas.',
+        body: '18 × 11 cm. Fonte de 9 V.',
+        ports: ['exp', 'dualSw', 'usbDevice', 'usbHost', 'trs', 'bluetooth', 'wifi'],
+        power: { tag: '9V', role: 'Fonte de 9 V.' }
+      }
+    ],
+    final: {
+      title: ['BFMIDI NANO+', ''],
+      lead: 'Configuração pelo BFMiDi Editor, no celular ou no computador.',
+      buy: 'Comprar NANO+',
+      compare: 'Comparar os modelos',
+      app: 'BFMiDi Editor'
+    }
+  };
+
+  /* 6SW+ e MICRO S3 (09/12/2026), nos modelos 3D montados pelo
+     montar_variante.py do kit. Trechos e textos do mesmo molde da NANO+.
+     6SW+: sem DIN5, LIVE por combo, o 6 pode virar GLOBAL ("BFMIDI-S3 6SW+"
+     no BOARDS.h). MICRO S3: 4 footswitches, 40 presets (4 por banco), LIVE
+     por combo de 1 e 3, sem EXP nem 2SW e sem GLOBAL ("BFMIDI-S3 MICRO"). */
+  var common = {
+    how: 'Ver como funciona',
+    preset: { shot: 'preset', n: '02', q: 'Modo PRESET', title: 'Um footswitch, um preset.',
+      body: 'Cada footswitch envia o PC e os comandos extras para todos os aparelhos. O anel aceso indica o preset ativo.',
+      live: 'Tocando agora', presets: ['A1 · LIMPO', 'A2 · CRUNCH', 'A3 · SOLO'] },
+    modes: ['Stomp', 'Macros', 'Momentâneo', 'Tap tempo', 'Spin', 'Rampa', 'Envio único', 'Steps', 'Control'],
+    tela: { shot: 'tela', n: '04', q: 'Tela e LEDs', title: 'Nome, ícone e cor de cada efeito.',
+      points: ['Cor de ligado e desligado por footswitch', 'Ícone e imagem de fundo por preset'] },
+    brands: 'Comandos prontos para'
+  };
+  function outros(hash, nome, o) {
+    return {
+      hash: hash,
+      assets: 'story' + hash,
+      photos: o.photos,
+      stageLabel: 'BFMIDI ' + nome + ', fotografada em estúdio, mostrando o que o trecho ao lado descreve.',
+      hero: { kicker: 'BFMIDI ' + nome, title: o.title, lead: o.lead, buy: 'Comprar ' + nome, how: common.how, facts: o.facts },
+      steps: [
+        { shot: 'controle', n: '01', q: 'Saídas MIDI', title: 'TRS e USB ao mesmo tempo.',
+          body: 'A porta HOST controla pedais USB, como TONEX ONE, GP-5 e Nano Cortex, sem computador.',
+          nums: o.nums, brandsLabel: common.brands },
+        common.preset,
+        { shot: 'live', n: '03', q: 'Modo LIVE', title: 'Cada footswitch controla um efeito.',
+          body: o.live, modesLabel: 'Comportamentos', modes: common.modes, live: 'FS 3 · BOOST', on: 'ligado', off: 'desligado' },
+        { shot: common.tela.shot, n: common.tela.n, q: common.tela.q, title: common.tela.title, body: o.tela, points: common.tela.points },
+        { shot: 'conexoes', n: '05', q: 'Conexões', title: 'Portas e medidas.', body: o.size + ' Fonte de 9 V.',
+          ports: o.ports, power: { tag: '9V', role: 'Fonte de 9 V.' } }
+      ],
+      final: { title: ['BFMIDI ' + nome, ''], lead: 'Configuração pelo BFMiDi Editor, no celular ou no computador.',
+        buy: 'Comprar ' + nome, compare: 'Comparar os modelos', app: 'BFMiDi Editor' }
+    };
+  }
+  C.story6sw = outros('6sw', '6SW+', {
+    photos: { hero: ['6sw-hero', 1600], controle: ['6sw-rear', 1600], preset: ['6sw-hero', 1600], live: ['6sw-top', 1600],
+              tela: ['6sw-top', 1600], conexoes: ['6sw-rear', 1600], final: ['6sw-hero', 1600] },
+    title: ['Controladora MIDI', 'de 6 footswitches.'],
+    lead: 'Seis footswitches com anel de LED, tela colorida de 3,5″ ao lado e MIDI por TRS e USB, em 26 × 9 cm.',
+    facts: [{ v: '6', l: 'footswitches' }, { v: '60', l: 'presets no pé' }, { v: '3,5″', l: 'tela colorida' }, { v: '26 × 9', l: 'cm' }],
+    nums: [
+      { v: '60', l: 'presets', note: '10 bancos, de A a J, com 6 em cada' },
+      { v: '9', l: 'comportamentos', note: 'por footswitch, no modo LIVE' },
+      { v: '60+', l: 'aparelhos', note: 'com comandos prontos no editor' }
+    ],
+    live: 'Liga e desliga efeitos, tap tempo, rampas e sequências. Entra no LIVE pisando os footswitches 1 e 2 juntos; o 6 pode virar GLOBAL SWITCH.',
+    tela: 'A mesma tela de 3,5″ da 8SW+, à esquerda dos footswitches; o anel de cada um repete a cor.',
+    size: '26 × 9 cm.',
+    ports: ['usbDevice', 'trs', 'usbHost', 'exp', 'dualSw', 'bluetooth', 'wifi']
+  });
+  C.storyMicro = outros('micro', 'MICRO S3', {
+    photos: { hero: ['micro-hero', 1494], controle: ['micro-hero', 1494], preset: ['micro-hero', 1494], live: ['micro-hero', 1494],
+              tela: ['micro-hero', 1494], conexoes: ['micro-hero', 1494], final: ['micro-hero', 1494] },
+    title: ['Controladora MIDI', 'de 4 footswitches.'],
+    lead: 'Quatro footswitches com anel de LED, tela colorida de 3,5″ e MIDI por TRS e USB, em 12 × 11 cm.',
+    facts: [{ v: '4', l: 'footswitches' }, { v: '40', l: 'presets no pé' }, { v: '3,5″', l: 'tela colorida' }, { v: '12 × 11', l: 'cm' }],
+    nums: [
+      { v: '40', l: 'presets', note: '10 bancos, de A a J, com 4 em cada' },
+      { v: '9', l: 'comportamentos', note: 'por footswitch, no modo LIVE' },
+      { v: '60+', l: 'aparelhos', note: 'com comandos prontos no editor' }
+    ],
+    live: 'Liga e desliga efeitos, tap tempo, rampas e sequências. Entra no LIVE pisando os footswitches 1 e 3 juntos.',
+    tela: 'A mesma tela de 3,5″ da 8SW+, entre os footswitches; o anel de cada um repete a cor.',
+    size: '12 × 11 cm. Sem entradas para expressão e footswitches externos.',
+    ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi']
+  });
+
+  /* Os modelos com leitura guiada, pela `hash` (js/story.js, main.js).
+     6SW+ e MICRO S3 entram quando o pacote de fotos delas existir
+     (assets/story6sw/, assets/storymicro/): acrescente aqui e no <head> do
+     index.html. */
+  C.stories = { '8sw': C.story8sw, nano: C.storyNano };
 })();

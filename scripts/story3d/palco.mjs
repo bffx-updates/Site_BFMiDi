@@ -1,4 +1,4 @@
-/* O palco da Visão geral da 8SW+, com as FOTOS do estúdio do Blender (F3 do
+/* O palco da Visão geral (8SW+ e NANO+) e do topo do Início, com as FOTOS do estúdio do Blender (F3 do
    PLANO_LANDING_FOTOS_BLENDER.md, dez/2026). Vira js/story3d.js pelo
    scripts/story3d/build.mjs; quem o carrega e decide QUANDO é o js/story.js.
 
@@ -44,8 +44,19 @@ const CENAS = {
   conexoes: { angulo: 'traseira', escala: .86,  foco: 'objeto',  exposicao: -.1, tela: 'live', aneis: 'todos' },   /* a foto nova já ilumina as portas (09/12) */
   final:    { angulo: 'heroi',    escala: 1.02, foco: 'objeto',  tela: 'live',   aneis: 'todos' }
 };
-const ORDEM = ['hero', 'controle', 'preset', 'live', 'tela', 'conexoes', 'final'];
-const ANGULOS = [...new Set(Object.values(CENAS).map((c) => c.angulo))];
+/* A NANO+ (09/12/2026): os mesmos trechos nas fotos do estudio2_nano/ (sem DIN5,
+   6 chaves; as posições 0 e 7 do JSON ficam fora do quadro e nunca acendem). */
+const CENAS_NANO = {
+  hero:     { angulo: 'heroi',    escala: .94,  foco: 'objeto',  tela: 'preset', aneis: 'preset' },
+  controle: { angulo: 'saidas',   escala: .84,  foco: 'objeto',  tela: 'preset', aneis: 'preset' },
+  preset:   { angulo: 'geral',    escala: 1.24, foco: 'fs123',   desvio: [0, -.03], tela: 'preset', aneis: 'preset', demo: 'presets' },
+  live:     { angulo: 'geral',    escala: 1.08, foco: 'objeto',  desvio: [0, -.02], tela: 'live',   aneis: 'live',   demo: 'stomp' },
+  tela:     { angulo: 'tela',     escala: .9,   foco: 'objeto',  tela: 'live',   aneis: 'live' },
+  conexoes: { angulo: 'traseira', escala: .86,  foco: 'objeto',  exposicao: -.1, tela: 'live', aneis: 'todos' },
+  final:    { angulo: 'heroi',    escala: 1.02, foco: 'objeto',  tela: 'live',   aneis: 'todos' }
+};
+/* 6SW+ e MICRO S3: o molde da NANO+ (ajustes finos nas próprias fotos). */
+const POR_MODELO = { '8sw': CENAS, nano: CENAS_NANO, '6sw': CENAS_NANO, micro: CENAS_NANO };
 const CONTORNO = 'rgb(110,160,255)';   // a luz fria atrás da caixa (separa a chapa preta do fundo)
 const TRANSICAO = 650;   // ms da passagem entre ângulos
 const HALO = 1;          // força do halo dos anéis e da tela (0 = sem halo)
@@ -61,7 +72,7 @@ function rr(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
-function criarTela() {
+function criarTela(n = 6) {
   const W = 720, H = 480;
   const base = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const saida = Object.assign(document.createElement('canvas'), { width: W, height: H });
@@ -75,16 +86,19 @@ function criarTela() {
     g.textAlign = 'right'; g.fillStyle = modo === 'LIVE' ? '#ffd27a' : '#8fb6ff';
     g.font = '800 27px ' + FONTE; g.fillText(modo, W - 30, 43);
   }
-  /* Blocos na ordem do pé: em cima 4 5 6, embaixo 1 2 3. */
+  /* Blocos na ordem do pé: em cima 4 5 6, embaixo 1 2 3 (na MICRO S3,
+     de quatro: em cima 3 4, embaixo 1 2). */
+  const cols = n === 4 ? 2 : 3;
   function bloco(i, desenhar) {
-    const col = i % 3, lin = i < 3 ? 1 : 0;
-    desenhar(22 + col * 230, 88 + lin * 192, 216, 178);
+    const col = i % cols, lin = i < cols ? 1 : 0;
+    if (cols === 2) desenhar(22 + col * 345, 88 + lin * 192, 331, 178);
+    else desenhar(22 + col * 230, 88 + lin * 192, 216, 178);
   }
   return {
     canvas: saida,
     preset(ativo) {
       fundo('BANCO A', 'PRESET');
-      for (let i = 0; i < 6; i++) bloco(i, (x, y, w, h) => {
+      for (let i = 0; i < n; i++) bloco(i, (x, y, w, h) => {
         const on = i === ativo;
         rr(g, x, y, w, h, 20);
         g.fillStyle = on ? css(AZUL) : '#121b29'; g.fill();
@@ -97,7 +111,7 @@ function criarTela() {
     },
     live(ligados) {
       fundo('A1 · CRUNCH', 'LIVE');
-      for (let i = 0; i < 6; i++) bloco(i, (x, y, w, h) => {
+      for (let i = 0; i < n; i++) bloco(i, (x, y, w, h) => {
         const e = EFEITOS[i], on = ligados[i];
         rr(g, x, y, w, h, 20);
         g.fillStyle = on ? css(e.cor) : '#0f1622'; g.fill();
@@ -117,14 +131,20 @@ function criarTela() {
 }
 
 /* ---------- o palco ------------------------------------------------- */
-export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = {}) {
+/* `modelo`: '8sw' ou 'nano' (as cenas de cada um). `cenas`: outras cenas, na ordem
+   em que a página as percorre (o topo do Início usa só uma). */
+export async function montarPalco(canvas, { base, reduzido = false, aoMudar, modelo = '8sw', cenas = null } = {}) {
+  const CENAS = cenas || POR_MODELO[modelo] || POR_MODELO['8sw'];
+  const ORDEM = Object.keys(CENAS);
+  const ANGULOS = [...new Set(Object.values(CENAS).map((c) => c.angulo))];
+  const INICIO = ORDEM[0];
   const fino = matchMedia('(pointer: fine)').matches;
   /* Celular (palco estreito): as fotos de 1000 px; o resto, as de 1800. */
   const larg = innerWidth <= 960 ? 1000 : 1800;
   const pasta = base + larg + '/';
   const pacote = await fetch(base + 'pacote.json').then((r) => r.json());
   const opcoes = { estudio: 2, pasta, ext: '.webp', luzDiferenca: true, pisadaRecortes: true, foraDaLinha: true, semPisada: pacote.semPisada || [] };
-  const palco = await criarPalcoFoto({ ...opcoes, angulos: ['heroi'] });
+  const palco = await criarPalcoFoto({ ...opcoes, modelo, angulos: [CENAS[INICIO].angulo] });
   const ctx = canvas.getContext('2d');
 
   /* Os pontos de cada ângulo (para o foco), lidos dos JSON do pacote. */
@@ -135,8 +155,9 @@ export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = 
     const [x0, y0, x1, y1] = info.ref;
     const q = ([x, y]) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)];
     const media = (ps) => ps.reduce((a, p) => [a[0] + p[0] / ps.length, a[1] + p[1] / ps.length], [0, 0]);
-    /* o meio da controladora na foto: a caixa das 8 chaves e da tela */
-    const todos = [...centros, ...cantos].map(q);
+    /* o meio da controladora na foto: a caixa das chaves e da tela (na NANO+ as
+       posições que ela não tem vêm em [-1, -1] e ficam de fora) */
+    const todos = [...centros.filter(([x]) => x >= 0), ...cantos].map(q);
     const xs = todos.map((t) => t[0]), ys = todos.map((t) => t[1]);
     const p = {
       centro: [.5, .5],
@@ -149,9 +170,9 @@ export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = 
     pontos.set(ang, p);
     return p;
   }
-  await lerPontos('heroi');
+  await lerPontos(CENAS[INICIO].angulo);
 
-  const tela = criarTela();
+  const tela = criarTela(modelo === 'micro' ? 4 : 6);
   const ligados = [true, true, false, true, false, true];
   let presetAtivo = 0, brilho = 1;
   const curso = new Float32Array(8), cursoAlvo = new Float32Array(8);
@@ -180,7 +201,7 @@ export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = 
     }
   }
   function mostrar() {
-    const c = CENAS[cenaAtual] || CENAS.hero;
+    const c = CENAS[cenaAtual] || CENAS[INICIO];
     if (c.tela === 'preset') tela.preset(presetAtivo); else tela.live(ligados);
     tela.compor(brilho);
     palco.tela(tela.canvas);
@@ -419,7 +440,7 @@ export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = 
   ro.observe(canvas);
 
   tamanho();
-  await ir('hero', true);
+  await ir(INICIO, true);
   quadro(performance.now());
 
   return {

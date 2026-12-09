@@ -23,7 +23,9 @@ from PIL import Image, ImageFilter
 
 AQUI = Path(__file__).resolve().parent
 SITE = AQUI.parent.parent
-ESTUDIO = SITE.parent / 'marketing/KIT_VIDEO/01_CONTROLADORA_3D/estudio2'
+# ESTUDIO=pasta no ambiente: outro estúdio (a NANO+ usa estudio2_nano/, e a saída vai em
+# assets/storynano/ com SAIDA=...).
+ESTUDIO = Path(__import__('os').environ['ESTUDIO']) if 'ESTUDIO' in __import__('os').environ else SITE.parent / 'marketing/KIT_VIDEO/01_CONTROLADORA_3D/estudio2'
 # SAIDA=pasta no ambiente: gera fora do site (no Mac, o OneDrive às vezes zera um arquivo
 # regravado no lugar; gere fora e copie com scripts/story_fotos/copiar_pacote.sh).
 SAIDA = Path(__import__('os').environ['SAIDA']) if 'SAIDA' in __import__('os').environ else SITE / 'assets/story8sw'
