@@ -325,7 +325,7 @@
     if (!heroPitch || !P) return;
     var amount = priceOf(m);
     heroPitch.innerHTML =
-      '<p class="hero-pitch__line">' + esc(P.line) + '</p>' +
+      '<p class="hero-pitch__line">' + esc(m.lead || P.line) + '</p>' +
       '<div class="hero-pitch__row">' +
         (amount ? '<p class="hero-pitch__price">' + esc(amount) + '</p>' : '') +
         '<a class="hero-pitch__btn is-ghost" href="#' + esc(m.hash) + '/info" data-go="view:info">' + esc(P.details) + '</a>' +
@@ -624,7 +624,7 @@
       var art = specArt(key, s, photo);
       var body = key === 'live'
         ? modeTags(s.note, s.label)
-        : '<p class="inf-spec__desc">' + esc(copy.description || s.note) + '</p>';
+        : '<p class="inf-spec__desc">' + esc(copy.description === '' ? '' : copy.description || s.note) + '</p>';
       return '<li class="inf-spec pg-card inf-spec--' + key + '" style="--c:' + color + '">' +
         '<h3 class="inf-spec__label pg-label">' + ledRing(color, infoIcon(key)) + '<span>' + esc(s.label) + '</span></h3>' +
         '<p class="inf-spec__value pg-readout">' + esc(s.value) + '</p>' +
@@ -728,26 +728,6 @@
     return { label: C.buy.waitKicker, view: N.comprar.view };
   }
 
-  /* O fecho do painel: o cartão de PRÓXIMO PASSO (`.pg-next` de
-     css/pages.css), com o secundário (ver as conexões) antes do primário
-     (comprar). Os textos são de `ui.next` no content.js; sem ele (merge
-     fora de ordem), o cartão não é desenhado. `data-go` navega dentro do
-     site; o `href` é o mesmo destino para abrir em outra aba. */
-  function infoNext(m) {
-    var N = C.ui && C.ui.next;
-    if (!N) return '';
-    function link(o, cls) {
-      if (!o || !o.label || !o.view) return '';
-      return '<a class="' + cls + '" href="#' + esc(m.hash) + '/' + esc(o.view) + '" data-go="view:' + esc(o.view) + '">' + esc(o.label) + '</a>';
-    }
-    var actions = link(N.conects, 'pg-ghost') + link(nextComprar(m, N), 'pg-cta');
-    if (!actions) return '';
-    return '<aside class="pg-card pg-next inf-next"' + (N.kicker ? ' aria-labelledby="inf-next-title"' : '') + '>' +
-      (N.kicker ? '<p class="pg-kicker" id="inf-next-title">' + esc(N.kicker) + '</p>' : '') +
-      '<div class="pg-next__actions">' + actions + '</div>' +
-    '</aside>';
-  }
-
   /* A faixa dos anéis: um footswitch por pé do modelo (8, 6 ou 4), cada um
      alternando entre a cor de ligado e a de desligado, em tempos
      defasados — o texto ao lado diz que as duas cores são escolha sua. */
@@ -794,7 +774,6 @@
       infoNote(note) +
       specStrip(m, photo) +
       ledBand(m) +
-      infoNext(m) +
     '</div></div>';
   }
 
@@ -1884,10 +1863,57 @@
   var curModel = -1, curView = '';
   function isView(view) { return SUB.concat(RES, EXTRA).some(function (item) { return item.key === view; }); }
 
+  /* UMA PÁGINA POR MODELO (09/12/2026, pedido do dono): Visão geral,
+     Recursos e Conexões rolam juntos, um embaixo do outro. As três abas do
+     #msec viram atalhos para a seção (o endereço continua #8sw, #8sw/info,
+     #8sw/conects) e a aba acesa acompanha a rolagem.
+     Na 8SW+ a leitura guiada (js/story.js) já cobre recursos e portas:
+     Recursos leva ao trecho 01 e Conexões ao trecho 05, sem painel a mais.
+     Nos outros modelos os painéis INFO e IN/OUT entram abaixo da HOME. */
+  var STACK = { home: 1, info: 1, conects: 1 };
+  function hasStory(m) { return !!(C.story8sw && C.story8sw.hash === m.hash); }
+  function stackOf(m) { return hasStory(m) ? [] : ['info', 'conects']; }
+  var STORY_SEC = { info: 'st-controle', conects: 'st-conexoes' };
+  function sectionEl(mi, view) {
+    if (view === 'home') return null;
+    return document.getElementById(hasStory(MODELS[mi]) ? STORY_SEC[view] : 'panel-' + view);
+  }
+  function goSection(mi, view, smooth) {
+    var el = sectionEl(mi, view), how = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant';
+    spyHold = Date.now() + (how === 'smooth' ? 900 : 120);
+    if (el) el.scrollIntoView({ behavior: how, block: 'start' });
+    else window.scrollTo({ top: 0, left: 0, behavior: how });
+  }
+  /* A aba acesa segue a seção que passou da linha de leitura (40% da
+     janela). Enquanto a rolagem pedida por um clique anda, a aba clicada
+     fica (spyHold). */
+  var spyHold = 0, spyTick = false;
+  function spy() {
+    spyTick = false;
+    if (!STACK[curView] || Date.now() < spyHold) return;
+    var line = window.innerHeight * .4, view = 'home';
+    ['info', 'conects'].forEach(function (k) {
+      var el = sectionEl(curModel, k);
+      if (el && el.getClientRects().length && el.getBoundingClientRect().top <= line) view = k;
+    });
+    if (view === curView) return;
+    curView = view;
+    markNav(curModel, view);
+    if (history.replaceState) history.replaceState(null, '', viewUrl(curModel, view));
+  }
+  window.addEventListener('scroll', function () { if (!spyTick) { spyTick = true; requestAnimationFrame(spy); } }, { passive: true });
+
   function apply(mi, view) {
     mi = Number.isFinite(mi) ? Math.max(0, Math.min(MODELS.length - 1, Math.trunc(mi))) : 0;
     if (view !== 'home' && !isView(view)) view = 'home';
     if (mi === curModel && view === curView) return;
+    if (mi === curModel && STACK[view] && STACK[curView]) {
+      curView = view;
+      markNav(mi, view);
+      if (history.replaceState) history.replaceState(null, '', viewUrl(mi, view));
+      goSection(mi, view, true);
+      return;
+    }
     /* `special`: páginas do SITE (Apps, Suporte, Manual, Comparar, Comprar),
        e não de um modelo — o título não leva o nome dele. */
     var first = curView === '', m = MODELS[mi], special = !inModel(view);
@@ -1900,7 +1926,7 @@
     /* O h1 mora fora dos painéis e acompanha a vista: o mesmo texto do
        document.title, sem o " | BFFX". */
     heroH1b.textContent = view === 'inicio' ? C.home.h1 : special ? eyebrowOf(view) + ' — BFMIDI'
-      : view === 'home' ? m.id : m.id + ' · ' + eyebrowOf(view);
+      : STACK[view] ? m.id : m.id + ' · ' + eyebrowOf(view);
     if (heroWordmark.textContent !== m.h1[1]) {
       heroWordmark.textContent = m.h1[1];
       fitWordmark();
@@ -1914,9 +1940,12 @@
       }
     }
     shots.forEach(function (shot, i) { shot.classList.toggle('is-on', i === mi); shot.setAttribute('aria-hidden', String(i !== mi)); });
-    if (view !== 'home') ensurePanel(view, mi);
+    var stack = STACK[view] ? stackOf(m) : [];
+    if (STACK[view]) stack.forEach(function (key) { ensurePanel(key, mi); });
+    else if (view !== 'home') ensurePanel(view, mi);
+    document.documentElement.toggleAttribute('data-stack', stack.length > 0);
     Object.keys(panels).forEach(function (key) {
-      var panel = panels[key], on = key === view;
+      var panel = panels[key], on = STACK[view] ? key === 'home' || stack.indexOf(key) >= 0 : key === view;
       if (!panel) return;
       panel.classList.toggle('is-on', on);
       panel.setAttribute('aria-hidden', String(!on));
@@ -1925,9 +1954,10 @@
     /* Toda troca de vista começa do topo: sem isto, quem estava no fim do
        INFO abria o Comprar rolado pela metade, e a HOME abria descida. O
        foco não se mexe (quem clicou continua no item que clicou). */
-    if (!first) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (STACK[view] && view !== 'home') requestAnimationFrame(function () { requestAnimationFrame(function () { goSection(mi, view, false); }); });
+    else if (!first) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.title = (view === 'inicio' ? C.home.h1 : special ? eyebrowOf(view) + ' — BFMIDI'
-      : view === 'home' ? m.id + ' — Controladoras MIDI de palco'
+      : STACK[view] ? m.id + ' — Controladoras MIDI de palco'
       : m.id + ' · ' + eyebrowOf(view)) + ' | BFFX';
     if (!first && window.history && history.replaceState) history.replaceState(null, '', viewUrl(mi, view));
     if (!first && live) live.textContent = special ? eyebrowOf(view) : m.id + (view === 'home' ? ' selecionado.' : ' · ' + eyebrowOf(view));

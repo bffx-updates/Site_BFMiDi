@@ -1,290 +1,329 @@
-/* O palco 3D da Visão geral da 8SW+ (dez/2026). Vira js/story3d.js pelo
+/* O palco da Visão geral da 8SW+, com as FOTOS do estúdio do Blender (F3 do
+   PLANO_LANDING_FOTOS_BLENDER.md, dez/2026). Vira js/story3d.js pelo
    scripts/story3d/build.mjs; quem o carrega e decide QUANDO é o js/story.js.
 
-   O que faz: põe a 8SW+ do kit de vídeo numa cena com a luz do estúdio do
-   kit, e leva a câmera até a parte da controladora de que cada trecho da
-   página fala (`ir(chave)`). A rolagem é do visitante: a página só diz qual
-   trecho está no meio da tela, e a câmera persegue esse alvo com um
-   amortecimento exponencial (dá para trocar de alvo no meio do caminho).
+   Cada trecho da página é um ÂNGULO fotografado no estúdio 2 do kit de vídeo
+   (Cycles, 128 amostras) e animado pelo compositor do kit
+   (marketing/KIT_VIDEO/01_CONTROLADORA_3D/scripts/palco_foto.mjs, importado
+   direto, sem cópia): os anéis acendem em qualquer cor e jogam luz no metal,
+   a tecla desce de verdade e a tela mostra o que este arquivo desenha.
 
-   Também desenha a TELA da controladora por código, no jeito minimalista
-   do firmware (blocos com o nome e a cor de cada footswitch), e acende os
-   anéis de LED. Movimento reduzido: a câmera corta direto e as
-   demonstrações (preset andando, stomp ligando) ficam paradas. */
-import * as THREE from 'three';
-import { criarModelo8SW } from './modelo.gerado.mjs';
+   - Dentro do mesmo ângulo a câmera é zoom + enquadramento, perseguindo o
+     trecho atual com amortecimento (pode trocar de alvo no meio).
+   - Entre ângulos, uma passagem curta: o novo entra 6% mais perto e assenta,
+     o antigo sai avançando um pouco. Movimento reduzido: corte seco.
+   - Os ângulos descem sob demanda (o do trecho e os vizinhos) e os que
+     ficaram dois trechos para trás são soltos da memória da placa.
+   - As fotos: assets/story8sw/<1800|1000>/, geradas por
+     scripts/story_fotos/preparar.py a partir do estudio2/ do kit.
+
+   A tela da controladora é desenhada aqui, no jeito minimalista do firmware.
+   As telas do kit não servem: mostram marcas de terceiros. */
+import { criarPalcoFoto } from '../../../marketing/KIT_VIDEO/01_CONTROLADORA_3D/scripts/palco_foto.mjs';
 
 /* Cores dos anéis: as da foto da 8SW+ (painel "Classic Rock" do kit).
    Índices: 0 LIVE MODE, 1..3 FS 1..3, 4..6 FS 4..6, 7 GLOBAL SWITCH. */
 const COR = { live: 0x2f63ff, fs1: 0x608aff, fs2: 0xff4226, fs3: 0xfd0640, fs4: 0x6c16ff, fs5: 0xffca76, fs6: 0x1f6bff, glob: 0x00deb3 };
 const AZUL = 0x3b8cff;
-
-/* Os presets do banco A, na ordem do pé (1..6), e os efeitos do LIVE. */
 const PRESETS = ['LIMPO', 'CRUNCH', 'SOLO', 'BALADA', 'AMBIENTE', 'PESADO'];
 const EFEITOS = [
   { nome: 'COMP', cor: COR.fs1 }, { nome: 'DRIVE', cor: COR.fs2 }, { nome: 'BOOST', cor: COR.fs3 },
   { nome: 'CHORUS', cor: COR.fs4 }, { nome: 'TAP', sub: '120 BPM', cor: COR.fs5 }, { nome: 'DELAY', cor: COR.fs6 }
 ];
 
-/* Cada trecho da página: alvo (deslocamento em metros a partir do centro
-   da caixa), azimute (0 = de frente para o músico, π = traseira),
-   elevação (rad, a partir do horizonte) e distância (× a que enquadra a
-   caixa inteira). `tela`, `aneis` e `demo` dizem o que a controladora
-   mostra ali. */
+/* Cada trecho: o ângulo, o zoom (1 = o quadro de referência do ângulo
+   inteiro no palco) e o ponto que fica no meio. `foco` é uma das receitas de
+   lerPontos() abaixo, e `desvio` o empurra (em frações do quadro de referência).
+   `tela`, `aneis` e `demo` dizem o que a controladora mostra. */
 const CENAS = {
-  hero:      { t: [.004, -.006, .004], az: .52,  el: .58, d: .9,   tela: 'preset', demo: 'respira' },
-  controle:  { t: [0, 0, 0],         az: 0,    el: 1.32, d: .92, tela: 'live',  aneis: 'todos' },
-  preset:    { t: [0, 0, .024],      az: .14,  el: .84, d: .76, tela: 'preset', demo: 'presets' },
-  live:      { t: [-.034, .008, -.03], az: -.62, el: .7, d: .5,  tela: 'live',  aneis: 'live', demo: 'stomp' },
-  tela:      { t: [0, .012, -.034],  az: 0,    el: 1.04, d: .4, tela: 'live',  aneis: 'live' },
-  conexoes:  { t: [-.022, .004, -.04], az: Math.PI - .22, el: .3, d: .76, tela: 'live', aneis: 'todos' },
-  final:     { t: [0, 0, 0],         az: -.38, el: .74, d: .94, tela: 'live',  aneis: 'todos', demo: 'respira' }
+  hero:     { angulo: 'heroi',    escala: .94,  foco: 'objeto',  tela: 'preset', aneis: 'preset' },
+  controle: { angulo: 'saidas',   escala: .84,  foco: 'objeto',  tela: 'preset', aneis: 'preset' },   /* 3/4 de trás: DIN5, TRS, USB e HOST com o tampo (09/12) */
+  preset:   { angulo: 'geral',    escala: 1.28, foco: 'fs123',   desvio: [0, -.03], tela: 'preset', aneis: 'preset', demo: 'presets' },
+  live:     { angulo: 'geral',    escala: 1.12, foco: 'objeto',  desvio: [0, -.04], tela: 'live',   aneis: 'live',   demo: 'stomp' },
+  tela:     { angulo: 'tela',     escala: .9,   foco: 'objeto',  tela: 'live',   aneis: 'live' },   /* vista mais aberta: as duas fileiras (09/12) */
+  conexoes: { angulo: 'traseira', escala: .86,  foco: 'objeto',  exposicao: -.1, tela: 'live', aneis: 'todos' },   /* a foto nova já ilumina as portas (09/12) */
+  final:    { angulo: 'heroi',    escala: 1.02, foco: 'objeto',  tela: 'live',   aneis: 'todos' }
 };
+const ORDEM = ['hero', 'controle', 'preset', 'live', 'tela', 'conexoes', 'final'];
+const ANGULOS = [...new Set(Object.values(CENAS).map((c) => c.angulo))];
+const CONTORNO = 'rgb(110,160,255)';   // a luz fria atrás da caixa (separa a chapa preta do fundo)
+const TRANSICAO = 650;   // ms da passagem entre ângulos
+const HALO = 1;          // força do halo dos anéis e da tela (0 = sem halo)
+const CONTRASTE = .22;   // curva em S da foto (o padrão do kit)
+const CONTORNO_FORCA = 0;  // contorno de luz fria atrás da caixa: DESLIGADO — a foto tem a sombra do chão no retângulo inteiro, e a silhueta desenhava esse retângulo (a luz ficou no CSS, .st-stage__light)
 
-function halfFloat(v) { return THREE.DataUtils.toHalfFloat(v); }
+const css = (c, f = 1) => 'rgb(' + Math.round((c >> 16) * f) + ',' + Math.round(((c >> 8) & 255) * f) + ',' + Math.round((c & 255) * f) + ')';
+const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/* O ambiente do estúdio do kit (mesma conta do 8SW.html), em meia precisão
-   para valer também nos celulares sem textura float filtrável. */
-function ambiente() {
-  const w = 256, h = 128, px = new Uint16Array(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const u = x / w, v = y / h;
-    let g = v < .46 ? .035 : .025;
-    if (v > .065 && v < .84 && ((u > .045 && u < .12) || (u > .48 && u < .55))) g += 3.7;
-    if (v > .12 && v < .79 && u > .73 && u < .91) g += 1.75;
-    g += 1.14 * Math.exp(-((v - .87) ** 2) / .025) * (.64 + .36 * Math.cos(u * Math.PI * 2));
-    const q = Math.exp(-((u - .76) ** 2) / .012), i = (y * w + x) * 4;
-    /* Toque frio da vitrine: a luz da direita puxa para o azul. */
-    px[i] = halfFloat(g * (1 + .06 * q)); px[i + 1] = halfFloat(g * 1.01); px[i + 2] = halfFloat(g * (1.05 + .1 * q)); px[i + 3] = halfFloat(1);
-  }
-  const t = new THREE.DataTexture(px, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
-  t.mapping = THREE.EquirectangularReflectionMapping;
-  t.needsUpdate = true;
-  return t;
-}
-
-function sombraDeContato() {
-  const c = 192, px = new Uint8Array(c * c * 4);
-  for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) {
-    const a = Math.abs(((x + .5) / c - .5) * .235) - .081, b = Math.abs(((y + .5) / c - .5) * .198) - .062;
-    const g = Math.max(0, Math.hypot(Math.max(a, 0), Math.max(b, 0)) - .008);
-    px[(y * c + x) * 4 + 3] = Math.round(140 * Math.exp(-g / .0048));
-  }
-  const t = new THREE.DataTexture(px, c, c);
-  t.magFilter = t.minFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(.235, .198), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = -3e-4;
-  return m;
-}
-
-/* ---------- a tela da controladora ---------------------------------- */
+/* ---------- a tela da controladora (480×320 × 1,5) ------------------- */
 const FONTE = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 function rr(g, x, y, w, h, r) {
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
-function hex(c, a = 1) { return 'rgba(' + (c >> 16) + ',' + ((c >> 8) & 255) + ',' + (c & 255) + ',' + a + ')'; }
-
 function criarTela() {
-  const cv = document.createElement('canvas');
-  cv.width = 640; cv.height = 400;
-  const g = cv.getContext('2d');
-  const tex = new THREE.CanvasTexture(cv);
-  /* A malha do visor usa v = 0 no lado de longe (o de cima, para o
-     músico): a linha 0 do canvas tem de cair ali. */
-  tex.flipY = false;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  const W = 720, H = 480;
+  const base = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const saida = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const g = base.getContext('2d'), o = saida.getContext('2d');
   function fundo(titulo, modo) {
-    const bg = g.createLinearGradient(0, 0, 0, 400);
+    const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#0a111d'); bg.addColorStop(1, '#05080e');
-    g.fillStyle = bg; g.fillRect(0, 0, 640, 400);
-    g.fillStyle = '#e9eef6'; g.font = '700 30px ' + FONTE; g.textBaseline = 'middle';
-    g.textAlign = 'left'; g.fillText(titulo, 26, 34);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.textBaseline = 'middle';
+    g.fillStyle = '#e9eef6'; g.font = '700 36px ' + FONTE; g.textAlign = 'left'; g.fillText(titulo, 30, 42);
     g.textAlign = 'right'; g.fillStyle = modo === 'LIVE' ? '#ffd27a' : '#8fb6ff';
-    g.font = '800 22px ' + FONTE; g.fillText(modo, 614, 35);
+    g.font = '800 27px ' + FONTE; g.fillText(modo, W - 30, 43);
   }
   /* Blocos na ordem do pé: em cima 4 5 6, embaixo 1 2 3. */
   function bloco(i, desenhar) {
     const col = i % 3, lin = i < 3 ? 1 : 0;
-    desenhar(20 + col * 204, 72 + lin * 164, 192, 152);
+    desenhar(22 + col * 230, 88 + lin * 192, 216, 178);
   }
   return {
-    tex,
+    canvas: saida,
     preset(ativo) {
       fundo('BANCO A', 'PRESET');
       for (let i = 0; i < 6; i++) bloco(i, (x, y, w, h) => {
         const on = i === ativo;
-        rr(g, x, y, w, h, 18);
-        g.fillStyle = on ? hex(AZUL) : '#121b29'; g.fill();
+        rr(g, x, y, w, h, 20);
+        g.fillStyle = on ? css(AZUL) : '#121b29'; g.fill();
         g.lineWidth = 3; g.strokeStyle = on ? '#bcd6ff' : '#22324a'; g.stroke();
         g.textAlign = 'center'; g.fillStyle = on ? '#ffffff' : '#c7d3e4';
-        g.font = '800 52px ' + FONTE; g.fillText('A' + (i + 1), x + w / 2, y + 62);
-        g.font = '700 22px ' + FONTE; g.fillStyle = on ? '#e7f0ff' : '#8597ae';
-        g.fillText(PRESETS[i], x + w / 2, y + 116);
+        g.font = '800 60px ' + FONTE; g.fillText('A' + (i + 1), x + w / 2, y + 72);
+        g.font = '700 25px ' + FONTE; g.fillStyle = on ? '#e7f0ff' : '#8597ae';
+        g.fillText(PRESETS[i], x + w / 2, y + 136);
       });
-      tex.needsUpdate = true;
     },
     live(ligados) {
       fundo('A1 · CRUNCH', 'LIVE');
       for (let i = 0; i < 6; i++) bloco(i, (x, y, w, h) => {
         const e = EFEITOS[i], on = ligados[i];
-        rr(g, x, y, w, h, 18);
-        g.fillStyle = on ? hex(e.cor, .92) : '#0f1622'; g.fill();
-        g.lineWidth = on ? 3 : 4; g.strokeStyle = on ? 'rgba(255,255,255,.55)' : hex(e.cor, .75); g.stroke();
+        rr(g, x, y, w, h, 20);
+        g.fillStyle = on ? css(e.cor) : '#0f1622'; g.fill();
+        g.lineWidth = on ? 3 : 4; g.strokeStyle = on ? 'rgba(255,255,255,.55)' : css(e.cor, .75); g.stroke();
         g.textAlign = 'center'; g.fillStyle = on ? '#ffffff' : '#c3cfdf';
-        g.font = '800 40px ' + FONTE; g.fillText(e.nome, x + w / 2, y + 66);
-        g.font = '700 21px ' + FONTE; g.fillStyle = on ? 'rgba(255,255,255,.86)' : '#71829a';
-        g.fillText(e.sub || (on ? 'LIGADO' : 'DESLIGADO'), x + w / 2, y + 114);
+        g.font = '800 46px ' + FONTE; g.fillText(e.nome, x + w / 2, y + 76);
+        g.font = '700 24px ' + FONTE; g.fillStyle = on ? 'rgba(255,255,255,.86)' : '#71829a';
+        g.fillText(e.sub || (on ? 'LIGADO' : 'DESLIGADO'), x + w / 2, y + 132);
       });
-      tex.needsUpdate = true;
+    },
+    /* brilho 0..1: a tela "acende" ao trocar de conteúdo. */
+    compor(brilho) {
+      o.drawImage(base, 0, 0);
+      if (brilho < 1) { o.fillStyle = 'rgba(0,0,0,' + (.7 * (1 - brilho)).toFixed(3) + ')'; o.fillRect(0, 0, W, H); }
     }
   };
 }
 
 /* ---------- o palco ------------------------------------------------- */
-export async function montarPalco(canvas, { url, reduzido = false, aoMudar } = {}) {
+export async function montarPalco(canvas, { base, reduzido = false, aoMudar } = {}) {
   const fino = matchMedia('(pointer: fine)').matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setClearColor(0x000000, 0);
+  /* Celular (palco estreito): as fotos de 1000 px; o resto, as de 1800. */
+  const larg = innerWidth <= 960 ? 1000 : 1800;
+  const pasta = base + larg + '/';
+  const pacote = await fetch(base + 'pacote.json').then((r) => r.json());
+  const opcoes = { estudio: 2, pasta, ext: '.webp', luzDiferenca: true, pisadaRecortes: true, foraDaLinha: true, semPisada: pacote.semPisada || [] };
+  const palco = await criarPalcoFoto({ ...opcoes, angulos: ['heroi'] });
+  const ctx = canvas.getContext('2d');
 
-  const cena = new THREE.Scene();
-  cena.environment = ambiente();
-  const camera = new THREE.PerspectiveCamera(26, 1, 1e-4, 5);
+  /* Os pontos de cada ângulo (para o foco), lidos dos JSON do pacote. */
+  const pontos = new Map();
+  async function lerPontos(ang) {
+    if (pontos.has(ang)) return pontos.get(ang);
+    const [centros, cantos, info] = await Promise.all(['.json', '-lcd.json', '-info.json'].map((s) => fetch(pasta + ang + s).then((r) => r.json())));
+    const [x0, y0, x1, y1] = info.ref;
+    const q = ([x, y]) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)];
+    const media = (ps) => ps.reduce((a, p) => [a[0] + p[0] / ps.length, a[1] + p[1] / ps.length], [0, 0]);
+    /* o meio da controladora na foto: a caixa das 8 chaves e da tela */
+    const todos = [...centros, ...cantos].map(q);
+    const xs = todos.map((t) => t[0]), ys = todos.map((t) => t[1]);
+    const p = {
+      centro: [.5, .5],
+      objeto: [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2],
+      fs123: q(media([centros[1], centros[2], centros[3]])),
+      liveLcd: q(media([centros[0], media(cantos)])),
+      lcd: q(media(cantos)),
+      proporcao: info.w / info.h
+    };
+    pontos.set(ang, p);
+    return p;
+  }
+  await lerPontos('heroi');
 
-  const chave = new THREE.DirectionalLight(0xfff5e9, 1.9);
-  chave.position.set(-.16, .32, .1);
-  chave.castShadow = true;
-  Object.assign(chave.shadow.camera, { left: -.15, right: .15, top: .15, bottom: -.15, near: .09, far: .65 });
-  chave.shadow.camera.updateProjectionMatrix();
-  chave.shadow.mapSize.set(fino ? 2048 : 1024, fino ? 2048 : 1024);
-  chave.shadow.normalBias = 7e-5;
-  chave.shadow.bias = -14e-5;
-  cena.add(chave);
-  const preenche = new THREE.DirectionalLight(0xeaefff, .93);
-  preenche.position.set(.045, .105, -.22);
-  cena.add(preenche);
-  /* Recorte azul por trás: a cor da marca riscando as quinas da caixa. */
-  const recorte = new THREE.DirectionalLight(0x5a8dff, 1.1);
-  recorte.position.set(.2, .09, -.26);
-  cena.add(recorte);
-
-  const pedal = await criarModelo8SW(THREE, { url });
-  cena.add(pedal, sombraDeContato());
-  const ud = pedal.userData;
   const tela = criarTela();
-
-  const caixa = new THREE.Box3().setFromObject(pedal);
-  const centro = caixa.getCenter(new THREE.Vector3());
-  const raio = caixa.getSize(new THREE.Vector3()).length() / 2;
-
-  /* Estado da câmera: o atual persegue o alvo. */
-  const k = ['tx', 'ty', 'tz', 'az', 'el', 'd'];
-  const atual = { tx: 0, ty: 0, tz: 0, az: .44, el: .62, d: .9 }, alvo = { ...atual };
-  const extra = { az: 0, el: 0 }, extraAlvo = { az: 0, el: 0 };
-  let arrasto = 0, arrastoAlvo = 0;
-  let cenaAtual = '', demo = '', demoPasso = 0, demoTimer = 0, visivel = true, raf = 0, ultimo = 0, rodando = false;
-  const pressao = new Array(8).fill(0), pressaoAlvo = new Array(8).fill(0);
   const ligados = [true, true, false, true, false, true];
   let presetAtivo = 0, brilho = 1;
+  const curso = new Float32Array(8), cursoAlvo = new Float32Array(8);
+
+  /* Câmera: o ângulo mostrado e o enquadramento (persegue o alvo). */
+  let cam = null, alvo = null, saindo = null, entrouEm = 0;
+  const extra = { x: 0, y: 0 }, extraAlvo = { x: 0, y: 0 };
+  let cenaAtual = '', cenaPedida = '', demoTimer = 0, visivel = true, raf = 0, ultimo = 0, rodando = false;
+
+  function enquadramento(c) {
+    const p = pontos.get(c.angulo);
+    const [dx, dy] = c.desvio || [0, 0];
+    return { angulo: c.angulo, escala: c.escala, fx: p[c.foco][0] + dx, fy: p[c.foco][1] + dy, exposicao: c.exposicao };
+  }
 
   function aneis(tipo) {
-    if (tipo === 'todos') return [COR.live, COR.fs1, COR.fs2, COR.fs3, COR.fs4, COR.fs5, COR.fs6, COR.glob];
-    if (tipo === 'live') {
-      const fs = [COR.fs1, COR.fs2, COR.fs3, COR.fs4, COR.fs5, COR.fs6];
-      /* Desligado = a mesma cor bem fraca, como o anel no pé. */
-      const anel = fs.map((c, i) => ligados[i] ? c : escurecer(c, .16));
-      return [COR.live, anel[0], anel[1], anel[2], anel[3], anel[4], anel[5], COR.glob];
+    const fs = [COR.fs1, COR.fs2, COR.fs3, COR.fs4, COR.fs5, COR.fs6];
+    for (let i = 0; i < 8; i++) {
+      if (tipo === 'todos') palco.luz(i, css([COR.live, ...fs, COR.glob][i]), 1);
+      else if (tipo === 'live') {
+        if (i === 0) palco.luz(0, css(COR.live), 1);
+        else if (i === 7) palco.luz(7, css(COR.glob), 1);
+        /* desligado = a mesma cor bem fraca, como o anel no pé */
+        else palco.luz(i, css(fs[i - 1]), ligados[i - 1] ? 1 : .22);
+      } else palco.luz(i, i === presetAtivo + 1 ? css(AZUL) : null);
     }
-    /* PRESET: só o preset tocando acende. */
-    const a = new Array(8).fill(0);
-    a[presetAtivo + 1] = AZUL;
-    return a;
-  }
-  function escurecer(c, f) {
-    return (Math.round((c >> 16) * f) << 16) | (Math.round(((c >> 8) & 255) * f) << 8) | Math.round((c & 255) * f);
   }
   function mostrar() {
     const c = CENAS[cenaAtual] || CENAS.hero;
     if (c.tela === 'preset') tela.preset(presetAtivo); else tela.live(ligados);
-    ud.aplicar(aneis(c.aneis || 'preset'), tela.tex);
+    tela.compor(brilho);
+    palco.tela(tela.canvas);
+    aneis(c.aneis || 'preset');
   }
 
   function tamanho() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return false;
     const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
-    renderer.setPixelRatio(Math.min((window.devicePixelRatio || 1) * zoom, 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    const dpr = Math.min((window.devicePixelRatio || 1) * zoom, 2);
+    const W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     return true;
   }
 
-  function enquadrar() {
-    const meio = THREE.MathUtils.degToRad(camera.fov / 2);
-    const base = raio * 1.02 / Math.sin(Math.min(meio, Math.atan(Math.tan(meio) * camera.aspect)));
-    const dist = base * atual.d;
-    const alvoPos = new THREE.Vector3(centro.x + atual.tx, centro.y + atual.ty, centro.z + atual.tz);
-    const el = THREE.MathUtils.clamp(atual.el + extra.el, .08, 1.5);
-    camera.position.setFromSphericalCoords(dist, Math.PI / 2 - el, atual.az + extra.az + arrasto).add(alvoPos);
-    camera.near = Math.max(1e-4, dist - raio * 1.6);
-    camera.far = dist + raio * 3;
-    camera.lookAt(alvoPos);
-    camera.updateProjectionMatrix();
+  /* Desenha um ângulo no palco. A escala da cena é a do quadro de
+     referência INTEIRO no palco (contain): o filmar() do kit enquadra por
+     uma das dimensões, então corrige pela proporção do palco. */
+  /* Cada camada é montada à parte (camada) e só depois vai para o palco:
+     - a borda da FOTO, quando cai dentro do palco (os closes), some num
+       degradê em vez de cortar a controladora em linha reta;
+     - um contorno de luz fria atrás da caixa, para a chapa preta não sumir
+       no fundo escuro;
+     - halo: a mesma tomada só com a luz emitida (anéis e tela), reduzida a
+       1/4, desfocada em três raios e somada em "screen" (o mesmo do
+       compositor de vídeo do kit, 04_COMPOSICAO/compor.mjs). */
+  const camada = document.createElement('canvas'), cm = camada.getContext('2d');
+  const brilho4 = document.createElement('canvas'), b4 = brilho4.getContext('2d');
+  function esfumarBorda(W, H) {
+    const r = palco.fotoNaTela();
+    if (!r) return;
+    const [[x0, y0], [x1, y1]] = r;
+    const X0 = x0 * W, X1 = x1 * W, Y0 = y0 * H, Y1 = y1 * H;
+    /* A faixa é uma fração da FOTO (não do palco): a sombra do chão cobre a
+       foto inteira, e uma faixa estreita deixava o retângulo dela à vista.
+       A controladora fica no miolo (o quadro de referência é 80% da foto),
+       então nos planos inteiros a faixa só passa pelo chão. */
+    const fw = .14 * Math.min(X1 - X0, Y1 - Y0);
+    cm.globalCompositeOperation = 'destination-out';
+    const faixa = (gx0, gy0, gx1, gy1, rx, ry, rw, rh) => {
+      const g = cm.createLinearGradient(gx0, gy0, gx1, gy1);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      cm.fillStyle = g; cm.fillRect(rx, ry, rw, rh);
+    };
+    if (X0 > -fw) faixa(X0, 0, X0 + fw, 0, X0 - 1, 0, fw + 1, H);
+    if (X1 < W + fw) faixa(X1, 0, X1 - fw, 0, X1 - fw, 0, fw + 1, H);
+    if (Y0 > -fw) faixa(0, Y0, 0, Y0 + fw, 0, Y0 - 1, W, fw + 1);
+    if (Y1 < H + fw) faixa(0, Y1, 0, Y1 - fw, 0, Y1 - fw, W, fw + 1);
+    cm.globalCompositeOperation = 'source-over';
+  }
+  function desenhar(e, alfa, mais = 1, halo = true) {
+    const W = canvas.width, H = canvas.height, p = pontos.get(e.angulo);
+    const razao = (W / H) / p.proporcao;
+    const esc = e.escala * mais * Math.min(razao, 1 / razao);
+    const o = { angulo: e.angulo, escala: esc, foco: [e.fx + extra.x, e.fy + extra.y], contraste: CONTRASTE, exposicao: e.exposicao ?? null };
+    if (camada.width !== W || camada.height !== H) { camada.width = W; camada.height = H; }
+    cm.globalCompositeOperation = 'copy';
+    cm.drawImage(palco.filmar(W, H, o), 0, 0);
+    cm.globalCompositeOperation = 'source-over';
+    esfumarBorda(W, H);
+    const bw = Math.max(2, W >> 2), bh = Math.max(2, H >> 2);
+    if (brilho4.width !== bw || brilho4.height !== bh) { brilho4.width = bw; brilho4.height = bh; }
+    const f = (W / 1300) * e.escala * mais;
+    /* contorno: a silhueta da camada, pintada de azul frio e bem desfocada, por baixo */
+    if (CONTORNO_FORCA > 0) {
+      b4.globalCompositeOperation = 'copy'; b4.drawImage(camada, 0, 0, bw, bh);
+      b4.globalCompositeOperation = 'source-in'; b4.fillStyle = CONTORNO; b4.fillRect(0, 0, bw, bh);
+      ctx.save();
+      ctx.filter = 'blur(' + (26 * f).toFixed(2) + 'px)';
+      ctx.globalAlpha = CONTORNO_FORCA * alfa;
+      ctx.drawImage(brilho4, 0, 0, W, H);
+      ctx.restore();
+    }
+    ctx.globalAlpha = alfa;
+    ctx.drawImage(camada, 0, 0);
+    if (!halo || HALO <= 0) return;
+    b4.globalCompositeOperation = 'copy';
+    b4.drawImage(palco.filmar(W, H, { ...o, luz: true }), 0, 0, bw, bh);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const [raio, forca] of [[4, .5], [14, .46], [40, .3]]) {
+      ctx.filter = 'blur(' + (raio * f).toFixed(2) + 'px)';
+      ctx.globalAlpha = Math.min(1, forca * HALO) * alfa;
+      ctx.drawImage(brilho4, 0, 0, W, H);
+    }
+    ctx.restore();
   }
 
   function quadro(agora) {
     raf = 0;
+    if (!cam || !tamanho()) return;
     const dt = Math.min(.05, ultimo ? (agora - ultimo) / 1000 : .016);
     ultimo = agora;
     const f = reduzido ? 1 : 1 - Math.exp(-dt * 3.4), fx = 1 - Math.exp(-dt * 5);
     let mexendo = false;
-    for (const n of k) {
-      const dv = alvo[n] - atual[n];
-      atual[n] = Math.abs(dv) < 1e-5 ? alvo[n] : atual[n] + dv * f;
-      if (atual[n] !== alvo[n]) mexendo = true;
+    for (const n of ['escala', 'fx', 'fy']) {
+      const dv = alvo[n] - cam[n];
+      cam[n] = Math.abs(dv) < 1e-5 ? alvo[n] : cam[n] + dv * f;
+      if (cam[n] !== alvo[n]) mexendo = true;
     }
-    for (const n of ['az', 'el']) {
+    for (const n of ['x', 'y']) {
       const dv = extraAlvo[n] - extra[n];
       extra[n] = Math.abs(dv) < 1e-5 ? extraAlvo[n] : extra[n] + dv * fx;
       if (extra[n] !== extraAlvo[n]) mexendo = true;
     }
-    const da = arrastoAlvo - arrasto;
-    arrasto = Math.abs(da) < 1e-5 ? arrastoAlvo : arrasto + da * (reduzido ? 1 : fx);
-    if (arrasto !== arrastoAlvo) mexendo = true;
-    /* O curso do acionador: 1,1 mm, descendo rápido e voltando com mola. */
-    ud.acionadores.forEach((a, i) => {
-      if (!a) return;
-      const dv = pressaoAlvo[i] - pressao[i];
-      pressao[i] = Math.abs(dv) < 1e-4 ? pressaoAlvo[i] : pressao[i] + dv * (1 - Math.exp(-dt * (dv > 0 ? 40 : 14)));
-      if (pressao[i] !== pressaoAlvo[i]) mexendo = true;
-      a.position.y = -.0011 * pressao[i];
-    });
-    if (brilho < 1) { brilho = Math.min(1, brilho + dt * 3.2); mexendo = true; }
-    ud.lcd.emissiveIntensity = .97 * (.35 + .65 * brilho);
-    enquadrar();
-    renderer.render(cena, camera);
+    /* O curso do acionador: desce rápido e volta com mola. */
+    for (let i = 0; i < 8; i++) {
+      const dv = cursoAlvo[i] - curso[i];
+      curso[i] = Math.abs(dv) < 1e-3 ? cursoAlvo[i] : curso[i] + dv * (1 - Math.exp(-dt * (dv > 0 ? 40 : 14)));
+      if (curso[i] !== cursoAlvo[i]) mexendo = true;
+      palco.pressionar(i, curso[i]);
+    }
+    if (brilho < 1) { brilho = Math.min(1, brilho + dt * 3.2); tela.compor(brilho); palco.marcarTela(); mexendo = true; }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (saindo) {
+      const t = (agora - entrouEm) / TRANSICAO;
+      if (t >= 1) { saindo = null; reter(); }
+      else {
+        desenhar(saindo, 1 - suave(.3, 1, t), 1 + .04 * suave(0, 1, t), false);
+        cam.chegada = suave(0, .7, t);
+        mexendo = true;
+      }
+    }
+    desenhar(cam, saindo ? cam.chegada : 1);
+    ctx.globalAlpha = 1;
     rodando = mexendo;
     if (mexendo && visivel) raf = requestAnimationFrame(quadro);
     else ultimo = 0;
   }
-  function pedir() { if (!raf && visivel) raf = requestAnimationFrame(quadro); }
+  function pedir() { if (!raf && visivel && cam) raf = requestAnimationFrame(quadro); }
 
   function pisar(i) {
-    pressaoAlvo[i] = 1;
-    pedir();
-    setTimeout(() => { pressaoAlvo[i] = 0; pedir(); }, 150);
+    cursoAlvo[i] = 1; pedir();
+    setTimeout(() => { cursoAlvo[i] = 0; pedir(); }, 150);
   }
   function pararDemo() { clearInterval(demoTimer); demoTimer = 0; }
   function iniciarDemo() {
     pararDemo();
+    const demo = (CENAS[cenaAtual] || {}).demo;
     if (reduzido || !visivel || !demo) return;
     if (demo === 'presets') {
       demoTimer = setInterval(() => {
@@ -304,57 +343,70 @@ export async function montarPalco(canvas, { url, reduzido = false, aoMudar } = {
     }
   }
 
-  function ir(nome, imediato) {
+  /* Memória: ficam o ângulo do trecho, os dos vizinhos (já pedidos) e o
+     que está saindo; o resto é solto. */
+  function angulosPerto(nome, raio) {
+    const i = ORDEM.indexOf(nome), s = new Set();
+    for (let k = i - raio; k <= i + raio; k++) if (ORDEM[k]) s.add(CENAS[ORDEM[k]].angulo);
+    return s;
+  }
+  function reter() {
+    const manter = angulosPerto(cenaPedida || cenaAtual, 2);
+    if (cam) manter.add(cam.angulo);
+    if (saindo) manter.add(saindo.angulo);
+    for (const a of ANGULOS) if (!manter.has(a) && palco.temAngulo(a)) palco.liberarAngulo(a);
+  }
+  function preCarregar(nome) {
+    for (const a of angulosPerto(nome, 1)) {
+      palco.carregarAngulo(a).then(() => lerPontos(a)).catch((e) => { if (window.console) console.warn('Ângulo ' + a + ' não carregou:', e); });
+    }
+  }
+
+  function aplicar(nome, imediato) {
     const c = CENAS[nome];
-    if (!c || nome === cenaAtual) return;
     const trocouTela = !cenaAtual || CENAS[cenaAtual].tela !== c.tela;
+    const antes = cam;
     cenaAtual = nome;
-    demo = c.demo || '';
     if (nome !== 'preset') presetAtivo = 0;
     if (nome !== 'live') ligados[2] = false;
-    alvo.tx = c.t[0]; alvo.ty = c.t[1]; alvo.tz = c.t[2];
-    alvo.az = c.az; alvo.el = c.el; alvo.d = c.d;
-    /* O giro de quem arrastou vale até o próximo trecho. */
-    arrastoAlvo = 0;
-    if (imediato || reduzido) { Object.assign(atual, alvo); arrasto = 0; }
-    if (trocouTela && !imediato && !reduzido) brilho = .25;
+    alvo = enquadramento(c);
+    if (!antes || imediato || reduzido) {
+      cam = { ...alvo }; saindo = null;
+    } else if (antes.angulo !== c.angulo) {
+      saindo = { ...antes };
+      cam = { ...alvo, escala: alvo.escala * 1.06, chegada: 0 };
+      entrouEm = performance.now();
+    }
+    if (trocouTela && antes && !imediato && !reduzido) brilho = .25;
+    /* o texto ao lado diz sempre o estado que a foto mostra */
+    if (aoMudar) aoMudar({ preset: presetAtivo, stomp: ligados[2] });
     mostrar();
     iniciarDemo();
+    reter();
     pedir();
+  }
+
+  async function ir(nome, imediato) {
+    if (!CENAS[nome] || nome === cenaPedida) return;
+    cenaPedida = nome;
+    preCarregar(nome);
+    const ang = CENAS[nome].angulo;
+    if (!palco.temAngulo(ang) || !pontos.has(ang)) {
+      try { await palco.carregarAngulo(ang); await lerPontos(ang); } catch (e) { return; }
+      /* o visitante já rolou para outro trecho enquanto carregava */
+      if (cenaPedida !== nome) return;
+    }
+    aplicar(nome, imediato);
   }
 
   /* Paralaxe leve com o mouse (só ponteiro fino, sem movimento reduzido). */
   function aoMover(e) {
     if (reduzido || !fino || !visivel) return;
-    extraAlvo.az = (e.clientX / innerWidth - .5) * .14;
-    extraAlvo.el = -(e.clientY / innerHeight - .5) * .06;
+    extraAlvo.x = (e.clientX / innerWidth - .5) * .02;
+    extraAlvo.y = (e.clientY / innerHeight - .5) * .014;
     pedir();
   }
   addEventListener('pointermove', aoMover, { passive: true });
-
-  /* Girar com o arrasto na horizontal (a rolagem vertical continua da
-     página: o canvas tem touch-action: pan-y) e pelas setas. */
-  let px = null;
-  canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    px = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-drag');
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (px === null) return;
-    arrastoAlvo -= (e.clientX - px) * .008; px = e.clientX;
-    if (reduzido) arrasto = arrastoAlvo;
-    pedir();
-  });
-  const soltar = () => { px = null; canvas.classList.remove('is-drag'); };
-  canvas.addEventListener('pointerup', soltar);
-  canvas.addEventListener('pointercancel', soltar);
-  canvas.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      arrastoAlvo += e.key === 'ArrowLeft' ? .2 : -.2;
-      if (reduzido) arrasto = arrastoAlvo;
-      pedir(); e.preventDefault();
-    } else if (e.key === 'Home') { arrastoAlvo = 0; pedir(); e.preventDefault(); }
-  });
 
   const vis = new IntersectionObserver(([en]) => {
     visivel = en.isIntersecting && !document.hidden;
@@ -363,12 +415,12 @@ export async function montarPalco(canvas, { url, reduzido = false, aoMudar } = {
   vis.observe(canvas);
   const aoOcultar = () => { visivel = !document.hidden; if (visivel) { pedir(); iniciarDemo(); } else pararDemo(); };
   document.addEventListener('visibilitychange', aoOcultar);
-  const ro = new ResizeObserver(() => { if (tamanho()) { enquadrar(); renderer.render(cena, camera); } });
+  const ro = new ResizeObserver(() => { ultimo = 0; pedir(); });
   ro.observe(canvas);
 
   tamanho();
-  ir('hero', true);
-  renderer.render(cena, camera);
+  await ir('hero', true);
+  quadro(performance.now());
 
   return {
     ir,
@@ -377,7 +429,7 @@ export async function montarPalco(canvas, { url, reduzido = false, aoMudar } = {
       pararDemo(); cancelAnimationFrame(raf); ro.disconnect(); vis.disconnect();
       removeEventListener('pointermove', aoMover);
       document.removeEventListener('visibilitychange', aoOcultar);
-      renderer.dispose();
+      palco.destruir();
     }
   };
 }

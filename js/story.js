@@ -3,9 +3,9 @@
    Só vale com a 8SW+ aberta na visão geral (#8sw). Monta, dentro do
    #panel-home, uma coluna de texto com as perguntas de quem avalia a
    controladora e, ao lado (embaixo dela no celular, presa no topo), o
-   PALCO: a 8SW+ em 3D (js/story3d.js, carregado sob demanda) ou, sem
-   WebGL, sem a API de descompressão ou com economia de dados, as fotos
-   da 8SW+ trocando conforme o trecho.
+   PALCO: a 8SW+ nas fotos do estúdio do Blender, animadas (js/story3d.js,
+   carregado sob demanda; anéis, tecla e tela mexem) ou, sem WebGL 2 ou com
+   economia de dados, as fotos da galeria da 8SW+ trocando conforme o trecho.
 
    Quem decide o trecho é a ROLAGEM do visitante: o trecho cuja parte de
    cima já passou da linha de leitura (meio da tela no computador, abaixo
@@ -89,7 +89,7 @@
       body += '<ul class="st-ports">' + st.ports.filter(function (k) { return P[k]; }).map(function (k) {
         return '<li><span class="st-tag">' + esc(P[k].tag) + '</span><span>' + esc(P[k].role) + '</span></li>';
       }).join('') + (st.power ? '<li><span class="st-tag">' + esc(st.power.tag) + '</span><span>' + esc(st.power.role) + '</span></li>' : '') +
-      '</ul>' + '<p class="st-more">' + cta('link', st.more, 'view:conects', '#' + model.hash + '/conects') + '</p>';
+      '</ul>' + (st.more ? '<p class="st-more">' + cta('link', st.more, 'view:conects', '#' + model.hash + '/conects') + '</p>' : '');
     }
     return '<section class="st-step st-q" data-shot="' + st.shot + '" id="st-' + st.shot + '" aria-labelledby="st-h-' + st.shot + '">' +
       '<p class="st-q__k"><span class="st-q__n">' + esc(st.n) + '</span>' + esc(st.q) + '</p>' +
@@ -106,8 +106,7 @@
       '<div class="st-stage" data-shot="hero">' +
         '<div class="st-stage__light" aria-hidden="true"></div>' +
         '<div class="st-stage__photos" aria-hidden="true">' + Object.keys(PHOTOS).filter(function (k) { return k !== 'final'; }).map(function (k) { return photoTag(k, k === 'hero'); }).join('') + '</div>' +
-        '<canvas class="st-stage__canvas" tabindex="-1" role="img" aria-label="' + esc(S.stageLabel) + '"></canvas>' +
-        '<p class="st-stage__hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 12h8M5 12l3-3M5 12l3 3M19 12l-3-3M19 12l-3 3"/></svg>' + esc(S.hint) + '</p>' +
+        '<canvas class="st-stage__canvas" role="img" aria-label="' + esc(S.stageLabel) + '"></canvas>' +
       '</div>' +
       '<div class="st-flow">' +
         '<header class="st-step st-hero" data-shot="hero">' +
@@ -130,7 +129,7 @@
           '<div class="st-final__buy">' + (amount ? '<p class="st-price">' + esc(amount) + '</p>' : '') +
             cta('buy', F.buy, 'view:comprar', '#' + model.hash + '/comprar') + '</div>' +
           '<p class="st-final__links">' +
-            cta('link', F.details, 'view:info', '#' + model.hash + '/info') +
+            (F.details ? cta('link', F.details, 'view:info', '#' + model.hash + '/info') : '') +
             cta('link', F.compare, 'view:comparar', '#comparar') +
             cta('link', F.app, 'view:apps', '#apps') +
           '</p>' +
@@ -142,13 +141,19 @@
 
   var root = null, stage, canvas, steps = [], current = '', palco = null, tried = false;
 
-  /* O trecho atual: o último cuja parte de cima passou da linha. */
+  /* O trecho atual: o último cuja parte de cima passou da linha. No
+     celular a linha fica logo abaixo da foto presa: a foto troca quando o
+     título do trecho chega embaixo dela, e os dois aparecem juntos. */
   var ticking = false;
   function pickStep() {
     ticking = false;
     if (!root || !panel.classList.contains('is-story')) return;
     var narrow = window.innerWidth <= 960;
-    var line = window.innerHeight * (narrow ? .7 : .52);
+    var line = window.innerHeight * .52;
+    if (narrow) {
+      var fundo = stage.getBoundingClientRect().bottom;
+      line = fundo + (window.innerHeight - fundo) * .35;
+    }
     var key = steps[0].getAttribute('data-shot');
     for (var i = 0; i < steps.length; i++) {
       if (steps[i].getBoundingClientRect().top <= line) key = steps[i].getAttribute('data-shot');
@@ -172,13 +177,12 @@
     });
   }
 
-  /* Pode carregar o 3D? WebGL 2, DecompressionStream, sem economia de
-     dados nem rede lenta, e um mínimo de memória quando o navegador conta. */
+  /* Pode carregar o palco animado? WebGL 2, sem economia de dados nem rede
+     lenta, e um mínimo de memória quando o navegador conta. */
   function canRun3d() {
     var nc = navigator.connection;
     if (nc && (nc.saveData || /(^|-)2g|3g/.test(nc.effectiveType || ''))) return false;
     if (navigator.deviceMemory && navigator.deviceMemory < 3) return false;
-    if (!window.DecompressionStream) return false;
     try { var t = document.createElement('canvas'); return !!t.getContext('webgl2'); } catch (e) { return false; }
   }
 
@@ -190,7 +194,7 @@
     var url = new URL('js/story3d.js', document.baseURI).href;
     import(url).then(function (mod) {
       return mod.montarPalco(canvas, {
-        url: new URL('assets/3d/8sw.bin', document.baseURI).href,
+        base: new URL('assets/story8sw/', document.baseURI).href,
         reduzido: reduce.matches,
         aoMudar: onDemo
       });
@@ -198,7 +202,6 @@
       palco = p;
       stage.classList.remove('is-loading');
       stage.classList.add('is-3d');
-      canvas.tabIndex = 0;
       if (current) p.ir(current, true);
     }).catch(function (err) {
       if (window.console) console.warn('Palco 3D indisponível, ficam as fotos:', err);

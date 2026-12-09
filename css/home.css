@@ -371,3 +371,16 @@
 @media (prefers-reduced-motion: reduce) {
   #panel-home .hero-pitch__btn { transition: none; }
 }
+
+
+/* ---------- página única do modelo (09/12/2026) -------------
+   Visão geral, Recursos e Conexões rolam juntos (main.js, STACK):
+   com outro modelo que não a 8SW+, os painéis INFO e IN/OUT entram
+   nas linhas 2 e 3 da grade do .panels, abaixo da HOME, e a página
+   deixa de ter a altura exata da janela. */
+html[data-stack] .app:has(#panel-home.is-on) { height: auto; min-height: var(--fold, 100svh); }
+html[data-stack] .app:has(#panel-home.is-on) > .panels { min-height: 0; }
+html[data-stack] #panel-home.is-on:not(.is-story) { min-height: min(760px, calc(var(--fold, 100svh) - 190px)); }
+html[data-stack] #panel-info { grid-area: 2 / 1; }
+html[data-stack] #panel-conects { grid-area: 3 / 1; }
+#panel-info, #panel-conects { scroll-margin-top: 64px; }

@@ -110,7 +110,7 @@ window.BF_CONTENT = (function () {
          preço do modelo à vista e dois caminhos. O preço e o nome do modelo
          saem do próprio modelo (`price`, `tab`). */
       pitch: {
-        line: 'Troque presets, ligue efeitos e bata o tempo do seu rig com o pé.',
+        line: 'Controladora MIDI de palco com tela colorida e anel de LED em cada footswitch.',
         details: 'Ver recursos',
         buy: 'Comprar {model}'
       },
@@ -164,8 +164,8 @@ window.BF_CONTENT = (function () {
        de cima, então a segunda medida é a PROFUNDIDADE, e não a altura. */
     infoCards: {
       head: {
-        title: 'Tudo no pé,',
-        hot: 'tudo à vista.',
+        title: 'Recursos',
+        hot: '',
         lead: '{n}\u00a0footswitches com anel de LED próprio e tela colorida de {tela}, num corpo de {w}\u00a0×\u00a0{h}\u00a0cm.',
         leadNoDims: '{n}\u00a0footswitches com anel de LED próprio e tela colorida de {tela}.'
       },
@@ -173,13 +173,13 @@ window.BF_CONTENT = (function () {
         value: '{v}\u00a0cm',
         label: 'Medidas da {model} vista de cima: {w} cm de largura por {h} cm de profundidade.'
       },
-      switches: { description: 'Um pé chama o preset, outro liga o delay, outro bate o tempo.' },
-      presets: { description: 'Um banco por show ou por estilo, trocado sem tirar a mão da guitarra.' },
-      screen: { title: 'O nome e o ícone de cada efeito, na tela.' },
-      live: { title: 'Cada footswitch faz o que você mandar.' },
+      switches: { description: '' },
+      presets: { description: '' },
+      screen: { title: 'Nome e ícone de cada efeito.' },
+      live: { title: 'Escolhidos em cada footswitch.' },
       leds: {
         title: 'Anéis de LED independentes',
-        description: 'Cada footswitch tem o próprio anel de LED. A cor diz o estado, e o estado é seu: você escolhe a cor de ligado e de desligado em cada um.'
+        description: 'Cada footswitch tem anel de LED próprio, com cor de ligado e de desligado configurável.'
       }
     },
     /* O painel de conexões (IN/OUT). Uma entrada por porta; cada modelo lista
@@ -256,7 +256,7 @@ window.BF_CONTENT = (function () {
         price: 1049,
         dimensions: { width: 18, height: 14 },
         specs: [
-          specSwitches(8, 'Seis para presets, mais LIVE MODE e GLOBAL SWITCH dedicados.'),
+          specSwitches(8, '6 de presets, LIVE MODE e GLOBAL SWITCH.'),
           specPresets(6),
           SPEC_SCREEN_35,
           SPEC_MODES
@@ -280,9 +280,7 @@ window.BF_CONTENT = (function () {
             alt: 'BFMIDI 8SW+ vista de cima com os anéis de LED acesos em cores ' +
                  'diferentes e a tela mostrando seis ícones de efeito.',
             title: 'Anéis de LED independentes',
-            body: 'Cada footswitch tem o próprio anel de LED. A cor diz o estado, ' +
-                  'e o estado é seu: você escolhe a cor de ligado e de desligado ' +
-                  'em cada um.',
+            body: 'Cada footswitch tem anel de LED próprio, com cor de ligado e de desligado configurável.',
             list: [
               'Anel independente por footswitch',
               'Cor de ligado e desligado definidas por você',
@@ -296,11 +294,8 @@ window.BF_CONTENT = (function () {
             floor: 90.7,
             alt: 'Painel traseiro da BFMIDI 8SW+ com as entradas e saídas ' +
                  'identificadas: DEVICE, 2SW, EXP, DIN5, TRS, HOST e 9V.',
-            title: 'Cabo, USB',
-            hot: 'e sem fio.',
-            body: 'MIDI clássico, MIDI por TRS e MIDI por USB saem juntos. A porta ' +
-                  'HOST vai além: ela controla pedais USB direto, sem computador ' +
-                  'no meio.',
+            title: 'Conexões',
+            body: 'MIDI por DIN5, TRS e USB ao mesmo tempo. A porta HOST controla pedais USB sem computador.',
             silk: [['DEVICE', 21.4], ['2SW', 31.3], ['EXP', 40.8], ['DIN5', 52],
                    ['TRS', 63.6], ['HOST', 75], ['9V', 86]]
           }
@@ -360,9 +355,7 @@ window.BF_CONTENT = (function () {
                  'cores diferentes e a tela mostrando o preset MODERN AMBIENT com ' +
                  'ícones e pedais de efeito.',
             title: 'Recursos da 6SW+',
-            body: 'Seis footswitches em duas fileiras de três e a mesma tela colorida ' +
-                  'da 8SW+, ao lado, num corpo baixo e estreito. Sem footswitch ' +
-                  'dedicado, o LIVE MODE entra pisando o 1 e o 2 juntos.',
+            body: 'Seis footswitches em duas fileiras e a tela da 8SW+ ao lado. LIVE MODE: footswitches 1 e 2 juntos.',
             list: [
               'Seis footswitches com anel de LED próprio',
               'LIVE MODE pisando os footswitches 1 e 2 juntos',
@@ -376,11 +369,8 @@ window.BF_CONTENT = (function () {
             floor: 98.3,
             alt: 'Painel traseiro da BFMIDI 6SW+ com as conexões identificadas: ' +
                  '9V, 2SW, EXP, USB HOST, TRS e USB DEVICE.',
-            title: 'Cabo, USB',
-            hot: 'e sem fio.',
-            body: 'MIDI por TRS e por USB, mais a porta USB HOST para controlar pedais ' +
-                  'USB sem computador. As entradas de expressão e de footswitches ' +
-                  'externos ficam na mesma borda, ao lado do 9V.',
+            title: 'Conexões',
+            body: 'MIDI por TRS e USB. A porta HOST controla pedais USB sem computador.',
             /* Medidas na foto traseira de 05/11/2026 (centro de cada conector,
                em % da largura). O chassi novo imprime 2SW, como as outras,
                então o `portTags` com SW1/2 saiu. */
@@ -431,8 +421,7 @@ window.BF_CONTENT = (function () {
             alt: 'BFMIDI NANO+ vista de cima com os seis anéis de LED acesos em ' +
                  'cores diferentes e a tela mostrando ícones de efeito.',
             title: 'Recursos da NANO+',
-            body: 'Mesmos seis presets por banco, mesma tela colorida, mesmos nove ' +
-                  'comportamentos de footswitch. O que encolheu foi o corpo.',
+            body: 'Os mesmos presets, tela e comportamentos da 8SW+, em corpo compacto.',
             list: [
               'Seis footswitches com anel de LED próprio',
               'Mesma tela colorida da 8SW+',
@@ -446,11 +435,8 @@ window.BF_CONTENT = (function () {
             floor: 96.2,
             alt: 'Painel traseiro da BFMIDI NANO+ com as entradas e saídas ' +
                  'identificadas: EXP, 2SW, DEVICE, 9V, HOST e TRS.',
-            title: 'Cabo, USB',
-            hot: 'e sem fio.',
-            body: 'MIDI por TRS e por USB, mais a porta USB HOST para controlar pedais ' +
-                  'USB sem computador. Entradas para pedal de expressão e para dois ' +
-                  'footswitches externos.',
+            title: 'Conexões',
+            body: 'MIDI por TRS e USB. A porta HOST controla pedais USB sem computador.',
             silk: [['TRS', 20.8], ['HOST', 31], ['9V', 41], ['DEVICE', 61.3],
                    ['2SW', 70.5], ['EXP', 79]]
           }
@@ -512,9 +498,7 @@ window.BF_CONTENT = (function () {
           {
             panel: 'info',
             title: 'Recursos da MICRO S3',
-            body: 'Quatro footswitches, tela colorida e os mesmos nove comportamentos ' +
-                  'de LIVE das maiores. Sem footswitch dedicado, o LIVE MODE entra ' +
-                  'pisando o 1 e o 3 juntos.',
+            body: 'Quatro footswitches, tela colorida e os nove comportamentos de LIVE. LIVE MODE: footswitches 1 e 3 juntos.',
             list: [
               'Quatro footswitches com anel de LED próprio',
               'LIVE MODE pisando os footswitches 1 e 3 juntos',
@@ -528,11 +512,8 @@ window.BF_CONTENT = (function () {
             floor: 99.8,
             alt: 'BFMIDI MICRO S3 vista de cima, com as conexões identificadas no ' +
                  'topo do chassi: 9V, HOST, DEVICE e TRS.',
-            title: 'Cabo, USB',
-            hot: 'e sem fio.',
-            body: 'MIDI por TRS e por USB, mais a porta USB HOST para controlar pedais ' +
-                  'USB sem computador. Todas as portas ficam no topo, junto da ' +
-                  'alimentação de 9V.'
+            title: 'Conexões',
+            body: 'MIDI por TRS e USB. A porta HOST controla pedais USB sem computador. Portas no topo.'
           }
         ]
       }
@@ -955,8 +936,9 @@ window.BF_CONTENT = (function () {
    Montada pelo js/story.js no lugar do palco compartilhado da HOME, só
    quando a 8SW+ está aberta; os outros três modelos seguem com a HOME de
    sempre. Cada `steps[]` responde uma pergunta de quem está avaliando a
-   controladora, e o `shot` diz para onde a câmera do palco 3D vai
-   (js/story3d.js; as cenas moram em scripts/story3d/palco.mjs).
+   controladora, e o `shot` diz para onde a câmera do palco vai
+   (js/story3d.js, com as fotos do estúdio; as cenas moram em
+   scripts/story3d/palco.mjs).
    Números e portas: os mesmos do modelo 8SW+ acima (specs, ports) — mudou
    lá, confira aqui. `{price}` vira o preço do modelo. */
 (function () {
@@ -964,12 +946,11 @@ window.BF_CONTENT = (function () {
   if (!C) return;
   C.story8sw = {
     hash: '8sw',
-    stageLabel: 'BFMIDI 8SW+ em 3D. Arraste para os lados, ou use as setas, para girar.',
-    hint: 'Arraste para girar',
+    stageLabel: 'BFMIDI 8SW+, fotografada em estúdio, mostrando o que o trecho ao lado descreve.',
     hero: {
       kicker: 'BFMIDI 8SW+',
-      title: ['Seu rig inteiro', 'no pé.'],
-      lead: 'Oito footswitches com anel de LED, tela colorida de 3,5″ e MIDI por DIN5, TRS e USB ao mesmo tempo. Troque presets, ligue efeitos e bata o tempo sem tirar a mão da guitarra.',
+      title: ['Controladora MIDI', 'de 8 footswitches.'],
+      lead: 'Anel de LED em cada footswitch, tela colorida de 3,5″ e MIDI por DIN5, TRS e USB ao mesmo tempo.',
       buy: 'Comprar 8SW+',
       how: 'Ver como funciona',
       facts: [
@@ -983,31 +964,31 @@ window.BF_CONTENT = (function () {
       {
         shot: 'controle',
         n: '01',
-        q: 'O que eu consigo controlar?',
-        title: 'Tudo que recebe MIDI. De uma vez só.',
-        body: 'O mesmo comando sai pela DIN5, pela TRS e pela USB ao mesmo tempo. E a porta HOST liga direto pedais USB como TONEX ONE, GP-5 e Nano Cortex, sem computador no meio.',
+        q: 'Saídas MIDI',
+        title: 'DIN5, TRS e USB ao mesmo tempo.',
+        body: 'A porta HOST controla pedais USB, como TONEX ONE, GP-5 e Nano Cortex, sem computador.',
         nums: [
           { v: '60', l: 'presets', note: '10 bancos, de A a J, com 6 em cada' },
           { v: '9', l: 'comportamentos', note: 'por footswitch, no modo LIVE' },
-          { v: '60+', l: 'aparelhos', note: 'com os comandos já nomeados no editor' }
+          { v: '60+', l: 'aparelhos', note: 'com comandos prontos no editor' }
         ],
         brandsLabel: 'Comandos prontos para'
       },
       {
         shot: 'preset',
         n: '02',
-        q: 'Como eu troco de som no show?',
-        title: 'Pise, e o rig inteiro muda de cena.',
-        body: 'No modo PRESET, cada um dos seis footswitches chama um preset: o PC certo vai para cada aparelho, junto com os comandos extras que você definiu. O anel aceso mostra o que está tocando.',
+        q: 'Modo PRESET',
+        title: 'Um footswitch, um preset.',
+        body: 'Cada footswitch envia o PC e os comandos extras para todos os aparelhos. O anel aceso indica o preset ativo.',
         live: 'Tocando agora',
         presets: ['A1 · LIMPO', 'A2 · CRUNCH', 'A3 · SOLO']
       },
       {
         shot: 'live',
         n: '03',
-        q: 'E dentro da música?',
-        title: 'Um toque no LIVE MODE e cada pé vira um efeito.',
-        body: 'No modo LIVE, os seis footswitches ligam e desligam efeitos, batem o tempo, disparam rampas e sequências, cada um com o comportamento que você escolher. O GLOBAL SWITCH fica fora dos presets: faz a mesma coisa em qualquer banco.',
+        q: 'Modo LIVE',
+        title: 'Cada footswitch controla um efeito.',
+        body: 'Liga e desliga efeitos, tap tempo, rampas e sequências. O GLOBAL SWITCH faz a mesma função em todos os bancos.',
         modesLabel: 'Comportamentos',
         modes: ['Stomp', 'Macros', 'Momentâneo', 'Tap tempo', 'Spin', 'Rampa', 'Envio único', 'Steps', 'Control'],
         live: 'FS 3 · BOOST',
@@ -1017,29 +998,27 @@ window.BF_CONTENT = (function () {
       {
         shot: 'tela',
         n: '04',
-        q: 'Qual detalhe faz diferença no palco?',
-        title: 'Você lê o pedalboard. Não decora.',
-        body: 'A tela de 3,5″ mostra o nome e o ícone de cada efeito, e o anel de cada footswitch repete a cor dele. Você escolhe a cor de ligado e de desligado, o ícone e até a imagem de fundo de cada preset.',
-        points: ['Anel de LED próprio em cada footswitch', 'Cor de ligado e de desligado definidas por você', 'Fundo por imagem em cada preset']
+        q: 'Tela e LEDs',
+        title: 'Nome, ícone e cor de cada efeito.',
+        body: 'A tela de 3,5″ mostra os efeitos do preset; o anel de cada footswitch repete a cor.',
+        points: ['Cor de ligado e desligado por footswitch', 'Ícone e imagem de fundo por preset']
       },
       {
         shot: 'conexoes',
         n: '05',
-        q: 'Cabe no meu setup?',
-        title: 'Uma traseira para o rig inteiro.',
-        body: 'MIDI clássico, MIDI por TRS e MIDI por USB, entradas para pedal de expressão e dois footswitches externos, Bluetooth MIDI e Wi-Fi para o app.',
-        ports: ['usbDevice', 'dualSw', 'exp', 'din5', 'trs', 'usbHost'],
-        power: { tag: '9V', role: 'Fonte de 9 V.' },
-        more: 'Ver todas as conexões'
+        q: 'Conexões',
+        title: 'Portas e medidas.',
+        body: '18 × 14 cm. Fonte de 9 V.',
+        ports: ['usbDevice', 'dualSw', 'exp', 'din5', 'trs', 'usbHost', 'bluetooth', 'wifi'],
+        power: { tag: '9V', role: 'Fonte de 9 V.' }
       }
     ],
     final: {
-      title: ['A 8SW+', 'no seu pedalboard.'],
-      lead: 'Configure tudo pelo BFMiDi Editor, no celular ou no computador.',
+      title: ['BFMIDI 8SW+', ''],
+      lead: 'Configuração pelo BFMiDi Editor, no celular ou no computador.',
       buy: 'Comprar 8SW+',
       compare: 'Comparar os modelos',
-      app: 'Conhecer o BFMiDi Editor',
-      details: 'Ver todos os recursos'
+      app: 'BFMiDi Editor'
     }
   };
 })();
