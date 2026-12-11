@@ -907,6 +907,11 @@ window.BF_CONTENT = (function () {
     note: '© BFFX · BFMIDI',
     end: 'Controladoras MIDI de palco',
     newTab: 'abre em nova aba',
+    /* "OBD": link discreto na linha final, ao lado do ©. Baixa o APK do
+       BFX OBD (o painel de carro para a central multimídia Android). O
+       arquivo mora em obd/; para atualizar o app, troque o arquivo e
+       publique. `file` é o nome com que o arquivo é salvo. */
+    obd: { label: 'OBD', href: 'obd/bfx-obd.apk', file: 'BFX-OBD.apk', title: 'Baixar o app BFX OBD para Android (APK)' },
     cols: [
       { title: 'Controladoras', models: true, links: [
         { label: 'Comparar os quatro', view: 'comparar' }

@@ -1727,7 +1727,10 @@
         }) : []).concat((col.links || []).map(function (l) { return '<li>' + item(l) + '</li>'; }));
         return '<nav class="ft-col" aria-label="' + esc(col.title) + '"><h2 class="ft-col__t">' + esc(col.title) + '</h2><ul role="list">' + links.join('') + '</ul></nav>';
       }).join('') + '</div>' +
-      '<div class="ft-end"><p>' + esc(F.note) + '</p><p>' + esc(F.end) + '</p></div>';
+      '<div class="ft-end"><p>' + esc(F.note) +
+        (F.obd ? ' <span aria-hidden="true">·</span> <a class="ft-obd" href="' + esc(F.obd.href) + '" download="' + esc(F.obd.file) +
+          '" title="' + esc(F.obd.title) + '" aria-label="' + esc(F.obd.title) + '">' + esc(F.obd.label) + '</a>' : '') +
+        '</p><p>' + esc(F.end) + '</p></div>';
     }
 
     return { inicio: inicio, controladoras: controladoras, footer: footer };

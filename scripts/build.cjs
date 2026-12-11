@@ -66,6 +66,8 @@ for (const col of content.footer.cols) for (const link of col.links || []) {
   if (link.res) assert(resKeys.includes(link.res), 'Rodapé aponta para um link que não existe: ' + link.res);
   if (link.href && !/^(https?:|#|mailto:)/.test(link.href)) assert(fs.existsSync(path.join(root, link.href.split(/[?#]/)[0])), 'Página ausente no rodapé: ' + link.href);
 }
+// "OBD" na linha final do rodapé: o APK do BFX OBD (obd/).
+if (content.footer.obd) assert(fs.existsSync(path.join(root, content.footer.obd.href)), 'Arquivo do link OBD ausente: ' + content.footer.obd.href);
 for (const hash of Object.keys(content.lineup.pitch || {})) assert(content.models.some(m => m.hash === hash), 'Frase de modelo desconhecido: ' + hash);
 const output = path.join(root, 'dist');
 fs.mkdirSync(output, { recursive: true });
@@ -77,5 +79,7 @@ if (fs.existsSync(path.join(root, 'setlist', 'index.html'))) fs.cpSync(path.join
 // Páginas legais do BFX VIEW (bfview/): cópia de BFX_VIEW/legal/privacidade.html
 // e termos.html, publicadas em 20/out/2026 para a ficha da Google Play.
 if (fs.existsSync(path.join(root, 'bfview'))) fs.cpSync(path.join(root, 'bfview'), path.join(output, 'bfview'), { recursive: true });
+// APK do BFX OBD (obd/): o link "OBD" do rodapé baixa este arquivo.
+if (fs.existsSync(path.join(root, 'obd'))) fs.cpSync(path.join(root, 'obd'), path.join(output, 'obd'), { recursive: true });
 console.log('Validação concluída: quatro modelos, ' + sections.length + ' painéis, ' + images + ' imagens e referências locais válidas.');
 console.log('Site estático preparado em dist/.');
