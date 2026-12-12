@@ -2811,7 +2811,7 @@ function presetConflictsHtml(tag) {
   const tl = a.rows.map((r, idx) => { if (r.grp) return monRowHtml(r, 0); const h = hot.get(idx);
     const html = monRowHtml(r, ++i).replace('<tr>', `<tr${h ? ` class="hot" style="--sev:${SEV[worstOf(h.map((k) => f[k - 1].sev))].c}"` : ''}>`);
     return h ? html.replace('<td class="o">' + i + '</td>', `<td class="o">${i}<span class="cn">${h.map((k) => '#' + k).join(' ')}</span></td>`) : html; }).join('');
-  return card({ icon: PTABS[2].i, title: f.length ? `${f.length} item${f.length > 1 ? 's' : ''} encontrado${f.length > 1 ? 's' : ''}` : 'Nada encontrado',
+  return card({ icon: PTABS[2].i, title: f.length ? `${f.length} ${f.length > 1 ? 'itens encontrados' : 'item encontrado'}` : 'Nada encontrado',
     lead: f.length ? 'Do mais grave ao mais leve. PROBLEMA quase sempre é engano; CONFERIR pode ser de propósito.' : 'O assistente procura o que provavelmente está errado no preset.', body: list }) +
     card({ icon: PTABS[1].i, title: 'O que sai ao chamar o preset', lead: 'As linhas marcadas (#n) fazem parte de um item acima.',
       body: `<div class="scroll"><table class="mon-tbl"><thead><tr><th>#</th><th>Origem</th><th>Tipo</th><th>Canal</th><th>Nº</th><th>Valor</th><th class="nmcol">Nome</th></tr></thead><tbody>${tl}</tbody></table></div>` });
