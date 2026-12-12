@@ -58,14 +58,14 @@
     --bfx-lit: radial-gradient(130% 95% at 50% 0%, color-mix(in srgb, #3BA0F2 48%, transparent) 0%, color-mix(in srgb, #3BA0F2 15%, transparent) 60%, color-mix(in srgb, #3BA0F2 8%, transparent) 100%), var(--bfx-raised);
     --bfx-lit-shadow: inset 0 0 0 1px color-mix(in srgb, #3BA0F2 78%, #fff), inset 0 1px 0 1px rgba(255,255,255,.30), inset 0 -12px 18px -14px color-mix(in srgb, #3BA0F2 70%, transparent), 0 0 0 1px color-mix(in srgb, #3BA0F2 16%, transparent), 0 0 14px -5px color-mix(in srgb, #3BA0F2 34%, transparent), 0 10px 18px -14px color-mix(in srgb, #3BA0F2 48%, transparent);
     --bfx-lit-ink: #BFE0FC;
-    --bfx-tag-pc: linear-gradient(180deg, #5B96FF 0%, #2F6DF0 100%);
-    --bfx-tag-cc: linear-gradient(180deg, #4DAAF5 0%, #1F74CC 100%);
-    --bfx-tag-attr: linear-gradient(180deg, #6E7A8A 0%, #4C5664 100%);
+    --bfx-tag-pc: linear-gradient(180deg, #2F6DF0 0%, #2459C9 100%);   /* escurecidas: letra branca a 4,6:1 no ponto mais claro */
+    --bfx-tag-cc: linear-gradient(180deg, #2377C9 0%, #1B62AE 100%);
+    --bfx-tag-attr: linear-gradient(180deg, #5F6B7B 0%, #4A5462 100%);
     --bfx-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bfx-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --bfx-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
     /* apelidos curtos usados pelas regras desta página */
-    --text: var(--bfx-text); --soft: var(--bfx-text-2); --muted: var(--bfx-text-3); --faint: #646B73;
+    --text: var(--bfx-text); --soft: var(--bfx-text-2); --muted: #9AA0A8; --faint: #8C9298;   /* 4,5:1 ou mais em todas as superfícies (o #646B73 de antes dava 2,5–3,3:1) */
     --line: var(--bfx-divider); --line2: var(--bfx-hair);
     --accent: var(--bfx-accent); --accent2: var(--bfx-accent-ink);
     --r-area: 28px; --r: 20px; --r-btn: 16px; --r-sm: 12px;
@@ -115,7 +115,7 @@
   .nav-i:disabled { opacity: .38; cursor: not-allowed; }
   .nav-i .badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center;
     font: 700 12px/1 var(--bfx-font); color: #0E1116; background: var(--sev, var(--bfx-accent)); }
-  .nav-i .dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--sev); box-shadow: 0 0 8px var(--sev); }
+  .nav-i .dot { margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--sev); }
   .side .sp { flex: 1; }
   .side .help { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: transparent; color: var(--muted);
     font: 500 13px/1 var(--bfx-font); cursor: pointer; }
@@ -124,6 +124,16 @@
   kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; font: 600 12px/1 var(--bfx-font-mono);
     color: var(--text); background: var(--bfx-key); box-shadow: var(--bfx-key-shadow); }
   main { min-width: 0; padding: 24px 32px 48px 12px; max-width: 1480px; }
+  @media (min-width: 900px) and (max-width: 1100px) {
+    :root { --nav-w: 84px; }
+    .side { padding: 20px 8px 20px 16px; }
+    .nav-i { justify-content: center; padding: 0; height: 48px; }
+    .nav-i > span:not(.badge):not(.dot), .side .help { font-size: 0; gap: 0; }
+    .nav-i .badge, .nav-i .dot { position: absolute; top: 4px; right: 6px; margin: 0; }
+    .nav-i .badge { min-width: 18px; height: 18px; font-size: 11px; padding: 0 5px; }
+    .side .help { justify-content: center; padding: 0; } .side .help kbd { display: none; }
+    main { padding: 24px 24px 48px 8px; }
+  }
   .area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .hi-filters .seg { max-width: 100%; overflow-x: auto; }
   .hi-filters .seg button { flex: none; }
@@ -144,7 +154,7 @@
   .card-h h2 { margin: 0; font: 700 16px/1.25 var(--bfx-font-display); }
   .card-h .lead { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   .card-h .meta { flex: none; display: flex; align-items: center; gap: 8px; }
-  .card.is-sev { border-left: 3px solid var(--sev); }
+  .card.is-sev { border-color: color-mix(in srgb, var(--sev) 42%, transparent); }
   .link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; color: var(--bfx-accent-ink); font: 600 13px/1.2 var(--bfx-font); cursor: pointer; }
   .link:hover { text-decoration: underline; }
   .link svg { width: 16px; height: 16px; }
@@ -213,11 +223,11 @@
 
   /* item de diagnóstico: o MESMO em Saúde e em Conflitos */
   .dg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .dg { border-radius: 16px; padding: 14px 16px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 3px 0 0 var(--sev); min-width: 0; }
+  .dg { border-radius: 16px; padding: 14px 16px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 0 0 0 1px color-mix(in srgb, var(--sev) 40%, transparent); min-width: 0; }
   .dg .h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .dg .no { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; background: var(--bfx-raised); box-shadow: var(--bfx-shadow-block); font: 700 12px/1 var(--bfx-font); }
   .dg h3 { margin: 0; font: 700 15px/1.3 var(--bfx-font-display); color: var(--text); flex: 1 1 260px; }
-  .dg > p { margin: 8px 0 0; color: var(--soft); }
+  .dg > p { margin: 8px 0 0; color: var(--soft); max-width: 78ch; }
   .dg .w { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
   .dg .w li { display: grid; grid-template-columns: minmax(140px, 300px) minmax(0, 1fr); gap: 2px 12px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.035); }
   .dg .w .s { color: var(--muted); overflow-wrap: anywhere; }
@@ -230,7 +240,7 @@
 
   /* número grande */
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .kpi, .lv-kpi { --sev: transparent; display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 3px 0 0 var(--sev); min-width: 0; }
+  .kpi, .lv-kpi { --sev: transparent; display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 0 0 0 1px color-mix(in srgb, var(--sev) 40%, transparent); min-width: 0; }
   .kpi .k, .lv-kpi .k { font: 600 12px/1.2 var(--bfx-font); letter-spacing: .04em; color: var(--muted); }
   .kpi b, .lv-kpi b { font: 700 20px/1.2 var(--bfx-font-display); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kpi .s, .lv-kpi .s { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
@@ -330,7 +340,7 @@
   .row .txt { min-width: 0; display: grid; gap: 4px; }
   .row .mode { font: 700 15px/1.15 var(--bfx-font-display); letter-spacing: .03em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .midi { display: flex; min-width: 0; font: 13px/1.3 var(--bfx-font-mono); color: var(--soft); }
-  .row .midi .mt { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .row .midi .mt { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
   .row .midi .more { margin-left: 6px; color: var(--bfx-accent-ink); white-space: nowrap; font-weight: 600; }
   .row .midi .ch { color: var(--muted); }
   .row .midi.none { color: var(--muted); font-family: var(--bfx-font); }
@@ -340,7 +350,7 @@
   .opts { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bfx-well); box-shadow: var(--bfx-shadow-well); }
   .opt { width: 54px; height: 46px; border-radius: 10px; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--muted); }
   .opt svg { width: 18px; height: 18px; overflow: visible; }
-  .opt i { font: 600 9.5px/1 var(--bfx-font); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+  .opt i { font: 600 10.5px/1 var(--bfx-font); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
   .opt.on { color: var(--bfx-lit-ink); background: var(--bfx-lit); box-shadow: var(--bfx-lit-shadow); }
   .fs-more { padding: 4px 16px 16px; display: grid; gap: 4px; }
   .fs-more .g, .mon-fs .g { color: var(--muted); font: 600 12px/1.2 var(--bfx-font); letter-spacing: .05em; text-transform: uppercase; margin: 10px 0 2px; }
@@ -367,18 +377,19 @@
   .mon-tbl td.v, .mon-tbl td.c, .mon-tbl td.n { font-family: var(--bfx-font-mono); white-space: nowrap; color: var(--text); }
   .mon-tbl .nmv { color: var(--text); }
   .mon-tbl tr.hot td { background: color-mix(in srgb, var(--sev) 10%, transparent); }
-  .mon-tbl tr.hot td.o { box-shadow: inset 3px 0 0 var(--sev); }
+  .mon-tbl tr.hot td.o { box-shadow: inset 3px 0 0 var(--sev); color: var(--muted); }
   .mon-tbl .cn { display: block; color: var(--sev); font-weight: 700; font-size: 11px; white-space: nowrap; }
   .mon-fs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .mon-fs .fs { border-radius: 16px; padding: 12px 14px; min-width: 0; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub); }
-  .mon-fs .fs h4 { margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; font: 700 15px/1.2 var(--bfx-font-display); }
-  .mon-fs .fs h4 .md { color: var(--bfx-accent-ink); letter-spacing: .04em; }
-  .mon-fs .fs h4 .st { margin-left: auto; color: var(--muted); font: 500 12px/1.2 var(--bfx-font); }
+  .mon-fs .fs h3 { margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; font: 700 15px/1.2 var(--bfx-font-display); }
+  .mon-fs .fs h3 .md { color: var(--bfx-accent-ink); letter-spacing: .04em; }
+  .mon-fs .fs h3 .st { margin-left: auto; color: var(--muted); font: 500 12px/1.2 var(--bfx-font); }
   .mon-empty { color: var(--muted); padding: 6px 0; margin: 0; }
 
   /* CONTROLADORA */
-  .ct-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  .ct-grid .wide { grid-column: 1 / -1; }
+  .ct-grid { columns: 2; column-gap: 16px; }
+  .ct-grid > * { break-inside: avoid; margin: 0 0 16px; }
+  .ct-grid .wide { column-span: all; }
   .ct-toc { display: flex; flex-wrap: wrap; gap: 6px; }
   .letters { display: flex; flex-wrap: wrap; gap: 6px; }
   .letter { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; font: 700 14px/1 var(--bfx-font-display);
@@ -413,19 +424,24 @@
   .act-meta span { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
   /* SAÚDE: veredito e perguntas */
-  .verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 20px; align-items: start; padding: 20px 24px; border-left: 3px solid var(--sev); }
-  .verdict .vbig { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: #0E1116; background: var(--sev); box-shadow: 0 0 24px -6px var(--sev); }
-  .verdict .vbig svg { width: 30px; height: 30px; stroke-width: 2.8; }
-  .verdict h2 { margin: 0; font: 800 20px/1.25 var(--bfx-font-display); color: var(--text); }
-  .verdict .vl { margin: 4px 0 0; color: var(--soft); }
-  .verdict .cause { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub); }
+  .verdict { --sev: var(--bfx-ok); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-content: start; padding: 24px;
+    border-color: color-mix(in srgb, var(--sev) 38%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sev) 9%, transparent), transparent 62%), var(--bfx-card); }
+  .verdict .vbig { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--sev); background: color-mix(in srgb, var(--sev) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sev) 55%, transparent); }
+  .verdict .vbig svg { width: 28px; height: 28px; stroke-width: 2.4; }
+  .verdict h2 { margin: 0; font: 800 24px/1.2 var(--bfx-font-display); letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
+  .verdict .vt { align-self: center; min-width: 0; }
+  .verdict .vl { margin: 6px 0 0; color: var(--soft); }
+  .verdict .cause { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--bfx-hair); max-width: 78ch; }
   .verdict .cause b { color: var(--text); }
   .verdict .cause p { margin: 4px 0 0; color: var(--soft); }
   .verdict .cause p span { color: var(--bfx-accent-ink); font-weight: 700; }
-  .verdict .meta { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+  .verdict .meta { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
   .qs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .qs > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .q { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 14px; border-radius: 16px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub); }
-  .q:not(.is-ok):not(.is-none) { box-shadow: var(--bfx-shadow-sub), inset 3px 0 0 var(--sev); }
+  .q:not(.is-ok):not(.is-none) { box-shadow: var(--bfx-shadow-sub), inset 0 0 0 1px color-mix(in srgb, var(--sev) 40%, transparent); }
   .q .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: var(--soft); background: var(--bfx-raised); box-shadow: var(--bfx-shadow-block); }
   .q .ic svg { width: 19px; height: 19px; }
   .q b { color: var(--text); display: block; }
@@ -444,7 +460,7 @@
     font: 700 12px/1 var(--bfx-font); letter-spacing: .06em; color: var(--sev); background: color-mix(in srgb, var(--sev) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sev) 55%, transparent); }
   .lv-sev svg { width: 14px; height: 14px; }
   .lv-diag ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
-  .lv-diag li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 3px 0 0 var(--sev); }
+  .lv-diag li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 0 0 0 1px color-mix(in srgb, var(--sev) 40%, transparent); }
   .lv-diag b { color: var(--text); }
   .lv-diag p { margin: 4px 0 0; color: var(--soft); }
   .lv-diag .fix { color: var(--text); } .lv-diag .fix span { color: var(--bfx-accent-ink); font-weight: 700; }
@@ -483,6 +499,8 @@
   .lv-table summary { cursor: pointer; color: var(--bfx-accent-ink); font-weight: 600; margin-top: 12px; }
   .lv-table.lv-card summary { margin-top: 0; }
   .lv-table pre { white-space: pre-wrap; font: 12px/1.5 var(--bfx-font-mono); color: var(--soft); max-height: 600px; overflow: auto; }
+  .toast { position: fixed; z-index: 80; left: 16px; right: 16px; bottom: 96px; margin: 0 auto; width: fit-content; max-width: min(560px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 14px;
+    color: var(--text); background: #2A1D20; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bfx-err) 55%, transparent), 0 12px 28px -8px rgba(0,0,0,.7); }
   .lv-tip { position: fixed; z-index: 70; max-width: 380px; padding: 8px 12px; border-radius: 12px; pointer-events: none; font-size: 13px;
     background: var(--bfx-modal); color: var(--text); box-shadow: var(--bfx-shadow-modal); }
   .lvs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -513,7 +531,7 @@
   .lvs-area .ck li.n svg { color: #fff; background: #D9463D; }
   .lvs-area .ck li.n { color: var(--text); font-weight: 600; }
   .lvs-todo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
-  .lvs-todo li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 3px 0 0 var(--st); }
+  .lvs-todo li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 12px 14px; border-radius: 14px; background: var(--bfx-sub); box-shadow: var(--bfx-shadow-sub), inset 0 0 0 1px color-mix(in srgb, var(--st) 40%, transparent); }
   .lvs-todo b { color: var(--text); }
   .lvs-todo p { margin: 4px 0 0; color: var(--soft); }
   .lvs-todo p span { color: var(--bfx-accent-ink); font-weight: 700; }
@@ -546,7 +564,7 @@
     .lvs-grid[data-n="5"] > * { grid-column: auto; } .lvs-grid[data-n="5"] > :last-child { grid-column: 1 / -1; }
     .mon-fs { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 1000px) { .rs-grid, .ct-grid, .qs { grid-template-columns: minmax(0, 1fr); } .pr-line { grid-template-columns: 1fr 1fr; } .pr-line .fld.ex { grid-column: 1 / -1; } }
+  @media (max-width: 1000px) { .ct-grid { columns: 1; } .rs-grid, .qs { grid-template-columns: minmax(0, 1fr); } .pr-line { grid-template-columns: 1fr 1fr; } .pr-line .fld.ex { grid-column: 1 / -1; } }
   /* celular: menu vira a barra de baixo, topo numa linha só, seletor de preset preso no alto */
   @media (max-width: 899px) {
     html { font-size: 14px; }
@@ -563,6 +581,7 @@
     .nav-i .badge, .nav-i .dot { position: absolute; top: 5px; left: calc(50% + 6px); margin: 0; }
     .nav-i .badge { min-width: 18px; height: 18px; font-size: 10px; padding: 0 5px; }
     main { padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
+    .area-h p { display: none; }
     .psel { top: 56px; padding: 10px 12px; gap: 10px; }
     .psel .lbl, .psel .info { display: none; }
     .bk { min-width: 34px; height: 36px; }
@@ -576,7 +595,7 @@
     .row .opts { grid-area: o; justify-self: start; }
     .row.noopts { grid-template-areas: "n b t x c"; }
     .card-h { padding: 14px 16px 0; } .card-b { padding: 12px 16px 16px; }
-    .verdict { padding: 16px; gap: 12px 14px; } .verdict .vbig { width: 44px; height: 44px; } .verdict .vbig svg { width: 24px; height: 24px; }
+    .verdict { padding: 18px 16px; gap: 4px 14px; } .verdict .vbig { width: 46px; height: 46px; } .verdict .vbig svg { width: 24px; height: 24px; } .verdict h2 { font-size: 20px; }
     .lv-grid, .lv-grid2, .lvs-grid, .lvs-grid[data-n="5"] { grid-template-columns: minmax(0, 1fr); } .lvs-grid[data-n="5"] > * { grid-column: auto !important; }
     .lv-diag li, .lvs-todo li, .dg .w li { grid-template-columns: minmax(0, 1fr); }
     .kv { grid-template-columns: minmax(0, 1fr); } .kv > dt { padding-bottom: 0; } .kv > dd { border-top: 0; padding-top: 4px; }
@@ -585,13 +604,142 @@
     .act-row { grid-template-columns: 36px minmax(0, 1fr); } .act-meta { grid-column: 2; justify-items: start; display: flex; gap: 8px; }
   }
   @media (max-width: 380px) { .opt { width: 48px; } .phead .tag { height: 42px; min-width: 54px; font-size: 20px; } }
-  @media (pointer: coarse) { .seg button, .tabs button, .btn { min-height: 44px; } }
+  @media (pointer: coarse) { .seg button, .tabs button, .btn, .link { min-height: 44px; } .bk, .navb, .key { min-width: 44px; height: 44px; } .filebtn { min-width: 44px; height: 44px; }
+    .ct-toc .chip, .lv-boots .chip { position: relative; height: 34px; padding: 0 14px; } .ct-toc .chip::after, .lv-boots .chip::after { content: ''; position: absolute; inset: -5px 0; }
+    details.lv-table > summary { min-height: 44px; display: flex; align-items: center; } }
   @media (forced-colors: active) {
     .nav-i[aria-current="page"], .bk.on, .key.on, .opt.on, .tabs button[aria-selected="true"], .chip.acc { outline: 2px solid Highlight; outline-offset: -2px; }
     .card, .dg, .q, .lv-card, .sev, .lv-sev, .lvs-pill { border: 1px solid CanvasText; }
     mark.rs, mark.rs.bad { background: Mark; color: MarkText; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  /* ── PAINEL (12/dez/2026) · grade de 12 colunas; cartões com altura natural (nada estica para encher a linha) ── */
+  .db { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .db > .s12 { grid-column: span 12; } .db > .s8 { grid-column: span 8; } .db > .s4 { grid-column: span 4; }
+  .db > .verdict, .db > .db-id { align-self: stretch; }
+  .db-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; align-items: start; min-width: 0; }
+  .db-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; min-width: 0; }
+  .db .card { display: flex; flex-direction: column; }
+  .db .verdict { display: grid; }
+  .db .card-b { flex: 1; min-width: 0; }
+  .db .card-f { padding-top: 0; }
+  /* triagem: linhas com fio, dentro do veredito */
+  .db-hero { container-type: inline-size; }
+  .verdict .vlist { grid-column: 1 / -1; margin-top: 14px; min-width: 0; }
+  .triage, .okl { list-style: none; margin: 0; padding: 0; }
+  .triage li, .okl li { border-top: 1px solid var(--bfx-hair); }
+  .tri { --sev: var(--muted); width: 100%; display: grid; grid-template-columns: 112px 84px minmax(0, 1fr) 16px; align-items: center; gap: 12px; min-height: 50px; padding: 8px 6px;
+    border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; text-align: left; }
+  .tri > .sev { justify-self: start; }
+  button.tri { cursor: pointer; transition: background .15s var(--bfx-ease); }
+  button.tri:hover { background: var(--bfx-raised); }
+  .tri .where { font: 700 13px/1.2 var(--bfx-font-mono); color: var(--soft); }
+  .tri .tx { min-width: 0; }
+  .tri .go { width: 16px; height: 16px; color: var(--muted); }
+  .tri-more { border-top: 1px solid var(--bfx-hair); }
+  .tri-more > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; cursor: pointer; color: var(--bfx-accent-ink); font: 600 13px/1.2 var(--bfx-font); list-style: none; border-radius: 8px; }
+  .tri-more > summary::-webkit-details-marker { display: none; }
+  .tri-more > summary:hover { text-decoration: underline; }
+  .tri-more .less, .tri-more[open] .more { display: none; } .tri-more[open] .less { display: inline; }
+  .okl li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 6px; color: var(--soft); }
+  .okl svg { flex: none; width: 18px; height: 18px; stroke-width: 2.4; color: var(--bfx-ok); } .okl .lq, .okl .lq svg { color: var(--muted); }
+  @container (max-width: 560px) { .tri { grid-template-columns: auto minmax(0, 1fr) 16px; row-gap: 6px; padding: 10px 6px; } .tri .tx { grid-column: 1 / -1; grid-row: 2; } .tri .go { grid-column: 3; grid-row: 1; } }
+  /* controladora */
+  .id-model { margin: 0; font: 800 20px/1.2 var(--bfx-font-display); overflow-wrap: anywhere; }
+  .id-facts { margin: 4px 0 0; color: var(--soft); font-size: 13px; }
+  .id-top { margin-bottom: 12px; }
+  .db-id .kv { grid-template-columns: minmax(104px, 32%) minmax(0, 1fr); font-size: 13px; }
+  .db-id .kv > dt, .db-id .kv > dd, .db-id .kv > dt:first-of-type, .db-id .kv > dt:first-of-type + dd { padding: 9px 0; border-top: 1px solid var(--bfx-hair); }
+  .pfs { display: grid; gap: 8px; min-width: 0; flex: 1; }
+  .pf { display: grid; gap: 1px; min-width: 0; }
+  .pf .hd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } .pf .hd b { font-weight: 700; } .pf .hd span { color: var(--muted); font-size: 12px; }
+  .pf .dv { color: var(--soft); }
+  .db-id .fl { font: 600 13px/1.35 var(--bfx-font-mono); overflow-wrap: anywhere; min-width: 0; }
+  /* faixa de indicadores: um cartão só, quatro números com divisória */
+  .db .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
+  .stat { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background .15s var(--bfx-ease); }
+  .stat + .stat { box-shadow: inset 1px 0 0 var(--bfx-hair); }
+  .stat:hover { background: var(--bfx-raised); }
+  .stat:focus-visible { outline-offset: -4px; border-radius: 16px; }
+  .stat .sl { color: var(--muted); font: 600 13px/1.2 var(--bfx-font); }
+  .stat .sv { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 12px; }
+  .stat .sv b { font: 800 32px/1 var(--bfx-font-display); letter-spacing: -.02em; }
+  .stat .sv small { font: 600 13px/1.2 var(--bfx-font); color: var(--muted); }
+  .stat .ss { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .stat .lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .stat .lg i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); flex: none; }
+  /* medidor: o trilho é um passo mais claro da cor do preenchimento */
+  .meter { --m: var(--bfx-accent); display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--m) 18%, transparent); overflow: hidden; }
+  .meter i { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--m); }
+  .meter.is-warn { --m: var(--bfx-warn); } .meter.is-crit { --m: var(--bfx-err); }
+  .segbar { display: flex; gap: 2px; height: 8px; }
+  .segbar i { min-width: 4px; background: var(--c); border-radius: 2px; }
+  .segbar i:first-child { border-radius: 999px 2px 2px 999px; } .segbar i:last-child { border-radius: 2px 999px 999px 2px; } .segbar i:only-child { border-radius: 999px; }
+  /* mapa de presets */
+  .pmap { display: grid; gap: 6px; }
+  .pm-row { display: grid; grid-template-columns: 24px repeat(var(--cols, 6), minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+  .pm-bank { display: grid; place-items: center; font: 800 15px/1 var(--bfx-font-display); color: var(--muted); }
+  .pm-cell { --sev: transparent; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 58px; padding: 8px 10px 8px 12px;
+    border: 0; border-radius: 12px; background: var(--bfx-raised); box-shadow: var(--bfx-shadow-block); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background .15s var(--bfx-ease); }
+  button.pm-cell:hover { background: var(--bfx-raised-hover); }
+  .pm-cell .t { display: flex; align-items: center; gap: 6px; padding-right: 18px; font: 700 12px/1.2 var(--bfx-font-mono); color: var(--soft); }
+  .pled { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); flex: none; }
+  .pm-cell .n { font: 600 13px/1.25 var(--bfx-font); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+  .pm-cell .s { position: absolute; top: 7px; right: 8px; width: 15px; height: 15px; color: var(--sev); }
+  .pm-cell .s svg { width: 15px; height: 15px; stroke-width: 2.4; }
+  .pm-cell.has-sev { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sev) 55%, transparent), var(--bfx-shadow-block);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sev) 13%, transparent), color-mix(in srgb, var(--sev) 5%, transparent)), var(--bfx-raised); }
+  .pm-cell.is-off .n { text-decoration: line-through; color: var(--muted); }
+  .pm-cell.is-empty { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--bfx-hair); }
+  .pm-cell.is-empty .t, .pm-cell.is-empty .n { color: var(--muted); font-weight: 400; }
+  .l2 { font: 700 10.5px/1 var(--bfx-font); font-style: normal; letter-spacing: .04em; padding: 2px 4px; border-radius: 4px; color: var(--soft); box-shadow: inset 0 0 0 1px var(--bfx-hair); }
+  .pm-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; color: var(--soft); font-size: 13px; }
+  .pm-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .pm-leg svg { width: 15px; height: 15px; color: var(--sev); stroke-width: 2.4; }
+  .pm-leg .lq { color: var(--muted); }
+  /* saúde */
+  .chk { list-style: none; margin: 0; padding: 0; display: grid; }
+  .chk li { --sev: var(--muted); display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--bfx-hair); }
+  .chk li:first-child { border-top: 0; padding-top: 0; }
+  .chk .i { color: var(--sev); margin-top: 1px; } .chk .i svg { width: 18px; height: 18px; stroke-width: 2.4; }
+  .chk b { display: block; font: 600 13.5px/1.3 var(--bfx-font); }
+  .chk span { display: block; color: var(--muted); font-size: 13px; }
+  .fact { margin: 0; color: var(--soft); } .fact b { color: var(--text); font-weight: 700; }
+  /* barras ordenadas, uma cor só; o valor vai na ponta */
+  .hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .hbars li { display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr); align-items: center; gap: 12px; }
+  .hbars .l { font: 600 13px/1.2 var(--bfx-font); color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbars .b { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hbars .b i { flex: 0 1 calc(var(--v) * (100% - 40px)); min-width: 3px; height: 12px; border-radius: 0 4px 4px 0; background: var(--bfx-accent); }
+  .hbars .b span { font: 600 13px/1 var(--bfx-font); font-variant-numeric: tabular-nums; color: var(--text); }
+  .hbars li:hover .b i, .mlist li:hover .meter i { filter: brightness(1.18); }
+  /* lista de medidores (canais) */
+  .mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .mlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; }
+  .mlist .nm { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .mlist .nm b { flex: none; font: 700 13px/1.2 var(--bfx-font-mono); }
+  .mlist .nm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); font-size: 13px; }
+  .mlist .nm .dim { color: var(--muted); }
+  .mlist .fig { font: 600 13px/1.2 var(--bfx-font); font-variant-numeric: tabular-nums; color: var(--text); }
+  .mlist .meter { grid-column: 1 / -1; }
+  /* últimos movimentos */
+  .act-mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .am { width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px; margin: 0 -6px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; text-align: left; }
+  button.am { cursor: pointer; } button.am:hover { background: var(--bfx-raised); }
+  .am .tx { min-width: 0; } .am .tx b { display: block; font: 600 13.5px/1.3 var(--bfx-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .am .tx span { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .am.bad .act-ico { color: var(--bfx-err); background: color-mix(in srgb, var(--bfx-err) 14%, transparent); }
+  .am.good .act-ico { color: var(--bfx-ok); background: color-mix(in srgb, var(--bfx-ok) 14%, transparent); }
+  @media (max-width: 1240px) { .db > .s8, .db > .s4 { grid-column: span 12; } .db-col.is-side { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 700px) and (max-width: 1240px) { .db-id .card-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 28px; align-items: start; } .db-id .id-top { margin: 0; } .db-id .kv > dt:first-of-type, .db-id .kv > dt:first-of-type + dd { border-top: 0; padding-top: 0; } }
+  @media (max-width: 899px) { .db .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat:nth-child(3) { box-shadow: inset 0 1px 0 var(--bfx-hair); }
+    .stat:nth-child(4) { box-shadow: inset 1px 0 0 var(--bfx-hair), inset 0 1px 0 var(--bfx-hair); } }
+  @media (max-width: 620px) { .db-col.is-side, .db-pair { grid-template-columns: minmax(0, 1fr); } .stat { padding: 14px 16px; } .stat .sv { margin: 8px 0 10px; } .stat .sv b { font-size: 28px; }
+    .pm-row { grid-template-columns: 18px repeat(3, minmax(0, 1fr)); } .pm-bank { grid-column: 1; grid-row: 1 / span 2; }
+    /* no celular o banco quebra em duas fileiras na ordem do pedal: 4-5-6 em cima, 1-2-3 embaixo */
+    .pmap:not(.is-4) .pm-row > .pm-cell:nth-child(n+5) { grid-row: 1; } .pmap:not(.is-4) .pm-row > .pm-cell:nth-child(-n+4) { grid-row: 2; }
+    .pmap.is-4 .pm-row { grid-template-columns: 18px repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .stat, .pm-cell, .tri { transition: none; } }
 </style>
 </head>
 <body>
@@ -793,10 +941,17 @@ function palCss(id) {
 }
 
 // ── nomes de CC/PC pelo MODO AMIGÁVEL ─────────────────────────────────────
-function pedalIdxFor(ch) {
+// PERFIS do modo amigável (firmware 15.5+): cada banco pertence a um perfil (0..3) e cada perfil
+// tem o seu mapa de canais. O perfil 1 são os campos de sempre (match_mode / match_channel_N).
+const profilesOn = () => gi('profiles', 0) === 1;
+const profileOfBank = (L) => { if (!L || !profilesOn()) return 0; const i = LETTERS.indexOf(String(L)[0]); const v = i >= 0 ? num(String(g('bank_profile', '')).split(',')[i]) : 0; return v >= 1 && v <= 3 ? v : 0; };
+let DEV_BANK = '';   // banco do preset em análise: presetOf() o acerta; '' = perfil 1 (config global, FS GLOBAL)
+function pedalIdxFor(ch, bank) {
+  const c = num(ch), p = profileOfBank(bank === undefined ? DEV_BANK : bank);
+  if (p > 0) return c >= 1 && c <= 16 ? num(String(g(`profile_${p + 1}_channels`, '')).split(',')[c - 1]) : 0;
   const mm = gi('match_mode', 0);
   if (mm !== 0) return mm;
-  const c = num(ch); if (c < 1 || c > 16) return 0;
+  if (c < 1 || c > 16) return 0;
   return gi('match_channel_' + (c - 1), 0);
 }
 const userPedal = (slot) => S.backup.user_pedals && S.backup.user_pedals[String(slot)];
@@ -930,7 +1085,7 @@ const hasCh = (p, s = '') => validCh(P(p, 'ch' + s));
 // PRESET
 // ─────────────────────────────────────────────────────────────────────────────
 function presetOf(tag) {
-  const b = S.backup;
+  const b = S.backup; DEV_BANK = tag[0];
   const hdr = parseKv(b.presets[tag], '|');
   const raw = b.sw_params && b.sw_params[tag];
   const lines = {};
@@ -1130,7 +1285,8 @@ const ACT_GLB = [[/^board$/, 'modelo da placa'], [/^(led|bright|color|letter_led
   [/^sw_?global|^swg/, 'FS GLOBAL'], [/^ext_?dual|^ext_|^esw/, 'FS externos'], [/^exp_/, 'expressão'], [/^(tuner|kemper|nano)/, 'afinador'],
   [/^(header_live|chan_pause|debounce|long_press|double)/, 'tempos'],
   [/^(icon_|bpm_card|preset_card|name_preset|custom_|layout|preset_layout|live_layout|gig|screen|display|invert|remap)/, 'tela'],
-  [/^(usb_host|usb_thru|ble)/, 'USB host'], [/^(lang|language)/, 'idioma']];
+  [/^(usb_host|usb_thru|ble)/, 'USB host'], [/^(lang|language)/, 'idioma'], [/^min_/, 'design minimalista'], [/^(switch_operation|operation_mode|hybrid)/, 'modo de operação'],
+  [/^(preset_icon|icon_shape)/, 'tela'], [/^(ampero|nano_cortex|willtone)/, 'modo amigável']];
 function actFields(list, rules, raw) {
   const keys = String(list || '').split(',').filter(Boolean), out = [];
   for (const k of keys) {
@@ -2468,7 +2624,7 @@ const CON_TAG = (a, b) => (a[0] === b[0] ? num(a.slice(1)) - num(b.slice(1)) : a
 // (lv*, mon*, con*, actDescribe) não mudaram: aqui só se decide onde e como aparecem.
 // ═════════════════════════════════════════════════════════════════════════════
 const AREAS = [
-  { id: 'resumo', l: 'Resumo', i: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-4H4z"/>' },
+  { id: 'resumo', l: 'Painel', i: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-4H4z"/>' },
   { id: 'presets', l: 'Presets', i: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/>' },
   { id: 'controladora', l: 'Controladora', i: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>' },
   { id: 'saude', l: 'Saúde', i: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>' },
@@ -2638,7 +2794,7 @@ function renderNav() {
   };
   nav.innerHTML = AREAS.map((a) => {
     const off = isLogOnly() && a.id !== 'saude' && a.id !== 'resumo';
-    return `<button class="nav-i" type="button" data-area="${a.id}"${S.area === a.id ? ' aria-current="page"' : ''}${off ? ' disabled title="Este arquivo só tem o log"' : ''}>${svgI(a.i)}<span>${a.l}</span>${extra[a.id] || ''}</button>`;
+    return `<button class="nav-i" type="button" data-area="${a.id}"${S.area === a.id ? ' aria-current="page"' : ''}${off ? ' disabled title="Este arquivo só tem o log"' : ` title="${a.l}"`}>${svgI(a.i)}<span>${a.l}</span>${extra[a.id] || ''}</button>`;
   }).join('') + `<span class="sp"></span><button class="help" type="button" id="keysBtn">${svgI(IC.keys)}Atalhos<kbd>?</kbd></button>`;
 }
 function updateInfo() {
@@ -2656,48 +2812,220 @@ function modelInfo() {
   const raw = g('board', ''); const name = raw ? boardCanonical(raw) : ''; const model = MODELS.find((m) => m.id === name);
   return { name, raw, model, fam: model ? model.fam : '', chip: model ? model.chip || 'ESP32-S2' : '' };
 }
+// Perfis que têm banco: [{ n, name, banks, devs: [{ ch, idx }] }]. Sem PERFIS, um só (sem nome), com os canais de sempre.
+function profileList() {
+  const devsOf = (p) => (p === 0 ? mappedChannels() : String(g(`profile_${p + 1}_channels`, '')).split(',').map((v, i) => ({ ch: i + 1, idx: num(v) })).filter((x) => x.idx > 0));
+  if (!profilesOn()) return [{ n: 0, name: '', banks: [], devs: devsOf(0) }];
+  const out = [];
+  for (let p = 0; p < 4; p++) { const banks = LETTERS.split('').filter((L) => profileOfBank(L) === p); if (banks.length) out.push({ n: p, name: g(`profile_${p + 1}_name`) || 'PERFIL ' + (p + 1), banks, devs: devsOf(p) }); }
+  return out;
+}
+// ['A','C','D','E'] → "A, C–E"
+function bankRanges(arr) {
+  const idx = arr.map((L) => LETTERS.indexOf(L)).sort((a, b) => a - b), out = [];
+  for (let i = 0; i < idx.length; i++) { let j = i; while (j + 1 < idx.length && idx[j + 1] === idx[j] + 1) j++;
+    out.push(j - i >= 2 ? `${LETTERS[idx[i]]}–${LETTERS[idx[j]]}` : idx.slice(i, j + 1).map((k) => LETTERS[k]).join(', ')); i = j; }
+  return out.join(', ');
+}
 function friendlyText() {
-  const list = mappedChannels();
-  if (!list.length) return 'Nenhum aparelho no modo amigável';
-  if (list[0].ch === 0) return `${pedalNameOf(list[0].idx)} em todos os canais`;
-  return list.map((x) => `${pedalNameOf(x.idx)} no CH ${x.ch}`).join(' · ');
+  const one = (list) => (!list.length ? 'nenhum aparelho' : list[0].ch === 0 ? `${pedalNameOf(list[0].idx)} em todos os canais` : list.map((x) => `${pedalNameOf(x.idx)} no CH ${x.ch}`).join(' · '));
+  const pl = profileList();
+  if (pl.length === 1 && !pl[0].name) return pl[0].devs.length ? one(pl[0].devs) : 'Nenhum aparelho no modo amigável';
+  return pl.map((p) => `${p.name} (bancos ${bankRanges(p.banks)}): ${one(p.devs)}`).join(' · ');
+}
+// ─────────────────────────────────────────────────────────────────────────────
+// PAINEL (12/dez/2026): a área Resumo como um painel. Refeito no mesmo dia pela
+// crítica do /impeccable: um veredito com a triagem (o mesmo componente da Saúde),
+// a controladora com o que vale por perfil, UMA faixa de indicadores (não quatro
+// cartões), o mapa de presets com a cor do LED de cada um, e os gráficos só onde
+// há o que comparar. Cartões com altura natural: nada estica para encher linha.
+// ─────────────────────────────────────────────────────────────────────────────
+IC.img = '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/>';
+const MEDIA_QUOTA_KB = { 'ESP32-S3': 2436, 'ESP32-S2': 490 };   // MEDIA_MAX_TOTAL_BYTES do firmware, por chip
+const b64Bytes = (s) => Math.floor(String(s || '').length * 3 / 4);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const durHuman = (ms) => { const s = Math.floor((+ms || 0) / 1000); if (s < 60) return s + ' s'; const m = Math.floor(s / 60); if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60); return h < 48 ? `${h} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${Math.floor(h / 24)} dias`; };
+// De quando é o backup: o relógio da controladora (acertado pelo editor), senão a data do arquivo aberto.
+function backupWhen() {
+  const a = S.backup.activity, fmt = (d) => d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (a && a.clock && a.now > 1.6e9) return { label: 'Backup feito em', text: fmt(new Date(a.now * 1000)) };
+  if (S.fileTime) return { label: 'Arquivo de', text: fmt(new Date(S.fileTime)) };
+  return null;
+}
+// Cor do LED do preset na tela PRESET, pelo modo de cor da controladora (letra, switch ou custom).
+function presetLedCss(tag) {
+  const li = LETTERS.indexOf(tag[0]), pi = num(tag.slice(1)) - 1, lm = gi('led_color_mode');
+  const k = lm === 1 ? 'switch_led_' + pi : 'letter_led_' + li;
+  if (lm === 2 && has('preset_led_colors')) { const v = String(g('preset_led_colors')).split(',')[li * 6 + pi]; if (v !== undefined && v !== '') return ledCss(v); }
+  return has(k) ? ledCss(g(k)) : '';
+}
+function dashStats() {
+  const b = S.backup;
+  if (S.dashCache && S.dashCache.b === b) return S.dashCache.st;
+  const all = conAll(), tags = Object.keys(b.presets).sort(CON_TAG), n = swCount();
+  const st = { tags, sev: {}, cnt: { crit: 0, warn: 0, info: 0, ok: 0 }, dual: 0, off: 0, modes: new Map(), chans: new Map(), fsTotal: 0, fsIdle: 0 };
+  for (const t of tags) {
+    const pr = presetOf(t), w = worstOf((all[t] || []).map((f) => f.sev)), s = w === 'none' ? 'ok' : w;
+    st.sev[t] = s; st.cnt[s]++;
+    const l2 = num(pr.hdr.l2) === 1; if (l2) st.dual++;
+    if (!num(pr.hdr.enabled, 1)) st.off++;
+    const chs = new Set(), hc = num(pr.hdr.channel); if (validCh(hc)) chs.add(hc);
+    for (const e of pr.extras) if (validCh(e.ch)) chs.add(e.ch);
+    for (const L of l2 ? [1, 2] : [1]) for (const sw of pr.sws[L].slice(0, n)) {
+      st.fsTotal++;
+      const msgs = sw.mode === 'mute' ? [] : swMessages(sw.mode, sw.p);
+      if (!msgs.length && sw.mode !== 'favorite') { st.fsIdle++; continue; }
+      const k = SW_MODE_TITLE[sw.mode] || sw.mode; st.modes.set(k, (st.modes.get(k) || 0) + 1);
+      for (const m of msgs) if (validCh(m.ch)) chs.add(m.ch);
+    }
+    // O aparelho de um canal depende do PERFIL do banco: conta por canal + aparelho.
+    for (const c of chs) { const idx = pedalIdxFor(c, t[0]), k = c + ':' + idx, cur = st.chans.get(k) || { ch: c, idx, n: 0 }; cur.n++; st.chans.set(k, cur); }
+  }
+  const imgs = Object.values(b.images || {}), ics = Object.values(b.icons || {});
+  st.media = { imgs: imgs.length, ics: ics.length, bytes: imgs.reduce((a, x) => a + b64Bytes(x), 0) + ics.reduce((a, x) => a + b64Bytes(x), 0) };
+  S.dashCache = { b, st };
+  return st;
+}
+// O que pede atenção, do mais grave ao mais leve: arquivo cortado, causas de saúde e conflitos agrupados pelo problema.
+function dashTriage(h) {
+  const b = S.backup, items = [];
+  if (num(b.truncated)) items.push({ kind: 'file', sev: 'crit', where: 'Arquivo', text: 'O backup foi cortado ao ser gerado: presets ou mídias podem estar faltando', go: '' });
+  if (h && h.st !== 'ok') for (const c of h.causes.slice(0, 2)) items.push({ kind: 'health', sev: h.st, where: 'Saúde', text: c.t, go: '#saude' });
+  if (!b.logOnly) {
+    const all = conAll(), groups = new Map();
+    for (const t of Object.keys(all).sort(CON_TAG)) for (const f of all[t].filter((x) => x.sev !== 'info')) {
+      const k = f.title.replace(/\b[A-J][1-6]\b/g, '');
+      if (!groups.has(k)) groups.set(k, { t: f.title, sev: f.sev, tags: [] });
+      const g2 = groups.get(k); if (!g2.tags.includes(t)) g2.tags.push(t);
+      if (SEV_RANK[f.sev] < SEV_RANK[g2.sev]) g2.sev = f.sev;
+    }
+    for (const x of groups.values()) items.push({ kind: 'conf', sev: x.sev, tags: x.tags, where: x.tags.length > 3 ? `${x.tags.length} presets` : x.tags.join(' '),
+      text: x.tags.length > 1 ? x.t.replace(/\s+(ao chamar|em|no) [A-J][1-6]\b/g, '') : x.t, go: `#presets/${x.tags[0]}/conflitos` });
+  }
+  return items.sort((x, y) => SEV_RANK[x.sev] - SEV_RANK[y.sev]);
+}
+const meterHtml = (frac, sev, label) => `<span class="meter${sev ? ' is-' + sev : ''}" role="img" aria-label="${esc(label || '')}">${frac > 0 ? `<i style="width:${Math.max(0, Math.min(100, frac * 100)).toFixed(1)}%"></i>` : ''}</span>`;
+const triRow = (x) => `<li><${x.go ? `button type="button" data-go="${x.go}"` : 'div'} class="tri" style="--sev:${SEV[x.sev].c}">${sevPill(x.sev)}<span class="where">${esc(x.where)}</span><span class="tx">${esc(x.text)}</span>${x.go ? svgI(ICO_GO, 'i go') : ''}</${x.go ? 'button' : 'div'}></li>`;
+// Veredito do backup inteiro: o mesmo componente (.verdict) da área Saúde.
+function dashVerdict(h, tri) {
+  const b = S.backup, nC = tri.filter((x) => x.sev === 'crit').length, nW = tri.filter((x) => x.sev === 'warn').length;
+  const st = nC ? 'crit' : nW ? 'warn' : 'ok';
+  const head = nC && nW ? `${plural(nC, 'problema', 'problemas')} e ${plural(nW, 'ponto de atenção', 'pontos de atenção')}` : nC ? `${plural(nC, 'problema', 'problemas')} para resolver`
+    : nW ? plural(nW, 'ponto de atenção', 'pontos de atenção') : 'Tudo certo neste backup';
+  // A conta do título, por origem, para os números da tela fecharem entre si.
+  const nh = tri.filter((x) => x.kind === 'health').length, cf = tri.filter((x) => x.kind === 'conf'), np = new Set(cf.flatMap((x) => x.tags)).size;
+  const parts = [tri.some((x) => x.kind === 'file') ? 'arquivo cortado' : '', nh ? `${nh} na saúde da controladora` : '', cf.length ? `${plural(cf.length, 'conflito', 'conflitos')} em ${plural(np, 'preset', 'presets')}` : ''].filter(Boolean);
+  const sub = tri.length ? parts.join(' · ').replace(/^./, (x) => x.toUpperCase()) + '. Toque num item para abrir.'
+    : b.logOnly ? 'Nada de errado registrado no log.' : `Nenhum conflito nos presets${h ? ' e nada de errado registrado na controladora' : '; o arquivo não traz dados de saúde'}.`;
+  const okl = b.logOnly ? [[1, 'Nenhum travamento, reinício ou erro registrado no log']]
+    : [[1, `${plural(Object.keys(b.presets).length, 'preset analisado', 'presets analisados')}, nenhum conflito`], [h ? 1 : 0, h ? 'Nada de errado registrado na controladora' : 'O arquivo não traz dados de saúde da controladora'], [1, 'Backup completo: nada foi cortado ao gerar']];
+  const list = tri.length ? `<ul class="triage">${tri.slice(0, 4).map(triRow).join('')}</ul>` + (tri.length > 4 ? `<details class="tri-more"><summary><span class="more">Mostrar mais ${tri.length - 4}</span><span class="less">Mostrar menos</span></summary><ul class="triage">${tri.slice(4).map(triRow).join('')}</ul></details>` : '')
+    : `<ul class="okl">${okl.map((x) => `<li${x[0] ? '' : ' class="lq"'}>${svgI(x[0] ? SEV_ICO.ok : SEV_ICO.none)}${esc(x[1])}</li>`).join('')}</ul>`;
+  return `<section class="card verdict db-hero s8" style="--sev:${SEV[st].c}" aria-labelledby="dbHeroT"><span class="vbig">${svgI(SEV_ICO[st])}</span>
+    <div class="vt"><h2 id="dbHeroT">${head}</h2><p class="vl">${esc(sub)}</p></div><div class="vlist">${list}</div></section>`;
+}
+function dashIdentity(h) {
+  const b = S.backup, mi = modelInfo(), pl = profileList(), w = backupWhen(), fsP = swCount(), fsN = mi.model && mi.model.sw > fsP ? mi.model.sw : fsP;
+  const facts = [mi.chip, h && h.fw ? 'firmware ' + h.fw : '', fsN > fsP ? `${fsN} footswitches (${fsP} de preset)` : `${fsN} footswitches`].filter(Boolean).join(' · ');
+  const devLine = (d) => (d.ch ? `${pedalNameOf(d.idx)} no CH ${d.ch}` : `${pedalNameOf(d.idx)} em todos os canais`);
+  const fr = pl.map((p) => { const devs = p.devs.length ? p.devs.slice(0, 3).map(devLine).join(', ') + (p.devs.length > 3 ? ` e mais ${p.devs.length - 3}` : '') : 'nenhum aparelho';
+    return `<span class="pf">${p.name ? `<span class="hd"><b>${esc(p.name)}</b><span>${p.banks.length > 1 ? 'bancos' : 'banco'} ${esc(bankRanges(p.banks))}</span></span>` : ''}<span class="${p.name ? 'dv' : ''}">${esc(devs)}</span></span>`; }).join('');
+  const body = `<div class="id-top"><p class="id-model">${esc(mi.name || 'Modelo não informado')}</p><p class="id-facts">${esc(facts)}</p></div>` + kvList([
+    ['Modo amigável', `<span class="pfs">${fr}</span>`],
+    ['Arquivo', `<span class="fl" title="${esc(S.name)}">${esc(S.name)}</span><span class="dim">formato v${esc(b.version)}</span>`],
+    w ? [w.label, esc(w.text)] : null,
+  ]);
+  return card({ cls: 's4 db-id', icon: IC.board, title: 'Controladora', body, foot: goLink('Ver configuração', '#controladora') });
+}
+// Uma faixa só, com divisórias: os quatro números do backup. Cada um abre a área dele.
+function dashBand(st) {
+  const bad = st.cnt.crit + st.cnt.warn, used = st.fsTotal - st.fsIdle, banks = banksInBackup().length, slots = 10 * swCount(), cur = `#presets/${S.bank}${S.pi}/geral`;
+  const quota = MEDIA_QUOTA_KB[modelInfo().chip] || 0, mKB = st.media.bytes / 1024, mN = st.media.imgs + st.media.ics;
+  const SEG = [['crit', 'com problema'], ['warn', 'com atenção'], ['info', 'para conferir'], ['ok', 'sem conflito']].filter(([k]) => st.cnt[k]);
+  const stat = (o) => `<button class="stat" type="button" data-go="${o.go}"><span class="sl">${esc(o.label)}</span><span class="sv"><b>${o.value}</b><small>${esc(o.unit)}</small></span>${o.viz || ''}<span class="ss">${o.sub}</span></button>`;
+  const firstBad = st.tags.find((t) => st.sev[t] === 'crit' || st.sev[t] === 'warn');
+  return `<section class="card stats s12" aria-label="Indicadores do backup">${[
+    stat({ label: 'Presets no backup', value: st.tags.length, unit: `de ${slots}`, go: cur, viz: meterHtml(st.tags.length / slots, '', `${st.tags.length} de ${slots} presets`),
+      sub: esc(`${plural(banks, 'banco', 'bancos')}${st.dual ? ` · ${st.dual} com duas camadas` : ''}${st.off ? ` · ${plural(st.off, 'desativado', 'desativados')}` : ''}`) }),
+    stat({ label: 'Presets com conflito', value: bad, unit: `de ${st.tags.length}`, go: firstBad ? `#presets/${firstBad}/conflitos` : cur,
+      viz: `<span class="segbar" role="img" aria-label="${esc(SEG.map(([k, l]) => `${st.cnt[k]} ${l}`).join(', '))}">${SEG.map(([k]) => `<i style="flex:${st.cnt[k]};--c:${SEV[k].c}"></i>`).join('')}</span>`,
+      sub: SEG.map(([k, l]) => `<span class="lg"><i style="--c:${SEV[k].c}"></i>${st.cnt[k]} ${l}</span>`).join('') }),
+    stat({ label: 'Footswitches em uso', value: used, unit: `de ${st.fsTotal}`, go: cur, viz: meterHtml(used / Math.max(1, st.fsTotal), '', `${used} de ${st.fsTotal} footswitches`),
+      sub: esc(st.fsIdle ? `${st.fsIdle} sem função (canal em OFF)` : 'todos mandam MIDI') }),
+    stat({ label: 'Imagens e ícones', value: mN, unit: mN === 1 ? 'arquivo' : 'arquivos', go: '#controladora/midia',
+      viz: quota ? meterHtml(mKB / quota, mKB / quota > .95 ? 'warn' : '', `${Math.round(mKB)} de ${quota} KB do limite de mídia`) : '',
+      sub: esc(mN ? `${kbStr(st.media.bytes)}${quota ? ` de ${kbStr(quota * 1024)}` : ''} · ${st.media.imgs} imagens e ${st.media.ics} ícones` : 'nenhum arquivo enviado') }),
+  ].join('')}</section>`;
+}
+// O mapa é a controladora: uma fileira por banco, um botão por preset, com a cor do LED dele.
+function dashPresetMap(st) {
+  const all = conAll(), banks = banksInBackup(), n = swCount();
+  const rows = banks.map((L) => `<div class="pm-row" role="group" aria-label="Banco ${L}"><span class="pm-bank" aria-hidden="true">${L}</span>${Array.from({ length: n }, (_, i) => {
+    const tag = L + (i + 1);
+    if (!hasPreset(tag)) return `<span class="pm-cell is-empty"><span class="t">${tag}</span><span class="n">fora do backup</span></span>`;
+    const pr = presetOf(tag), s = st.sev[tag], f = all[tag] || [], off = !num(pr.hdr.enabled, 1), l2 = num(pr.hdr.l2) === 1, led = presetLedCss(tag);
+    const first = f.slice().sort((x, y) => SEV_RANK[x.sev] - SEV_RANK[y.sev])[0];
+    const state = s === 'ok' ? 'sem conflito' : `${SEV[s].l.toLowerCase()}: ${first.title}${f.length > 1 ? ` (e mais ${f.length - 1})` : ''}`;
+    const ch = num(pr.hdr.channel), tip = `${tag} · ${pr.hdr.name || '(sem nome)'}${validCh(ch) ? ` · PC ${num(pr.hdr.bank)} no CH ${ch}` : ' · sem PC'}${l2 ? ' · duas camadas' : ''}${off ? ' · DESATIVADO' : ''} · ${state}`;
+    return `<button type="button" class="pm-cell${s === 'crit' || s === 'warn' ? ' has-sev' : ''}${off ? ' is-off' : ''}" style="--sev:${SEV[s].c}" data-go="#presets/${tag}/${s === 'ok' ? 'geral' : 'conflitos'}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">` +
+      `<span class="t">${led ? `<i class="pled" style="--c:${led}"></i>` : ''}${tag}${l2 ? '<i class="l2">L2</i>' : ''}</span><span class="n">${esc(pr.hdr.name || '(sem nome)')}</span>${s !== 'ok' ? `<span class="s">${svgI(SEV_ICO[s])}</span>` : ''}</button>`;
+  }).join('')}</div>`).join('');
+  const missing = LETTERS.split('').filter((L) => !banks.includes(L));
+  const leg = [['crit', 'Problema'], ['warn', 'Atenção'], ['info', 'Conferir']].filter(([k]) => st.cnt[k]).map(([k, l]) => `<span style="--sev:${SEV[k].c}">${svgI(SEV_ICO[k])}${l} · ${st.cnt[k]}</span>`).join('') +
+    `<span class="lq">Sem marca = sem conflito · ${st.cnt.ok}</span>${st.dual ? '<span class="lq"><i class="l2">L2</i>duas camadas</span>' : ''}${st.off ? '<span class="lq">riscado = desativado</span>' : ''}<span class="lq"><i class="pled" style="--c:#9AA0A8"></i>cor do LED do preset</span>`;
+  return card({ icon: AREAS[1].i, title: 'Mapa de presets', lead: `${plural(st.tags.length, 'preset', 'presets')} em ${plural(banks.length, 'banco', 'bancos')}. Toque num preset para abrir.`,
+    body: `<div class="pmap${n === 4 ? ' is-4' : ''}" style="--cols:${n}">${rows}</div><div class="pm-leg">${leg}</div>` +
+      (missing.length ? `<p class="note">${missing.length > 1 ? 'Bancos' : 'Banco'} ${esc(bankRanges(missing))} fora do backup (sem alterações de fábrica).</p>` : ''),
+    foot: goLink('Abrir presets', `#presets/${S.bank}${S.pi}/geral`) });
+}
+// Assuntos em vez de perguntas: o ícone diz o estado e o texto diz o que foi visto.
+const HEALTH_TOPIC = { mem: 'Memória interna', wifi: 'Wi-Fi e a controladora', stab: 'Travamentos e reinícios', press: 'Resposta dos footswitches', sig: 'Sinal do Wi-Fi', disk: 'Memória de presets', err: 'Erros de gravação e de memória' };
+function dashHealth(h) {
+  if (!h) return card({ icon: AREAS[3].i, title: 'Saúde', body: '<p class="empty-s">Este backup não traz dados de saúde. Eles vêm no backup feito pelo editor com o firmware 15.7 ou mais novo.</p>' });
+  const topic = (c) => HEALTH_TOPIC[c.k] || c.q, ans = (c) => String(c.a).replace(/^(SIM|Normal|Não)\s*[—-]\s*/i, '').replace(/^./, (x) => x.toUpperCase());
+  const bad = h.checks.filter((c) => c.st === 'crit' || c.st === 'warn' || c.st === 'info'), ok = h.checks.filter((c) => c.st === 'ok'), none = h.checks.filter((c) => c.st === 'none');
+  const rows = bad.map((c) => `<li style="--sev:${SEV[c.st].c}"><span class="i">${svgI(SEV_ICO[c.st])}</span><div><b>${esc(topic(c))}</b><span>${esc(ans(c))}</span></div></li>`).join('') +
+    (ok.length ? `<li style="--sev:${SEV.ok.c}"><span class="i">${svgI(SEV_ICO.ok)}</span><div><b>${bad.length ? `Em ordem (${ok.length})` : `Tudo em ordem (${ok.length})`}</b><span>${esc(ok.map(topic).join(' · '))}</span></div></li>` : '') +
+    (none.length ? `<li><span class="i">${svgI(SEV_ICO.none)}</span><div><b>Sem dados (${none.length})</b><span>${esc(none.map(topic).join(' · '))}</span></div></li>` : '');
+  return card({ icon: AREAS[3].i, title: 'Saúde', lead: h.up ? `Ligada há ${esc(durHuman(h.up))} na hora do backup.` : 'Da controladora, na hora do backup.', meta: sevPill(h.st), body: `<ul class="chk">${rows}</ul>`, foot: goLink('Ver saúde', '#saude') });
+}
+function dashModes(st) {
+  const rows = [...st.modes.entries()].sort((a, c) => c[1] - a[1]), max = Math.max(1, ...rows.map((r) => r[1])), used = st.fsTotal - st.fsIdle;
+  const li = ([name, v]) => `<li data-tip="${esc(`${name}: ${plural(v, 'footswitch', 'footswitches')} · ${Math.round(v * 100 / Math.max(1, used))}% dos que estão em uso`)}"><span class="l">${esc(name)}</span><span class="b"><i style="--v:${(v / max).toFixed(3)}"></i><span>${v}</span></span></li>`;
+  const notes = [st.fsIdle ? `${st.fsIdle} sem função (canal em OFF) ficam fora da conta.` : '', st.dual ? 'Conta as duas camadas dos presets que têm camada 2.' : ''].filter(Boolean).join(' ');
+  // Com um ou dois modos não há o que comparar: a frase diz mais que o gráfico.
+  const body = !rows.length ? '<p class="empty-s">Nenhum footswitch manda MIDI neste backup.</p>'
+    : rows.length < 3 ? `<p class="fact">${rows.map(([k, v]) => `<b>${v}</b> em ${esc(k)}`).join(' e ')}.</p>` : `<ul class="hbars">${rows.slice(0, 8).map(li).join('')}</ul>`;
+  return card({ icon: IC.fs, title: 'Footswitches por modo', lead: `${used} em uso`, body: body + (notes ? `<p class="note">${notes}</p>` : '') });
+}
+function dashChannels(st) {
+  const tot = Math.max(1, st.tags.length), rows = [...st.chans.values()].sort((a, c) => a.ch - c.ch || c.n - a.n);
+  const dev = (r) => (r.idx ? pedalNameOf(r.idx) : 'sem aparelho no modo amigável');
+  const li = rows.map((r) => `<li data-tip="${esc(`CH ${r.ch} · ${dev(r)}: ${r.n} de ${st.tags.length} presets mandam MIDI para este canal`)}"><span class="nm"><b>CH ${r.ch}</b><span class="${r.idx ? '' : 'dim'}">${esc(dev(r))}</span></span><span class="fig">${r.n} de ${st.tags.length} presets</span>${meterHtml(r.n / tot, '', `${r.n} de ${st.tags.length} presets`)}</li>`).join('');
+  const body = !rows.length ? '<p class="empty-s">Nenhum preset manda MIDI: todos os canais estão em OFF.</p>'
+    : rows.length === 1 ? `<p class="fact">${rows[0].n === st.tags.length ? `Todos os <b>${st.tags.length}</b> presets` : `<b>${rows[0].n}</b> de ${st.tags.length} presets`} falam no <b>CH ${rows[0].ch}</b>: ${esc(dev(rows[0]))}.</p>` : `<ul class="mlist">${li}</ul>`;
+  return card({ icon: IC.ch, title: 'Canais MIDI em uso', lead: 'Quantos presets falam em cada canal.', body, foot: goLink('Modo amigável', '#controladora/amigavel') });
+}
+function dashActivity() {
+  const a = S.backup.activity, any = a && Array.isArray(a.items) && a.items.length;
+  const rows = any ? a.items.slice(-5).reverse().map(actDescribe).map((d) => { const tag = /^[A-J][1-6]$/.test(d.it.tag || '') && hasPreset(d.it.tag) ? d.it.tag : '';
+    const inner = `<span class="act-ico">${actSvg(d.ico)}</span><span class="tx"><b>${esc(d.title)}</b><span>${esc(actWhen(d, a))} · ${d.it.src === 'u' ? 'Cabo USB' : 'Wi-Fi'}</span></span>`;
+    return `<li>${tag ? `<button type="button" class="am ${d.tone}" data-go="#presets/${tag}/geral">${inner}</button>` : `<div class="am ${d.tone}">${inner}</div>`}</li>`; }).join('') : '';
+  return card({ icon: AREAS[4].i, title: 'Últimos movimentos', body: any ? `<ul class="act-mini">${rows}</ul>` : '<p class="empty-s">Este backup não traz os últimos movimentos (editor e firmware anteriores a 07/nov/2026).</p>',
+    foot: any ? goLink('Ver histórico', '#historico') : '' });
 }
 function renderResumo() {
-  const b = S.backup, h = healthOf();
-  const healthBody = !h ? '<p class="rs-sub">Este backup não traz dados de saúde (nem a chave <span class="mono">status</span> nem o log da controladora).</p>'
-    : `<p class="rs-big">${esc(h.title)}</p><p class="rs-sub">${esc(h.lead)}</p>` + (h.cause && h.st !== 'ok' ? `<p class="note"><b style="color:var(--text)">${esc(h.cause.t)}.</b> ${esc(h.cause.fix || h.cause.x)}</p>` : '');
-  const cHealth = card({ icon: AREAS[3].i, title: 'Saúde', lead: 'A controladora está funcionando bem?', meta: h ? sevPill(h.st) : '', body: healthBody, foot: goLink('Ver saúde', '#saude'), cls: h && h.st !== 'ok' ? 'is-sev' : '', sev: h ? h.st : '' });
-  if (b.logOnly) return `<div class="area"><div class="area-h"><h1>Resumo</h1><p>Este arquivo é só o log da controladora: a configuração e os presets não vêm nele.</p></div><div class="rs-grid">${cHealth}</div></div>`;
-  const mi = modelInfo(), all = conAll(), tags = Object.keys(all).sort(CON_TAG);
-  const cnt = (s) => tags.filter((t) => conWorst(all[t]) === s).length;
-  const nCrit = cnt('crit'), nWarn = cnt('warn'), nInfo = cnt('info');
-  const worstList = tags.filter((t) => all[t].some((f) => f.sev !== 'info'));
-  // Agrupa pelo PROBLEMA, não pelo preset: o mesmo achado em 12 presets vira uma linha só.
-  const groups = new Map();
-  for (const t of worstList) for (const f of all[t].filter((x) => x.sev !== 'info')) { const k = f.title.replace(/\b[A-J][1-6]\b/g, ''); if (!groups.has(k)) groups.set(k, { t: f.title, sev: f.sev, tags: [] }); const g2 = groups.get(k); if (!g2.tags.includes(t)) g2.tags.push(t); if (SEV_RANK[f.sev] < SEV_RANK[g2.sev]) g2.sev = f.sev; }
-  const gl = [...groups.values()].sort((x, y) => SEV_RANK[x.sev] - SEV_RANK[y.sev] || y.tags.length - x.tags.length);
-  const pw = nCrit ? 'crit' : nWarn ? 'warn' : nInfo ? 'info' : 'ok';
-  const presetsBody = `<p class="rs-big">${nCrit ? `${nCrit} preset${nCrit > 1 ? 's' : ''} com problema` : nWarn ? `${nWarn} preset${nWarn > 1 ? 's' : ''} com atenção` : 'Nenhum problema nos presets'}</p>` +
-    `<p class="rs-sub">${tags.length} presets analisados${nCrit && nWarn ? ` · mais ${nWarn} com atenção` : ''}${nInfo ? ` · ${nInfo} com itens para conferir` : ''}.</p>` +
-    (gl.length ? `<ul class="rs-list">${gl.slice(0, 4).map((x) => `<li><b style="color:${SEV[x.sev].c}">${x.tags.length > 3 ? `${x.tags.length} presets` : x.tags.join(' ')}</b><span>${esc(x.tags.length > 1 ? x.t.replace(/\s+(ao chamar|em|no) [A-J][1-6]\b/g, '') : x.t)}</span></li>`).join('')}${gl.length > 4 ? `<li><b>+${gl.length - 4}</b><span>outros problemas</span></li>` : ''}</ul>` : '');
-  const ctlBody = mi.name ? `<p class="rs-big">${esc(mi.name)}</p><p class="rs-sub">${[mi.fam, mi.chip, h && h.fw ? 'firmware ' + h.fw : ''].filter(Boolean).map(esc).join(' · ')}</p><p class="note">${esc(friendlyText())}</p>`
-    : '<p class="rs-sub">O backup não diz o modelo da placa.</p>';
-  const imgs = Object.keys(b.images || {}).length, ics = Object.keys(b.icons || {}).length;
-  const fileBody = `<p class="rs-big" style="overflow-wrap:anywhere">${esc(S.name.replace(/\.json$/i, ''))}</p><p class="rs-sub">Formato v${esc(b.version)} · ${Object.keys(b.presets).length} presets · ${imgs} imagens · ${ics} ícones</p>` +
-    (num(b.truncated) ? '<p class="note" style="color:var(--bfx-err)">O backup foi cortado ao ser gerado: presets ou mídias podem estar faltando.</p>' : '');
-  const a = b.activity && Array.isArray(b.activity.items) && b.activity.items.length ? actDescribe(b.activity.items[b.activity.items.length - 1]) : null;
-  const lastBody = a ? `<p class="rs-big">${esc(a.title)}</p><p class="rs-sub">${esc([actWhen(a, b.activity), a.it.src === 'u' ? 'Cabo USB' : 'Wi-Fi', a.sub].filter(Boolean).join(' · '))}</p>`
-    : '<p class="rs-sub">Este backup não traz os últimos movimentos (editor/firmware anteriores a 07/nov/2026).</p>';
-  return `<div class="area"><div class="area-h"><h1>Resumo</h1><p>Tudo o que o backup diz, num relance. Cada cartão leva à área dele.</p>
-    <div class="act"><button class="btn" type="button" id="copyBtn">${svgI(IC.copy)}Copiar resumo</button></div></div>
-    <div class="rs-grid">
-      ${cHealth}
-      ${card({ icon: AREAS[1].i, title: 'Presets', lead: 'Algum preset com conflito?', meta: sevPill(pw, pw === 'ok' ? 'OK' : undefined), body: presetsBody,
-        foot: goLink(worstList.length ? `Ver ${worstList[0]}` : 'Ver presets', worstList.length ? `#presets/${worstList[0]}/conflitos` : `#presets/${S.bank}${S.pi}/geral`), cls: pw === 'crit' || pw === 'warn' ? 'is-sev' : '', sev: pw })}
-      ${card({ icon: IC.board, title: 'Controladora', lead: 'Modelo e modo amigável', body: ctlBody, foot: goLink('Ver configuração', '#controladora') })}
-      ${card({ icon: IC.file, title: 'Arquivo', lead: 'O backup aberto', body: fileBody })}
-      ${card({ icon: AREAS[4].i, title: 'Última mudança', lead: 'O que mexeram por último', body: lastBody, foot: a ? goLink('Ver histórico', '#historico') : '', cls: 'wide' })}
-    </div></div>`;
+  const b = S.backup, h = healthOf(), tri = dashTriage(h);
+  const head = (sub) => `<div class="area-h"><h1>Painel</h1><p>${sub}</p><div class="act"><button class="btn" type="button" id="copyBtn">${svgI(IC.copy)}Copiar resumo</button></div></div>`;
+  const tip = '<div class="lv-tip" id="lvTip" role="tooltip" hidden></div>';
+  if (b.logOnly) return `<div class="area">${head('Este arquivo é só o log da controladora: a configuração e os presets não vêm nele.')}<div class="db">${dashVerdict(h, tri).replace(' s8"', ' s12"')}<div class="db-col s12">${dashHealth(h)}</div></div></div>${tip}`;
+  const st = dashStats(), hasSide = !!h || !!(b.activity && Array.isArray(b.activity.items) && b.activity.items.length);
+  const noData = card({ title: 'Saúde e histórico', body: '<p class="empty-s">Este arquivo não traz os dados de saúde nem os últimos movimentos. Eles vêm no backup feito pelo editor com o firmware 15.7 ou mais novo.</p>' });
+  return `<div class="area">${head('O estado do backup num relance. Toque em qualquer item para abrir a área dele.')}
+    <div class="db">${dashVerdict(h, tri)}${dashIdentity(h)}${dashBand(st)}
+      ${hasSide ? `<div class="db-col s8">${dashPresetMap(st)}<div class="db-pair">${dashModes(st)}${dashChannels(st)}</div></div><div class="db-col s4 is-side">${dashHealth(h)}${dashActivity()}</div>`
+        : `<div class="db-col s8">${dashPresetMap(st)}</div><div class="db-col s4 is-side">${dashModes(st)}${dashChannels(st)}${noData}</div>`}</div></div>${tip}`;
 }
 function summaryText() {
   const b = S.backup, h = healthOf(), mi = b.logOnly ? null : modelInfo(), L = [];
@@ -2752,13 +3080,14 @@ function presetHead(tag, pr) {
 function renderPresetsArea() {
   const tag = S.bank + S.pi, pr = hasPreset(tag) ? presetOf(tag) : null;
   const f = pr ? (conAll()[tag] || []) : [], fw = worstOf(f.map((x) => x.sev));
+  DEV_BANK = S.bank;   // conAll() passa por todos os bancos: o contexto volta ao preset em foco
   const tabs = `<div class="tabs" role="tablist" aria-label="Vistas do preset">${PTABS.map((t) => `<button role="tab" type="button" data-ptab="${t.id}" aria-selected="${S.ptab === t.id}">${svgI(t.i)}${t.l}${t.id === 'conflitos' && f.length ? `<span class="badge" style="--sev:${SEV[fw].c}">${f.length}</span>` : ''}</button>`).join('')}</div>`;
   let body;
   if (!pr) body = '<div class="card"><div class="card-b"><p class="empty-s">Este slot não existe no arquivo: não há footswitches para mostrar.</p></div></div>';
   else if (S.ptab === 'midi') body = presetMidiHtml(pr);
   else if (S.ptab === 'conflitos') body = presetConflictsHtml(tag);
   else body = presetGeralHtml(pr);
-  return `<div class="area">${presetSel()}${presetHead(tag, pr)}${pr ? tabs : ''}${body}</div>`;
+  return `<div class="area"><h1 class="sr">Presets</h1>${presetSel()}${presetHead(tag, pr)}${pr ? tabs : ''}${body}</div>`;
 }
 // Aba VISÃO GERAL: o que sai na chamada (PC, canal, extras à vista) e os footswitches.
 function presetGeralHtml(pr) {
@@ -2795,7 +3124,7 @@ function presetMidiHtml(pr) {
   const n = swCount();
   const fs = pr.sws[S.layer].slice(0, n).map((sw) => {
     const st = sw.mode === 'mute' ? '' : monSw(sw.mode, sw.p).state;
-    return `<div class="fs"><h4>FS${sw.n}<span class="md">${esc(SW_MODE_TITLE[sw.mode] || sw.mode)}</span><span class="st">${esc(st)}</span></h4>${fsGestHtml(sw.mode, sw.p)}</div>`; }).join('');
+    return `<div class="fs"><h3>FS${sw.n}<span class="md">${esc(SW_MODE_TITLE[sw.mode] || sw.mode)}</span><span class="st">${esc(st)}</span></h3>${fsGestHtml(sw.mode, sw.p)}</div>`; }).join('');
   return card({ icon: PTABS[1].i, title: 'Ao chamar o preset', lead: 'Tudo o que sai do pedal, na ordem: o PC principal, os extras e o que cada footswitch dispara sozinho (DISPARA / COMEÇA).',
     body: `<div class="scroll"><table class="mon-tbl"><thead><tr><th>#</th><th>Origem</th><th>Tipo</th><th>Canal</th><th>Nº</th><th>Valor</th><th class="nmcol">Nome</th></tr></thead><tbody>${rows}</tbody></table></div>` }) +
     card({ icon: IC.fs, title: `Nos footswitches${num(pr.hdr.l2) === 1 ? ' · layer ' + S.layer : ''}`, lead: 'O que cada footswitch manda em cada gesto.', body: `<div class="mon-fs">${fs}</div>` });
@@ -2825,7 +3154,7 @@ const PC_ACTIONS = ['NENHUM', 'CHAMAR PRESET', 'STANDBY', 'ENTRAR EM MODO LIVE',
   'LIGAR/DESLIGAR WI-FI', 'ENTRAR/SAIR DO LIVE', 'SAIR PRO BANK', 'TROCAR LAYER', 'FAVORITO', 'SETLIST: PRÓXIMA PARTE', 'SETLIST: PARTE ANTERIOR', 'SETLIST: PRÓXIMA MÚSICA', 'SETLIST: MÚSICA ANTERIOR',
   'SETLIST: CHAMAR PARTE', 'PERFIL 1', 'PERFIL 2', 'PERFIL 3', 'PERFIL 4', 'CHAMAR PRESET (BANCO ATUAL)', 'SETLIST: PRÓXIMA TELA', 'SETLIST: TELA ANTERIOR', 'CHAMAR PRESET (BANCO ATUAL) RELOAD'];
 const PRESET_LAYOUTS = ['CLÁSSICO', 'L1', 'L2', 'L3', 'L4', 'LISTA', 'CUSTOM'], LIVE_LAYOUTS = ['—', 'L1', 'L2', 'L3', 'L4', 'CUSTOM'], ICON_SHAPES = ['PADRÃO', 'CÍRCULO', 'OCTÓGONO'];
-const CT_GROUPS = [['hardware', 'Hardware'], ['amigavel', 'Modo amigável'], ['footswitches', 'Footswitches'], ['bancos', 'Bancos'], ['leds', 'LEDs'], ['tela', 'Tela'], ['tempos', 'Tempos e MIDI'], ['midia', 'Imagens e ícones'], ['outras', 'Todas as chaves']];
+const CT_GROUPS = [['hardware', 'Hardware'], ['tela', 'Tela'], ['amigavel', 'Modo amigável'], ['footswitches', 'Footswitches'], ['bancos', 'Bancos'], ['leds', 'LEDs'], ['tempos', 'Tempos e MIDI'], ['midia', 'Imagens e ícones'], ['outras', 'Todas as chaves']];   // na ordem dos cartões
 function mediaUsage() {
   const img = {}, ico = {}, first = IMAGE_SLOT_FIRST_ID;
   for (const tag of Object.keys(S.backup.presets || {})) {
@@ -2842,6 +3171,7 @@ function swGlobalCard(title, mode, params, extraRows) {
   return `<div class="sub-h">${esc(title)} · ${esc(SW_MODE_TITLE[mode] || mode)}</div><div class="fs-more" style="padding:0">${fsGestHtml(mode, p)}</div>` + (extraRows || '');
 }
 function renderControladora() {
+  DEV_BANK = '';
   const b = S.backup, mi = modelInfo(), swN = swCount(), letters = LETTERS.split('');
   const h = healthOf();
   const toc = `<div class="ct-toc">${CT_GROUPS.map(([id, l]) => `<button class="chip" type="button" data-go="#controladora/${id}">${esc(l)}</button>`).join('')}</div>`;
@@ -2982,7 +3312,7 @@ function renderSaude() {
   const verdict = `<section class="card verdict" style="--sev:${SEV[h.st].c}" aria-labelledby="vT"><span class="vbig">${svgI(SEV_ICO[h.st])}</span><div>
     <h2 id="vT">${esc(h.title)}</h2>${h.lead && h.st !== 'ok' ? `<p class="vl">${esc(h.lead)}</p>` : `<p class="vl">${esc(h.lead)}</p>`}
     ${h.st !== 'ok' ? h.causes.map((c, i) => `<div class="cause"><b>${i ? 'Também: ' : 'Causa provável: '}${esc(c.t)}</b>${c.x ? `<p>${esc(c.x)}</p>` : ''}${c.fix ? `<p><span>O que fazer:</span> ${esc(c.fix)}</p>` : ''}</div>`).join('') : ''}
-    <p class="meta">${[h.fw ? 'firmware ' + esc(h.fw) : '', h.up ? 'ligada há ' + lvT(h.up) : '', h.boot ? 'boot nº ' + h.boot : '', h.rs ? `último reinício: ${esc(h.rs.r)}` : ''].filter(Boolean).join(' · ')}</p></div></section>`;
+    <p class="meta">${[h.fw ? 'firmware ' + esc(h.fw) : '', h.up ? 'ligada há ' + durHuman(h.up) : '', h.boot ? 'boot nº ' + h.boot : '', h.rs ? `último reinício: ${esc(h.rs.r)}` : ''].filter(Boolean).join(' · ')}</p></div></section>`;
   const qs = `<ul class="qs">${h.checks.map((c) => `<li class="q is-${c.st}" style="--sev:${SEV[c.st].c}"><span class="ic">${svgI(Q_ICO[c.k] || Q_ICO.err)}</span><div><b>${esc(c.q)}</b><span class="a">${esc(c.a)}</span>${c.meter && c.st !== 'none' ? c.meter : ''}<span class="src">${esc(c.src)}</span></div>${sevPill(c.st, c.st === 'none' ? 'SEM DADOS' : undefined)}</li>`).join('')}</ul>`;
   const parts = [verdict, h.checks.length ? card({ icon: AREAS[3].i, title: 'Perguntas', lead: 'Cada uma diz de onde veio: da hora do backup ou do log desde que ligou.', body: qs }) : ''];
   if (h.j) parts.push(fold({ key: 'lvadv', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', title: 'Detalhes técnicos', lead: 'Saúde por área, minuto a minuto, diagnóstico completo, gráficos e eventos da BLACKBOX.', body: lvAdvancedHtml(h.j) }));
@@ -3098,7 +3428,13 @@ function stepBank(dir) {
   if (!hasPreset(S.bank + S.pi)) { const first = Array.from({ length: swCount() }, (_, k) => k + 1).find((k) => hasPreset(S.bank + k)); if (first) S.pi = first; }
   S.layer = 1; render();
 }
-function load(text, name) {
+// Arquivo recusado: aviso na própria página (some sozinho), em vez da janela do navegador.
+function showError(msg) {
+  let el = document.getElementById('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+  el.textContent = msg; el.hidden = false; clearTimeout(showError.t); showError.t = setTimeout(() => { el.hidden = true; }, 7000);
+}
+function load(text, name, mtime) {
   let b = null;
   try { b = JSON.parse(text); } catch (e) { b = null; }
   S.folds = {}; S.conCache = null; S.hiType = 'all'; S.hiSrc = 'all'; S.ptab = 'geral';
@@ -3107,9 +3443,9 @@ function load(text, name) {
     S.backup = { logOnly: true, boot_log: text }; S.name = name; S.lv = lvParse(text); S.lvBoot = S.lv && !S.lv.badVersion ? S.lv.boot : 0;
     S.area = 'saude'; updateInfo(); pushHash(); render(); scrollTo(0, 0); return;
   }
-  if (!b) { alert('Arquivo não é um backup da BFMiDi nem um log da controladora.'); return; }
-  if (typeof b !== 'object' || !b.presets) { alert('Este JSON não parece um backup da BFMiDi (sem "presets").'); return; }
-  S.backup = b; S.name = name; S.layer = 1;
+  if (!b) { showError('Este arquivo não é um backup da BFMiDi nem um log da controladora.'); return; }
+  if (typeof b !== 'object' || !b.presets) { showError('Este arquivo é um JSON, mas não é um backup da BFMiDi: falta a lista de presets.'); return; }
+  S.backup = b; S.name = name; S.layer = 1; S.fileTime = mtime || 0; S.dashCache = null; DEV_BANK = '';
   S.lv = lvParse(b.boot_log); S.lvBoot = S.lv && !S.lv.badVersion ? S.lv.boot : 0;
   // paleta de LED do próprio backup (color_N), quando presente
   LED = LED_DEFAULT.map(([n, rgb], i) => { const v = b.global_config && b.global_config['color_' + i]; const q = v ? String(v).split(',').map((x) => num(x)) : null; return { name: n, rgb: q && q.length === 3 ? q : rgb }; });
@@ -3130,7 +3466,7 @@ let lastPointer = false;
 addEventListener('pointerdown', () => { lastPointer = true; }, true);
 addEventListener('keydown', () => { lastPointer = false; }, true);
 $file.addEventListener('focus', () => { if (lastPointer) $file.blur(); });
-$file.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (lastPointer) e.target.blur(); if (f) f.text().then((t) => load(t, f.name)); });
+$file.addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (lastPointer) e.target.blur(); if (f) f.text().then((t) => load(t, f.name, f.lastModified)); });
 const $keys = document.getElementById('keysDlg');
 document.getElementById('keysClose').addEventListener('click', () => $keys.close());
 $keys.addEventListener('click', (e) => { if (e.target === $keys) $keys.close(); });
@@ -3156,6 +3492,22 @@ $main.addEventListener('click', async (e) => {
   const ht = e.target.closest('[data-hitype]'); if (ht) { S.hiType = ht.dataset.hitype; render(); return; }
   const hs = e.target.closest('[data-hisrc]'); if (hs) { S.hiSrc = hs.dataset.hisrc; render(); return; }
 });
+// Cartão que é um link (indicadores do painel): Enter ou Espaço abrem, como um clique.
+$main.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const t = e.target.closest && e.target.closest('[role="link"][data-go]'); if (!t || t !== e.target) return;
+  e.preventDefault(); t.click();
+});
+// A dica flutuante também aparece no foco do teclado (o mesmo texto do mouse).
+$main.addEventListener('focusin', (e) => {
+  const tip = document.getElementById('lvTip'), t = e.target.closest && e.target.closest('[data-tip]');
+  if (!tip || !t || lastPointer) return;
+  tip.textContent = t.getAttribute('data-tip'); tip.hidden = false;
+  const r = t.getBoundingClientRect(), w = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - w.width - 8, r.left)) + 'px';
+  tip.style.top = (r.bottom + w.height + 14 > innerHeight ? r.top - w.height - 8 : r.bottom + 8) + 'px';
+});
+$main.addEventListener('focusout', () => { const tip = document.getElementById('lvTip'); if (tip) tip.hidden = true; });
 // Abas por teclado: setas movem entre elas (padrão WAI de tablist).
 $main.addEventListener('keydown', (e) => {
   const t = e.target.closest && e.target.closest('[role="tab"]'); if (!t || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
@@ -3190,7 +3542,7 @@ const dragEnd = () => { dragDepth = 0; document.body.classList.remove('dragging'
 document.addEventListener('dragenter', (e) => { if (!Array.from(e.dataTransfer.types || []).includes('Files')) return; dragDepth++; document.body.classList.add('dragging'); });
 document.addEventListener('dragover', (e) => { e.preventDefault(); });
 document.addEventListener('dragleave', () => { if (--dragDepth <= 0) dragEnd(); });
-document.addEventListener('drop', (e) => { e.preventDefault(); dragEnd(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) f.text().then((t) => load(t, f.name)); });
+document.addEventListener('drop', (e) => { e.preventDefault(); dragEnd(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) f.text().then((t) => load(t, f.name, f.lastModified)); });
 // Rede de segurança: durante o arraste não chegam eventos de ponteiro; se chegou um, o arraste acabou.
 addEventListener('pointermove', () => { if (dragDepth) dragEnd(); }, { passive: true });
 addEventListener('blur', () => { if (dragDepth) dragEnd(); });
