@@ -1201,7 +1201,7 @@ const MISC = [
 ];
 const IMAGE_SLOT_COUNT = 40;
 const ICON_UPLOAD_FIRST_ID = 200;
-// Paleta de display (DISPLAY_PALETTE): 1 + 32×4 + 24 misc + 40 imagens = 196.
+// Paleta de display (DISPLAY_PALETTE): 1 + 32×4 + 24 misc + 40 imagens = 193.
 const PAL = [];
 PAL.push({ name: 'Sem Cor', type: 'none' });
 for (const [n, h] of BASE_COLORS) PAL.push({ name: n, type: 'solid', hex: h });
@@ -1245,9 +1245,12 @@ const SPECIAL_CCS = { 128: 'UP BANK', 129: 'DOWN BANK', 130: 'UP PRESET', 131: '
   // MODO SETLIST (out/2026): espelho de SW_SETLIST_CCS (app.jsx).
   137: 'SETLIST NEXT PART', 138: 'SETLIST PREV PART', 139: 'SETLIST NEXT SONG', 140: 'SETLIST PREV SONG',
   141: 'SETLIST PART 1', 142: 'SETLIST PART 2', 143: 'SETLIST PART 3', 144: 'SETLIST PART 4',
-  145: 'SETLIST PART 5', 146: 'SETLIST PART 6', 147: 'SETLIST PART 7', 148: 'SETLIST PART 8' };
+  145: 'SETLIST PART 5', 146: 'SETLIST PART 6', 147: 'SETLIST PART 7', 148: 'SETLIST PART 8',
+  149: 'STAGE / SETLIST SCREEN', 150: 'SETLIST NEXT PAGE', 151: 'SETLIST PREV PAGE' };
 const KEMPER = Object.fromEntries(D.KEMPER_NRPN || []);
 const GP5 = Object.fromEntries(D.GP5_PARAMS || []);
+const NANO = Object.fromEntries(D.NANO_PARAMS || []);
+const AMPERO = Object.fromEntries(D.AMPERO_PARAMS || []);
 
 // MATCH_MODE_OPTIONS: o NOME de cada aparelho do MODO AMIGÁVEL, cópia do app.jsx (mesmo
 // índice que vai em match_mode / match_channel_<n>). 44..46 são os USER 1/2/3: na tela
@@ -1381,9 +1384,11 @@ function mappedChannels() {
 function ccLabel(ch, n) {
   n = num(n);
   if (SPECIAL_CCS[n]) return SPECIAL_CCS[n];
-  if (n >= 200 && n <= 321 && KEMPER[n]) return KEMPER[n];
+  if (n >= 200 && n <= 345 && KEMPER[n]) return KEMPER[n];
   if (n >= 400 && n <= 504 && GP5[n]) return GP5[n];
+  if (n >= 600 && n <= 709 && NANO[n]) return NANO[n];   // CC virtual da Nano Cortex (HID no host)
   if (n >= 800 && n <= 802) return `Zoom FX ${n - 799} Liga/Desliga`;  // CC virtual da Zoom MultiStomp (SysEx no host)
+  if (n >= 900 && n <= 1499 && AMPERO[n]) return AMPERO[n];  // CC virtual da Ampero (SysEx no host)
   const m = MATCH_MODE_PEDAL[pedalIdxFor(ch)];
   if (!m) return '';
   if (m[0] === 'user') { const up = userPedal(m[1]); return (up && up.cc && up.cc[String(n)]) || ''; }
@@ -3660,6 +3665,7 @@ function renderControladora() {
     ['Omitir PC/CC sem nome', yesNo('match_omit_unnamed', 1)],
     has('kemper_get_names') ? ['Nome do rig (Kemper)', yesNo('kemper_get_names')] : null,
     has('kemper_follow_pc') ? ['Seguir o Kemper', yesNo('kemper_follow_pc')] : null,
+    has('kemper_tuner_auto') ? ['Afinador abre sozinho pelo Kemper', yesNo('kemper_tuner_auto')] : null,
     has('nano_cortex_get_names') ? ['Nomes da Nano Cortex', yesNo('nano_cortex_get_names')] : null,
     has('ampero_get_names') ? ['Nomes da Ampero', yesNo('ampero_get_names')] : null,
     has('ampero_follow') ? ['Seguir a Ampero', yesNo('ampero_follow')] : null,
