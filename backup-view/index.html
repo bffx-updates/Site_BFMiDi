@@ -1251,6 +1251,7 @@ const KEMPER = Object.fromEntries(D.KEMPER_NRPN || []);
 const GP5 = Object.fromEntries(D.GP5_PARAMS || []);
 const NANO = Object.fromEntries(D.NANO_PARAMS || []);
 const AMPERO = Object.fromEntries(D.AMPERO_PARAMS || []);
+const GT1000 = Object.fromEntries(D.GT1000_PARAMS || []);
 
 // MATCH_MODE_OPTIONS: o NOME de cada aparelho do MODO AMIGÁVEL, cópia do app.jsx (mesmo
 // índice que vai em match_mode / match_channel_<n>). 44..46 são os USER 1/2/3: na tela
@@ -1276,6 +1277,8 @@ const MATCH_MODE_OPTIONS = [
   'SORAN Dual Stomp', 'SORAN Dual Stomp Lite', 'SORAN Tiny Stomp',
   'HOTONE Freqlux',
   'WILLTONE',
+  'DARKGLASS Anagram',
+  'TONEX BOARD',
 ];
 // MATCH_MODE_PEDAL: [chave PC_LABELS, chave CC_LABELS] por índice de MATCH_MODE_OPTIONS
 // (app.jsx). Só as tabelas de nome são necessárias aqui. Append-only.
@@ -1297,6 +1300,8 @@ const MATCH_MODE_PEDAL = [
   ['SORAN_JME','SORAN_JME'], ['SORAN_JME','SORAN_JME'], ['SORAN_JME','SORAN_JME'],
   ['HOTONE_FREQLUX','HOTONE_FREQLUX'],
   [null,'WILLTONE'],
+  ['DARKGLASS_ANAGRAM','DARKGLASS_ANAGRAM'],
+  ['TONEX_BOARD','TONEX_BOARD'],
 ];
 const LETTERS = 'ABCDEFGHIJ';
 
@@ -1381,14 +1386,23 @@ function mappedChannels() {
   for (let c = 1; c <= 16; c++) { const i = gi('match_channel_' + (c - 1), 0); if (i > 0) out.push({ ch: c, idx: i }); }
   return out;
 }
+// SYSEX no footswitch (comando 152, dez/2026): no lugar do CC sai uma mensagem
+// SysEx guardada em hexadecimal nos params do FS. STOMP: sx<suf> (liga) e
+// sxo<suf> (desliga); SINGLE: ssx<n> / lsx<n> / rsx<n> (slot n do gesto).
+// Espelho de SW_SYSEX_CC (SW_BANK.h) e do webApp/app.jsx. Fica FORA do
+// SPECIAL_CCS de propósito: não é comando de navegação e precisa de canal.
+const SYSEX_CC = 152;
+const sxFmt = (h) => ((String(h || '').toUpperCase().replace(/[^0-9A-F]/g, '')).match(/.{1,2}/g) || []).join(' ');
 function ccLabel(ch, n) {
   n = num(n);
   if (SPECIAL_CCS[n]) return SPECIAL_CCS[n];
+  if (n === SYSEX_CC) return 'SYSEX';
   if (n >= 200 && n <= 345 && KEMPER[n]) return KEMPER[n];
   if (n >= 400 && n <= 504 && GP5[n]) return GP5[n];
   if (n >= 600 && n <= 709 && NANO[n]) return NANO[n];   // CC virtual da Nano Cortex (HID no host)
   if (n >= 800 && n <= 802) return `Zoom FX ${n - 799} Liga/Desliga`;  // CC virtual da Zoom MultiStomp (SysEx no host)
   if (n >= 900 && n <= 1499 && AMPERO[n]) return AMPERO[n];  // CC virtual da Ampero (SysEx no host)
+  if (n >= 2000 && GT1000[n]) return GT1000[n];              // comando virtual do GT-1000 (SysEx)
   const m = MATCH_MODE_PEDAL[pedalIdxFor(ch)];
   if (!m) return '';
   if (m[0] === 'user') { const up = userPedal(m[1]); return (up && up.cc && up.cc[String(n)]) || ''; }
@@ -1695,7 +1709,7 @@ const ACT_GLB = [[/^board$/, 'modelo da placa'], [/^(led|bright|color|letter_led
   [/^sw_?global|^swg/, 'FS GLOBAL'], [/^ext_?dual|^ext_|^esw/, 'FS externos'], [/^exp_/, 'expressão'], [/^(tuner|kemper|nano)/, 'afinador'],
   [/^(header_live|chan_pause|debounce|long_press|double)/, 'tempos'],
   [/^(icon_|bpm_card|preset_card|name_preset|custom_|layout|preset_layout|live_layout|gig|screen|display|invert|remap)/, 'tela'],
-  [/^(usb_host|usb_thru|ble)/, 'USB host'], [/^(lang|language)/, 'idioma'], [/^min_/, 'design minimalista'], [/^(switch_operation|operation_mode|hybrid)/, 'modo de operação'],
+  [/^(usb_host|usb_thru|dev_ctrl|ble)/, 'USB host'], [/^(lang|language)/, 'idioma'], [/^min_/, 'design minimalista'], [/^(switch_operation|operation_mode|hybrid)/, 'modo de operação'],
   [/^(preset_icon|icon_shape)/, 'tela'], [/^(ampero|nano_cortex|willtone)/, 'modo amigável']];
 function actFields(list, rules, raw) {
   const keys = String(list || '').split(',').filter(Boolean), out = [];
@@ -2604,6 +2618,10 @@ function monCcVal(p, s, on) { const c = P(p, 'custom' + s); return on ? (c ? P(p
 function monStompMsg(p, s, on) {
   const ch = P(p, 'ch' + s);
   if (P(p, 'aspc' + s)) { const v = P(p, (on ? 'on' : 'off') + s, -1); return v >= 0 ? mPc(ch, v, P(p, 'aspc' + s)) : null; }
+  if (P(p, 'num' + s) === SYSEX_CC) {   // SYSEX: uma mensagem por direção; vazia = nada sai
+    const h = sxFmt(p[(on ? 'sx' : 'sxo') + s]);
+    return h ? { ...mMsg('CC', ch, SYSEX_CC, ''), sx: h } : null;
+  }
   return mMsg('CC', ch, P(p, 'num' + s), monCcVal(p, s, on));
 }
 function monLpSlots(p, on) {   // SEGURAR do TAP/SPIN, até 3 slots
@@ -2659,8 +2677,13 @@ function monSw(mode, p) {
     case 'single': {
       const fld = { sslots: 'TOQUE', lslots: 'SEGURAR', rslots: 'PISAR DE NOVO' };
       for (const f of Object.keys(fld)) {
-        const sl = splitSlots(p[f]).filter(([t, ch, n]) => validCh(ch) || (n >= 128 && n <= 151));
-        add(fld[f], sl.map(([t, ch, n, v]) => pcK(t) ? mPc(ch, v, t) : mMsg('CC', ch, n, v)));
+        // SYSEX: a mensagem do slot i mora em <s|l|r>sx<i+1> (a posição conta).
+        add(fld[f], splitSlots(p[f]).map(([t, ch, n, v], i) => {
+          if (!(validCh(ch) || (n >= 128 && n <= 151))) return null;
+          if (pcK(t)) return mPc(ch, v, t);
+          if (n === SYSEX_CC) { const h = sxFmt(p[f[0] + 'sx' + (i + 1)]); return h ? { ...mMsg('CC', ch, n, ''), sx: h } : null; }
+          return mMsg('CC', ch, n, v);
+        }));
       }
       if (!splitSlots(p.sslots).length && hasCh(p)) add('TOQUE', [P(p, 'as_pc') ? mMsg('PC', P(p, 'ch'), P(p, 'pc')) : mMsg('CC', P(p, 'ch'), P(p, 'num'), P(p, 'on', 127))]);
       const at = p.at_preset === undefined || p.at_preset === '' ? P(p, 'start') : P(p, 'at_preset');
@@ -2721,7 +2744,7 @@ function monSw(mode, p) {
       break;
     }
   }
-  for (const m of [...init, ...gest.flatMap((x) => x.msgs)]) if (m && m.t !== 'INFO') m.name = m.t === 'PC' ? pcLabel(m.ch, m.n) : ccLabel(m.ch, m.n);
+  for (const m of [...init, ...gest.flatMap((x) => x.msgs)]) if (m && m.t !== 'INFO') m.name = m.sx ? 'SYSEX ' + m.sx : m.t === 'PC' ? pcLabel(m.ch, m.n) : ccLabel(m.ch, m.n);
   // Depois do nome (que é do número lógico): cada PC vira Bank Select + PC.
   for (const x of gest) x.msgs = x.msgs.flatMap(monPcSeq);
   return { init: init.flatMap(monPcSeq), gest, state };
@@ -2965,8 +2988,8 @@ function conAnalyze(tag) {
   for (const r of rows) if (r.m && r.m.t === 'INFO' && /fora da faixa/.test(r.m.note)) fora.push({ src: r.src + lyr(r.L), txt: r.m.note });
   for (const x of gest) if (x.m.t === 'INFO' && /fora da faixa/.test(x.m.note)) fora.push({ src: gSrc(x), txt: x.m.note });
   const pcOut = (ch, pn) => { const i = pedalIdxFor(ch), mp = MATCH_MODE_PEDAL[i]; if (!mp || mp[0] === 'user' || !mp[0]) return false; const t = D.PC_LABELS[mp[0]]; return Array.isArray(t) && t.length > 0 && pn >= t.length; };
-  for (const r of call) { const pn = conPresetNum(r.m); if (pn !== undefined && pcOut(r.m.ch, pn)) fora.push({ src: srcOf(r), txt: `${conMsgTxt(r.m)}: ${pedalNameOf(pedalIdxFor(r.m.ch))} tem ${D.PC_LABELS[MATCH_MODE_PEDAL[pedalIdxFor(r.m.ch)][0]].length} presets` }); }
-  for (const x of gest) { const pn = conPresetNum(x.m); if (pn !== undefined && pcOut(x.m.ch, pn)) fora.push({ src: gSrc(x), txt: `${conMsgTxt(x.m)}: ${pedalNameOf(pedalIdxFor(x.m.ch))} tem ${D.PC_LABELS[MATCH_MODE_PEDAL[pedalIdxFor(x.m.ch)][0]].length} presets` }); }
+  for (const r of call) { const pn = conPresetNum(r.m); if (pn !== undefined && pcOut(r.m.ch, pn)) fora.push({ src: srcOf(r), txt: `${conMsgTxt(r.m)}: ${pedalNameOf(pedalIdxFor(r.m.ch))} tem ${D.PC_LABELS[MATCH_MODE_PEDAL[pedalIdxFor(r.m.ch)][0]].filter(Boolean).length} presets` }); }
+  for (const x of gest) { const pn = conPresetNum(x.m); if (pn !== undefined && pcOut(x.m.ch, pn)) fora.push({ src: gSrc(x), txt: `${conMsgTxt(x.m)}: ${pedalNameOf(pedalIdxFor(x.m.ch))} tem ${D.PC_LABELS[MATCH_MODE_PEDAL[pedalIdxFor(x.m.ch)][0]].filter(Boolean).length} presets` }); }
   if (fora.length) add('warn', 'Preset fora do que o aparelho aceita',
     'Um número de preset passa do que o aparelho do MODO AMIGÁVEL tem. Nada acontece (ou ele cai num preset inesperado).',
     'Confira o número do preset e o aparelho escolhido para esse canal no MODO AMIGÁVEL.', fora);
@@ -3750,6 +3773,7 @@ function renderControladora() {
     has('header_live_pause_ms') ? ['Pausa HEADER → LIVE', gi('header_live_pause_ms') ? `<span class="val">${gi('header_live_pause_ms')} ms</span>` : '<span class="dim">nenhuma</span>'] : null,
     has('chan_pause_ch') ? ['Pausa por canal', gi('chan_pause_ch') ? `<span class="val">CH ${gi('chan_pause_ch')} · ${gi('chan_pause_ms')} ms</span>` : '<span class="dim">desligada</span>'] : null,
     has('usb_thru') ? ['USB para MIDI OUT', onOff('usb_thru')] : null,
+    has('dev_ctrl_enabled') ? ['Controle pelo computador', gi('dev_ctrl_enabled') ? `<span class="val">ligado · ${gi('dev_ctrl_channel', 16) ? 'CH ' + gi('dev_ctrl_channel', 16) : 'OMNI'}</span>` : '<span class="dim">desligado</span>'] : null,
     has('host_reverse_midi') ? ['MIDI reverso (USB host)', yesNo('host_reverse_midi')] : null,
     has('host_ctrl_enabled') ? ['MIDI Control Host', yesNo('host_ctrl_enabled')] : null,
     has('kemper_tuner_style') ? ['Afinador (Kemper)', `${['CLÁSSICO', 'AGULHA', 'BARRA'][gi('kemper_tuner_style')] || '?'} · LED ${gi('kemper_tuner_led', 1) ? 'ligado' : 'desligado'}`] : null,
