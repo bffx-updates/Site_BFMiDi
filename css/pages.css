@@ -74,8 +74,8 @@
    8. ESTÚDIO ÚNICO — `.bf-stage`, fora de `.pg` para a HOME e o
       INFO usarem a mesma luz dos outros painéis (ver o bloco).
 
-   Regras de cada painel ficam no arquivo dele (info.css,
-   conects.css, shop.css, downloads.css, apps.css, home.css).
+   Regras de cada painel ficam no arquivo dele (modelo.css,
+   shop.css, downloads.css, apps.css, inicio.css).
    ============================================================ */
 
 
@@ -525,7 +525,6 @@
     linear-gradient(180deg, #0000 0%, #000 18%),
     conic-gradient(from var(--b0) at var(--stage-x) -18%, #0000 0deg, #000 12deg, #000 38deg, #0000 50deg);
           mask-composite: intersect;
-  animation: bf-stage-breathe 8s ease-in-out infinite;
 }
 /* A contraluz aparece em volta da silhueta: a elipse é mais larga que
    o objeto e o azul ainda está aceso onde a borda dele termina. O raio
@@ -547,22 +546,3 @@
     radial-gradient(ellipse min(calc(var(--stage-w) * .66), 50%) 44% at var(--stage-x) 56%,
       #3ba0f21a 0%, #3ba0f20f 45%, transparent 100%);
 }
-@keyframes bf-stage-breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .72; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bf-stage > .bf-stage__key { animation: none; }
-}
-
-/* A página descansa: depois de 20 s sem interação o js/particles.js
-   põe `is-idle` no <html> e TODA luz em laço infinito para onde está
-   (raios do nome, feixe dos estúdios, anéis do INFO); o primeiro
-   movimento, toque ou tecla solta de novo. */
-html.is-idle :is(
-  .hero-rays, .hero-rays-field > i,
-  .bf-stage > .bf-stage__key,
-  #panel-info .inf-sw__lit,
-  :is(#panel-downloads, #panel-manual) .dl-lights,
-  #panel-comprar .shop-light--beam
-) { animation-play-state: paused; }

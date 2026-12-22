@@ -89,7 +89,6 @@
     linear-gradient(180deg, #0000 0%, #000 12%, #000 34%, transparent 70%),
     conic-gradient(from var(--b0) at var(--lx) -20%, #0000 0deg, #000 calc(var(--bw) * .263), #000 calc(var(--bw) * .737), #0000 var(--bw));
           mask-composite: intersect;
-  animation: dl-beam 8s ease-in-out infinite;
 }
 :is(#panel-downloads, #panel-manual) .dl::after {
   content: '';
@@ -103,10 +102,6 @@
   background:
     radial-gradient(ellipse 46% 40% at 50% 62%, #3d8bff1f 0%, #3d8bff0a 50%, transparent 74%),
     radial-gradient(ellipse 60% 18% at 50% 100%, #3ba0f214 0%, transparent 70%);
-}
-@keyframes dl-beam {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .8; }
 }
 
 /* ---------- cartões -----------------------------------------
@@ -237,17 +232,6 @@
 
 /* Entrada em cascata ao abrir o painel (display none → grid reinicia a
    animação). Só transform e opacity. */
-:is(#panel-downloads, #panel-manual) .dl-card { animation: dl-rise .6s var(--ease) backwards; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(2) { animation-delay: .06s; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(3) { animation-delay: .12s; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(4) { animation-delay: .18s; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(5) { animation-delay: .24s; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(6) { animation-delay: .30s; }
-:is(#panel-downloads, #panel-manual) .dl-card:nth-child(7) { animation-delay: .36s; }
-@keyframes dl-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
-}
 
 /* ---------- larguras ----------------------------------------
    O degrau m/l dos tokens (--t-card, --gap-*, --pad-card) já chega
@@ -340,6 +324,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#panel-downloads, #panel-manual) :is(.dl-lights, .dl-card) { animation: none; }
   :is(#panel-downloads, #panel-manual) :is(.dl-card, .dl-card__arrow) { transition: none; }
 }

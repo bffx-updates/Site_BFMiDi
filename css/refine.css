@@ -1,4 +1,4 @@
-/* BFMIDI — palco escuro, partículas e apresentação direta do produto. */
+/* BFMIDI — fundo escuro, menu e rodapé. */
 html,body { height: auto; }
 /* FUNDO (design system §2.2): a cor de base no <html>; o degradê, o
    refletor azul e o grão numa camada FIXA atrás de tudo — o vidro dos
@@ -8,8 +8,7 @@ body { overflow: auto; overscroll-behavior: auto; background: none; -webkit-font
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bfx-grain), var(--bfx-ambient), var(--bfx-bg); }
 .app { height: auto; min-height: 100svh; overflow: clip; isolation: isolate; }
 .app::before { display: none; }
-#particle-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-.app > :not(#particle-field) { position: relative; z-index: 1; }
+#app.app > * { position: relative; z-index: 1; }
 .wrap { padding-inline: clamp(20px,4.5vw,64px); }
 button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 ::selection { background: #346ac8; color: #fff; }
@@ -19,296 +18,18 @@ button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 .panels { display: grid; }
 .panel { position: static; grid-area: 1/1; min-width: 0; display: none; transition: none; }
 .panel.is-on { display: flex; animation: panel-enter .4s var(--ease) both; }
-.hero { max-width: 1120px; padding: 24px clamp(20px,4.5vw,64px) 30px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero-stage { flex: none; width: 100%; min-height: 0; height: clamp(300px,42vh,440px); margin-top: 8px; isolation: isolate; }
-.hero-stage::before { content: ''; position: absolute; inset: -22% -15%; z-index: -2; background: radial-gradient(ellipse at 50% 57%,#28416366 0%,#19273844 25%,transparent 64%); pointer-events: none; }
-.hero-stage::after { content: ''; position: absolute; width: 68%; height: 12%; bottom: 8%; left: 16%; border-radius: 50%; background: #0009; filter: blur(24px); z-index: -1; }
-.shot { inset: 0 3%; transform: translateY(8px); transition: opacity .4s,transform .6s var(--ease),visibility .4s; }
-.shot.is-on { transform: translateY(0); }
-.shot img { filter: drop-shadow(0 22px 16px #0009) drop-shadow(0 -1px 1px #a6c6ff18); }
-.hero-ctas { justify-content: center; align-items: center; gap: 12px; margin-top: 4px; }
 /* A moldura, a ancoragem no topo e o padding de cima de todo .panel-inner
    moram no sistema (css/pages.css, #panels > .panel > .panel-inner.pg);
    aqui ficam só o respiro lateral e o de baixo, que cada painel pode trocar. */
 .panel-inner { max-width: var(--maxw-page); padding: 30px clamp(20px,4.5vw,64px) 70px; margin-block: auto; }
-.shot-map { min-height: 210px; height: auto; background: linear-gradient(160deg,#202c3c,#10151e); border-color: #52647b55; }
-.shot-map .silk { color: #bec7d7; }
-.map-sw { border-color: #8190a8; }
 @keyframes panel-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 860px) {
-  .hero { padding-top: 26px; }
-  .hero-stage { height: clamp(270px,55vw,400px); }
-  .shot { inset: 0 -3%; }
-  .split { display: grid; grid-template-columns: 1fr; gap: 20px; overflow: visible; }
-  .panel-inner { padding-top: 12px; }
-}
-@media (max-width: 420px) {
-  .btn { padding-inline: 18px; gap: 14px; }
-  .hero-stage { height: 245px; }
-  .spec-cell { padding: 14px; }
-}
+@media (max-width: 860px) { .panel-inner { padding-top: 12px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 
-/* No celular, a vitrine assume a estrutura de um aplicativo: modelos no topo,
-   conteúdo em primeiro plano e navegação persistente ao alcance do polegar. */
 @media (max-width: 600px) {
   .app { min-height: 100dvh; }
-
-  .hero {
-    width: 100%;
-    padding: 8px 14px 20px;
-  }
-  .hero-stage {
-    height: clamp(250px,68vw,320px);
-    margin-top: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    overflow: visible;
-  }
-  .hero-stage::before {
-    inset: -10% -25%;
-    background: radial-gradient(ellipse at 50% 58%,#31507255 0%,#17283b38 42%,transparent 72%);
-  }
-  .hero-stage::after { bottom: 9%; height: 10%; filter: blur(17px); }
-  .shot { inset: 12px 2px; }
-  .shot img { filter: drop-shadow(0 14px 12px #000a); }
-
-
   .panel-inner { width: 100%; margin: 0; padding: 16px 16px 26px; }
-}
-
-@media (max-width: 380px) {
-  .hero { padding-inline: 10px; }
-  .hero-stage { height: 242px; }
-}
-
-
-/* ── Nome da controladora no vão do HOME (18/09/2026, imagem de referência) ──
-   Em TODA largura. Nasceu só no desktop, com a justificativa de que "no
-   celular o palco já encosta na barra" — e não encosta: a foto do iPhone do
-   usuário (18/09) mostrou ~250px vazios entre o cartão da foto e a barra,
-   porque o painel HOME é absoluto dentro de um .panels com min-height de
-   100dvh e o palco tem altura fixa. A palavra ocupa esse vão nos dois. Só
-   some no celular DEITADO (bloco lá embaixo), onde o palco sozinho já
-   passa da altura.
-
-   O texto não é lido em voz alta (`aria-hidden` no HTML): o h1.sr-only logo
-   acima já anuncia "BFMIDI 8SW+", e sem isso o leitor de tela repetiria o
-   modelo duas vezes seguidas.
-
-   A LUZ (mesma data — imagem de referência do usuário: a palavra em silhueta
-   escura sobre uma explosão de raios branco-azulados). Nada de imagem: são
-   gradientes cônicos REPETIDOS, três camadas de período incomensurável
-   (5,23° · 13,7° · 23,9°) girando devagar em sentidos opostos — a
-   interferência entre elas é o que faz os raios parecerem irregulares e
-   vivos. Pontos que custam caro:
-
-   - O campo é um QUADRADO esticado por scaleX. Esticar DEPOIS de desenhar é
-     o que dá o visual de "warp": os raios se adensam e engrossam perto do
-     eixo horizontal, e a máscara circular vira a elipse larga da referência.
-   - A máscara radial é o que apaga os raios para a borda; sem suporte a
-     `mask-image` o quadrado inteiro apareceria — o @supports lá embaixo
-     esconde os raios e devolve a letra clara de antes.
-   - Os raios ficam ATRÁS da foto do produto, não só da palavra: o `.hero`
-     vira contexto de empilhamento (`isolation`) e o campo fica em z:-1
-     dentro dele. Por isso a `.hero-wordmark` NÃO pode ter z-index — com ele
-     o campo ficaria preso no contexto dela e passaria por CIMA da foto.
-   - A letra é um buraco na luz: cor sólida #070A0F, quase o fundo da
-     página. Sem luz atrás ela não existe — por isso o fallback sem máscara
-     lá embaixo troca a cor.
-   - Tudo é transform/opacity/filter: nada reflui. Para quem pede menos
-     movimento a regra global de prefers-reduced-motion já zera as
-     animações — a luz fica parada, não desaparece.
-   - `is-flash` (main.js, na troca de modelo) dá um clarão curto no campo: a
-     palavra nova "acende". A classe sai sozinha no animationend.
-
-   TODOS os números da luz saem das variáveis `--wm-*` logo abaixo. Os
-   valores foram TRAVADOS em 18/09/2026, em duas rodadas, com os números que
-   o usuário achou num painel temporário de sliders (js/tune.js +
-   css/tune.css, removidos de novo — a versão mais recente está no commit
-   be353d3; para reajustar, basta restaurar os dois arquivos e religar as
-   duas linhas "tune" no index.html). A segunda rodada clareou a letra 4%
-   (color-mix logo abaixo) e puxou a luz para um azul mais quente (matiz
-   +22°, saturação 1.75). */
-:root {
-  /* LETRA */
-  --wm-font: 9.8vw;        /* tamanho (dentro do clamp 58..152px) */
-  --wm-wdth: 104;          /* largura da Archivo (100..125) */
-  --wm-ink: 4%;            /* quanto de claro mistura na letra (0% = #070A0F puro) */
-  /* CAMPO DE LUZ */
-  --wm-light: 1;           /* BRILHO GERAL — opacity do campo, raios + núcleo */
-  --wm-field: 345px;       /* lado do quadrado do campo (limitado a 34vw) */
-  --wm-stretch: 4;         /* esticamento horizontal */
-  --wm-y: 3px;             /* deslocamento vertical da luz */
-  --wm-hue: 22deg;         /* matiz */
-  --wm-sat: 1.75;          /* saturação */
-  /* RAIOS */
-  --wm-reach: 28%;         /* alcance dos raios finos; largos ×1.16, longos ×1.28 */
-  --wm-blur: .8px;         /* dispersão dos raios finos; largos ×1.25, longos ×.8 */
-  --wm-fine: 1.2;          /* força dos raios finos */
-  --wm-wide: .8;           /* força dos raios largos */
-  --wm-long: 1;            /* força dos raios longos */
-  --wm-spin: 4.9;          /* velocidade do giro (1 = 160 s por volta nos finos; 4.9 ≈ 33 s) */
-  /* NÚCLEO */
-  --wm-core-size: 1.15;    /* tamanho do núcleo */
-  --wm-core-stretch: 1;    /* largura extra do núcleo */
-  --wm-core-light: 1.05;   /* brilho do núcleo */
-  --wm-core-blur: 7.5px;   /* suavidade do núcleo */
-  /* CLARÃO */
-  --wm-flash: 6;           /* força do clarão na troca de modelo */
-}
-
-.hero { position: relative; isolation: isolate; }
-
-.hero-wordmark {
-  display: grid;
-  position: relative;
-  place-items: center;
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: clamp(2px,1.4vh,20px) 0 0;
-  font: 900 clamp(58px,var(--wm-font),152px)/.86 var(--font-display);
-  font-variation-settings: 'wdth' var(--wm-wdth), 'wght' 900;
-  letter-spacing: -.04em;
-  text-transform: uppercase;
-  /* #070A0F, pedido do usuário (18/09): é praticamente o fundo da página
-     (#080b10), então a letra existe só como RECORTE na luz — onde a luz não
-     chega, ela some. A ponta da palavra mais larga (o "+" do NANO+) depende
-     do núcleo alcançar até lá. */
-  color: #0b0e13;
-  user-select: none;
-}
-/* A mesma letra com --wm-ink de claro misturado (painel de ajuste). Atrás
-   de um @supports porque uma função desconhecida derrubaria a declaração e
-   a cor cairia no herdado. */
-@supports (color: color-mix(in srgb, red 10%, blue)) {
-  .hero-wordmark { color: color-mix(in srgb,#0b0e13,#dfe8f5 var(--wm-ink)); }
-}
-/* ── O campo de luz ── */
-.hero-rays {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: calc(50% + var(--wm-y));
-  width: min(var(--wm-field),34vw);
-  aspect-ratio: 1;
-  transform: translate(-50%,-50%);
-  pointer-events: none;
-  filter: hue-rotate(var(--wm-hue)) saturate(var(--wm-sat));
-  animation: bf-rays-drift 19s ease-in-out infinite alternate;
-}
-.hero-rays-field {
-  position: absolute;
-  inset: 0;
-  opacity: var(--wm-light);
-  transform: scaleX(var(--wm-stretch));
-  -webkit-mask-image: radial-gradient(circle at 50% 50%,#000 0%,#000 8%,#000c 22%,#0006 40%,#0002 58%,transparent 76%);
-          mask-image: radial-gradient(circle at 50% 50%,#000 0%,#000 8%,#000c 22%,#0006 40%,#0002 58%,transparent 76%);
-}
-.hero-rays-field > i { position: absolute; inset: 0; border-radius: 50%; }
-
-/* Os raios: curtos e desfocados, por isso GROSSOS — a 60px do centro um
-   raio de 0,3° tinha meio pixel e sumia dentro do núcleo depois do blur. */
-/* r1 — raios finos e numerosos, azulados, os mais curtos. */
-.hero-rays-field > .r1 {
-  background: repeating-conic-gradient(from 0deg at 50% 50%,
-    transparent 0deg,    #c4dcff8a .22deg,  #c4dcff8a .56deg,  transparent .82deg,
-    transparent 1.56deg, #8fb9ff5c 1.74deg, #8fb9ff5c 2.02deg, transparent 2.24deg,
-    transparent 2.96deg, #e3eeffbf 3.18deg, #e3eeffbf 3.72deg, transparent 4.02deg,
-    transparent 4.3deg,  #7fadf24d 4.4deg,  #7fadf24d 4.62deg, transparent 4.76deg,
-    transparent 5.23deg);
-  -webkit-mask-image: radial-gradient(circle,#000 0%,#000a calc(var(--wm-reach) * .52),transparent var(--wm-reach));
-          mask-image: radial-gradient(circle,#000 0%,#000a calc(var(--wm-reach) * .52),transparent var(--wm-reach));
-  opacity: var(--wm-fine);
-  filter: blur(var(--wm-blur));
-  animation: bf-rays-spin calc(160s / var(--wm-spin)) linear infinite;
-}
-/* r2 — raios largos e brancos, girando ao contrário. */
-.hero-rays-field > .r2 {
-  background: repeating-conic-gradient(from 7deg at 50% 50%,
-    transparent 0deg,   #f1f6ffd9 .3deg,   #f1f6ffd9 1.1deg,  transparent 1.6deg,
-    transparent 5deg,   #cfe1ff80 5.3deg,  #cfe1ff80 5.8deg,  transparent 6.2deg,
-    transparent 8.9deg, #e6efffa6 9.1deg,  #e6efffa6 9.5deg,  transparent 9.8deg,
-    transparent 13.7deg);
-  -webkit-mask-image: radial-gradient(circle,#000 0%,#000c calc(var(--wm-reach) * .6),transparent calc(var(--wm-reach) * 1.16));
-          mask-image: radial-gradient(circle,#000 0%,#000c calc(var(--wm-reach) * .6),transparent calc(var(--wm-reach) * 1.16));
-  opacity: var(--wm-wide);
-  filter: blur(calc(var(--wm-blur) * 1.25));
-  animation: bf-rays-spin calc(115s / var(--wm-spin)) linear infinite reverse;
-}
-/* r3 — poucos raios, os mais longos, tremeluzindo (a força --wm-long
-   entra nos keyframes do tremeluzir, porque a opacity é animada). */
-.hero-rays-field > .r3 {
-  background: repeating-conic-gradient(from 2.5deg at 50% 50%,
-    transparent 0deg,    #ffffffe6 .1deg,    #ffffffe6 .48deg,   transparent .7deg,
-    transparent 11.1deg, #d6e6ff99 11.24deg, #d6e6ff99 11.5deg,  transparent 11.72deg,
-    transparent 23.9deg);
-  -webkit-mask-image: radial-gradient(circle,#000 0%,#000c calc(var(--wm-reach) * .68),transparent calc(var(--wm-reach) * 1.28));
-          mask-image: radial-gradient(circle,#000 0%,#000c calc(var(--wm-reach) * .68),transparent calc(var(--wm-reach) * 1.28));
-  filter: blur(calc(var(--wm-blur) * .8));
-  animation: bf-rays-spin calc(230s / var(--wm-spin)) linear infinite, bf-rays-flicker 7.5s ease-in-out infinite;
-}
-/* O núcleo: branco no centro, azul-LED na borda, respirando. Mais largo
-   que os raios (scaleX nos keyframes) para a palavra inteira ter luz atrás
-   mesmo com os raios curtos. */
-.hero-rays-field > .core {
-  background: radial-gradient(circle at 50% 50%,#f6f9ff 0%,#dfeaffed 6%,#b9d3ffb3 14%,#7fb0f766 28%,#4886dc4a 46%,#2f60a82e 62%,transparent 78%);
-  filter: blur(var(--wm-core-blur));
-  animation: bf-core-breathe 6s ease-in-out infinite alternate;
-}
-
-.hero-wordmark.is-flash .hero-rays-field { animation: bf-rays-flash .9s cubic-bezier(.2,.8,.3,1); }
-
-/* No celular a palavra é proporcionalmente maior (6.6vw seriam 26px) e o
-   campo de luz encolhe para caber na largura: a 390px o campo de 205px
-   esticado 4× passaria das bordas. O teto de 34vw da largura do campo,
-   que no desktop nunca entra, é o que manda aqui. */
-@media (max-width: 900px) {
-  :root { --wm-font: min(15vw,84px); --wm-field: 150px; }
-}
-/* Celular deitado: o palco sozinho já passa da altura do painel, e a
-   palavra cairia por cima da barra. */
-@media (max-height: 620px) and (max-width: 900px) and (orientation: landscape) {
-  .hero-wordmark { display: none; }
-}
-
-/* Sem máscara não há elipse: o quadrado de raios apareceria inteiro. Some o
-   campo — e, sem luz atrás, a letra #070A0F sumiria no fundo, então ela
-   ganha uma cor que lê sozinha. */
-@supports not ((mask-image: radial-gradient(#000,#0000)) or (-webkit-mask-image: radial-gradient(#000,#0000))) {
-  .hero-rays { display: none; }
-  .hero-wordmark { color: #3a5570; }
-}
-
-@keyframes bf-rays-spin    { to { transform: rotate(1turn); } }
-@keyframes bf-rays-drift   { from { translate: -1.6% .6%; } to { translate: 1.6% -.6%; } }
-@keyframes bf-rays-flicker {
-  0%,100% { opacity: calc(.82 * var(--wm-long)); }
-  28%     { opacity: var(--wm-long); }
-  47%     { opacity: calc(.7 * var(--wm-long)); }
-  66%     { opacity: calc(.96 * var(--wm-long)); }
-  84%     { opacity: calc(.78 * var(--wm-long)); }
-}
-@keyframes bf-core-breathe {
-  from { opacity: calc(.8 * var(--wm-core-light)); transform: scaleX(var(--wm-core-stretch)) scale(calc(.93 * var(--wm-core-size))); }
-  to   { opacity: var(--wm-core-light);            transform: scaleX(var(--wm-core-stretch)) scale(calc(1.07 * var(--wm-core-size))); }
-}
-@keyframes bf-rays-flash {
-  0%   { filter: brightness(1);               transform: scaleX(var(--wm-stretch)) scale(1); }
-  16%  { filter: brightness(var(--wm-flash)); transform: scaleX(var(--wm-stretch)) scale(1.06); }
-  100% { filter: brightness(1);               transform: scaleX(var(--wm-stretch)) scale(1); }
-}
-
-
-/* HOME desktop: a controladora ganha presença e o nome desce um pouco. */
-@media (min-width: 861px) {
-  .panel-home .hero-stage .shot[data-i="0"] img { transform: translateY(64px) scale(1.5); transform-origin: center center; }
-  .panel-home .hero-stage .shot[data-i="2"] img { transform: translateY(90px) scale(1.45); transform-origin: center center; }
-  .panel-home .hero-stage .shot[data-i="1"] img,
-  .panel-home .hero-stage .shot[data-i="3"] img { transform: translateY(90px); }
-  .panel-home .hero-wordmark { margin-top: clamp(200px, 20vh, 280px); }
 }
 
 
@@ -320,19 +41,6 @@ button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 @media (min-width: 861px) {
   html { zoom: var(--zoom); }
   .app { min-height: var(--fold); }
-}
-
-/* Mobile: a palavra do HOME sobe para o vão sob a foto (o menu do
-   celular está no bloco MENU, no fim do arquivo). */
-@media (max-width: 600px) {
-  .app {
-    --mobile-name-y: -62px;
-    --mobile-action-height: 52px;
-    --mobile-action-width: 48%;
-  }
-
-  .panel-home .hero-wordmark { transform: translateY(var(--mobile-name-y)); }
-
 }
 
 /* ══ MENU (out/2026) ══════════════════════════════════════════════════════
@@ -353,14 +61,14 @@ button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 
    Três regras que custam caro:
    · `#app > #id` nas peças com posição própria (o menu preso no topo e a
-     barra de baixo): `.app > :not(#particle-field)`, no topo deste
+     barra de baixo): `#app.app > *`, no topo deste
      arquivo, prende todo filho do .app em position: relative com peso
      1,1,0, e só um id a mais ganha dele;
    · faixa de modelos e seções somem por `hidden` E pelos atributos
      data-area / data-sec do <html>, que o script do <head> grava antes
      da primeira pintura (sem isso, abrir direto em #8sw/apps pularia);
    · o respiro lateral (--sm-pad) é o MESMO dos painéis (16 / 28 / 48px,
-     downloads.css e info.css): menu, modelos e conteúdo começam na mesma
+     downloads.css e modelo.css): menu, modelos e conteúdo começam na mesma
      borda. */
 
 :root { --sm-pad: 16px; }
@@ -371,7 +79,6 @@ button,a { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 
 /* Sem barra fixa embaixo no computador: o fim da página é o rodapé. */
 .app { padding-bottom: 28px; }
-.app:has(#panel-home.is-on) { padding-bottom: 12px; }
 html { scroll-padding-top: 96px; }
 
 /* As duas peças que dependem da vista. `hidden` é escrito pelo main.js;
@@ -423,7 +130,7 @@ html:not([data-sec]) .msec { display: none !important; }
 .mnav__brand-txt {
   display: flex;
   flex-direction: column;
-  font: 700 24px/1 var(--font-display);
+  font: 700 21px/1 var(--font-display);
   font-variation-settings: 'wdth' 108;
   letter-spacing: .01em;
 }
@@ -487,7 +194,7 @@ html:not([data-sec]) .msec { display: none !important; }
 .mstrip { padding: 22px env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .mstrip__in {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
   gap: 12px;
   width: min(100% - 2 * var(--sm-pad), var(--frame));
   margin: 0 auto;
@@ -514,9 +221,11 @@ html:not([data-sec]) .msec { display: none !important; }
 .mstrip__img { display: grid; place-items: center; flex: none; width: 92px; height: 62px; }
 .mstrip__img img { max-width: 100%; max-height: 62px; object-fit: contain; }
 .mstrip__txt { min-width: 0; }
+.mstrip__note .note-b { display: none; }   /* seis modelos: só cabe a primeira parte */
 .mstrip__name {
+  white-space: nowrap;
   display: block;
-  font: 700 24px/1 var(--font-display);
+  font: 700 21px/1 var(--font-display);
   font-variation-settings: 'wdth' 108;
   color: var(--ink);
 }
@@ -688,14 +397,12 @@ html:not([data-sec]) .msec { display: none !important; }
     box-shadow: var(--chrome-on-shadow);
   }
   .app { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .app:has(#panel-home.is-on) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
   #app > .site-footer { display: none; }
   html { scroll-padding-top: 12px; scroll-padding-bottom: 90px; }
 
-  /* Modelos: as quatro em colunas iguais; Comparar vira um link discreto
-     embaixo delas. No celular só a primeira parte do `note` aparece. */
+  /* Modelos: três por fileira; Comparar vira um link discreto embaixo. No celular só a primeira parte do `note` aparece. */
   .mstrip { padding-top: max(10px, env(safe-area-inset-top)); }
-  .mstrip__in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .mstrip__in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .mstrip__card { padding: 6px 4px 8px; border-radius: var(--bfx-r-btn); }
   .mstrip__img { height: 34px; }
   .mstrip__img img { max-height: 34px; }
@@ -787,8 +494,8 @@ html:not([data-sec]) .msec { display: none !important; }
 /* No celular o rodapé aparece fora da HOME (que cabe na janela),
    empilhado, acima da barra fixa de baixo. */
 @media (max-width: 600px) {
-  .app:not(:has(#panel-home.is-on)) > .site-footer { display: block; padding-bottom: 8px; }
-  .app:not(:has(#panel-home.is-on)) > .site-footer .footer-row {
+  #app.app > .site-footer { display: block; padding-bottom: 8px; }
+  #app.app > .site-footer .footer-row {
     flex-direction: column;
     gap: 6px;
     padding-top: 10px;

@@ -11,25 +11,33 @@ for (const match of html.matchAll(/<script\s+src="(js\/[^"?#]+)"/g)) {
   new vm.Script(fs.readFileSync(path.join(root, match[1]), 'utf8'), { filename: match[1] });
 }
 const content = context.window.BF_CONTENT;
-assert.equal(content.models.length, 4, 'A vitrine deve conter os quatro modelos.');
-assert.equal(new Set(content.models.map(m => m.hash)).size, 4, 'Links dos modelos repetidos.');
+assert.equal(new Set(content.models.map(m => m.hash)).size, content.models.length, 'Links dos modelos repetidos.');
+// O script do <head> decide o menu antes da primeira pintura e tem a lista dele.
+const headList = (html.match(/var model = \/\^\(([^)]*)\)\$\//) || [])[1];
+assert.equal(headList, content.models.map(m => m.hash).join('|'), 'A lista de modelos do <head> não é a do content.js.');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(ids.length, new Set(ids).size, 'IDs repetidos no HTML.');
 const sections = content.sub.items.concat(content.resources ? content.resources.items : []);
-for (const section of sections) assert(ids.includes('panel-' + section.key));
+// Recursos e Conexões são trechos da página do modelo, sem painel próprio.
+for (const section of sections) if (!['info', 'conects'].includes(section.key)) assert(ids.includes('panel-' + section.key), 'Painel ausente: ' + section.key);
 let images = 0;
 for (const model of content.models) {
-  assert(model.specs.length && model.h1.length === 2 && model.switches > 0);
-  const keys = [model.shot, ...model.bands.map(b => b.img)].filter(Boolean);
-  for (const size of ['-xs', '-thumb']) assert(fs.existsSync(path.join(root, 'assets', model.shot + size + '.webp')), 'Foto ausente: ' + model.shot + size);
-  for (const key of keys) for (const size of ['', '-sm']) {
-    assert(fs.existsSync(path.join(root, 'assets', key + size + '.webp')), 'Foto ausente: ' + key + size);
-    images++;
+  assert(model.specs.length && model.h1.length === 2 && model.dimensions, 'Ficha incompleta: ' + model.id);
+  const photo = name => { assert(fs.existsSync(path.join(root, 'assets', name + '.webp')), 'Foto ausente: ' + name); images++; };
+  for (const size of ['', '-sm', '-xs', '-thumb']) photo(model.shot + size);
+  // A página do modelo (C.pages) e as fotos dela, em assets/fotos/.
+  const page = content.pages[model.hash];
+  assert(page && page.title.length === 2 && page.facts.length === 4, 'Página do modelo incompleta: ' + model.hash);
+  for (const sec of ['info', 'conects']) assert.equal(page.blocks.filter(b => b.sec === sec).length, 1, model.hash + ': falta o trecho ' + sec);
+  const names = ['hero', ...page.blocks.flatMap(b => [b.photo, ...(b.cards || []).map(c => c.photo)]).filter(Boolean)];
+  for (const name of names) for (const size of ['', '-sm']) photo('fotos/' + model.hash + '-' + name + size);
+  for (const b of page.blocks) {
+    if (b.tablet) photo('fotos/' + b.tablet);
+    for (const port of b.ports || []) assert(typeof port === 'object' ? !port.port || content.ports[port.port] : content.ports[port], 'Porta desconhecida em ' + model.hash + ': ' + port);
   }
 }
 for (const model of content.models) for (const key of model.ports || []) {
   assert(content.ports && content.ports[key], 'Porta desconhecida em ' + model.id + ': ' + key);
-  assert(fs.existsSync(path.join(root, 'assets', content.ports[key].img + '.webp')), 'Ícone de porta ausente: ' + content.ports[key].img);
 }
 for (const match of html.matchAll(/(?:src|href)="((?:assets|css|js)\/[^"?#]+)"/g)) {
   assert(fs.existsSync(path.join(root, match[1])), 'Arquivo ausente: ' + match[1]);
@@ -81,5 +89,5 @@ if (fs.existsSync(path.join(root, 'setlist', 'index.html'))) fs.cpSync(path.join
 if (fs.existsSync(path.join(root, 'bfview'))) fs.cpSync(path.join(root, 'bfview'), path.join(output, 'bfview'), { recursive: true });
 // APK do BFX OBD (obd/): o link "OBD" do rodapé baixa este arquivo.
 if (fs.existsSync(path.join(root, 'obd'))) fs.cpSync(path.join(root, 'obd'), path.join(output, 'obd'), { recursive: true });
-console.log('Validação concluída: quatro modelos, ' + sections.length + ' painéis, ' + images + ' imagens e referências locais válidas.');
+console.log('Validação concluída: ' + content.models.length + ' modelos, ' + sections.length + ' painéis, ' + images + ' imagens e referências locais válidas.');
 console.log('Site estático preparado em dist/.');

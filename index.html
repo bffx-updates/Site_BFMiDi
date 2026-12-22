@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BFMIDI — Controladoras MIDI de palco | BFFX</title>
-<meta name="description" content="Quatro controladoras MIDI de palco: BFMIDI 8SW+, 6SW+, NANO+ e MICRO S3. Tela colorida, anel de LED por footswitch, MIDI DIN5 (8SW+), TRS e USB, e editor que abre no navegador.">
+<meta name="description" content="Controladoras MIDI de palco BFMIDI 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start, com anel de LED por footswitch, USB HOST e editor que abre no navegador. E o BFX Mini Loop, looper de quatro loops por MIDI.">
 <meta name="theme-color" content="#0e1116">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://bfmidi.com.br/">
 <meta property="og:title" content="BFMIDI — Controle total aos seus pés.">
-<meta property="og:description" content="Quatro controladoras MIDI de palco: 8SW+, 6SW+, NANO+ e MICRO S3.">
+<meta property="og:description" content="Controladoras MIDI de palco: 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start. E o Mini Loop.">
 <meta property="og:image" content="https://bfmidi.com.br/assets/og-bfmidi.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -27,57 +27,47 @@
 <script>(function () {
   var p = location.hash.slice(1).toLowerCase().split('/'), a = p[0], v = p[1] || '', d = document.documentElement;
   var site = { '': 'inicio', inicio: 'inicio', controladoras: 'lineup', comparar: 'ctrl', apps: 'apps', software: 'apps', suporte: 'sup', downloads: 'sup', manual: 'sup', comprar: 'buy', loja: 'buy' };
-  var model = /^(8sw|6sw|nano|micro)$/.test(a);
+  var model = /^(8sw|6sw|nano|micro|4sw|loop)$/.test(a);
   var area = !model ? (site[a] || 'inicio') : (v === 'apps' || v === 'software') ? 'apps' : (v === 'downloads' || v === 'manual') ? 'sup' : v === 'loja' ? 'buy' : 'ctrl';
   d.setAttribute('data-area', area);
   if (model && (!v || v === 'info' || v === 'conects' || v === 'comprar')) d.setAttribute('data-sec', '');
   if (!model || v) d.setAttribute('data-boot', '');
-  /* Os quatro modelos na visão geral são a leitura guiada (js/story.js, css/story.css). */
-  if (/^(8sw|6sw|nano|micro)$/.test(a) && (!v || v === 'info' || v === 'conects')) d.setAttribute('data-story', '');
+  /* A foto da abertura, pré-carregada: a do modelo do link ou, no Início, a 8SW+. */
+  var foto = model ? (!v || v === 'info' || v === 'conects' ? a : '') : area === 'inicio' ? '8sw' : '';
+  if (foto) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesrcset="assets/fotos/' + foto + '-hero-sm.webp 800w, assets/fotos/' + foto + '-hero.webp 1600w" imagesizes="(max-width: 860px) 92vw, ' + (model ? 52 : 50) + 'vw">');
 })();
-/* A foto da 8SW+ só é pré-carregada quando ela é a primeira coisa na tela
-   (hash vazio ou #8sw). Quem entra por #nano, #nano/info ou #8sw/apps não
-   baixa 346 KB com prioridade alta que disputariam com a foto certa — a
-   <img> do HTML continua sendo a versão sem JS. */
-if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" type="image/webp" imagesrcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w" imagesizes="(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px" fetchpriority="high">');</script>
+</script>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/refine.css">
 <link rel="stylesheet" href="css/apps.css">
 <link rel="stylesheet" href="css/pages.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/info.css">
-<link rel="stylesheet" href="css/conects.css">
+<link rel="stylesheet" href="css/modelo.css">
 <link rel="stylesheet" href="css/shop.css">
 <link rel="stylesheet" href="css/downloads.css">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="stylesheet" href="css/inicio.css">
-<link rel="stylesheet" href="css/story.css">
 <!-- SEM JAVASCRIPT: nenhum item de navegação funciona (todos dependem do
-     main.js), então os menus saem (fica só a marca), e a HOME ganha embaixo
-     dela o painel Apps, que tem layout próprio sem JS e os links diretos de
-     cada plataforma. A página deixa de ter a altura travada da HOME e rola.
-     Com JS nada disto vale, e o apply() do main.js põe aria-hidden/inert no
+     main.js), então os menus saem (fica só a marca), e a foto da 8SW+ ganha
+     embaixo o painel Apps, que tem layout próprio sem JS e os links diretos de
+     cada plataforma. Com JS nada disto vale, e o apply() do main.js põe aria-hidden/inert no
      painel Apps. -->
 <noscript><style>
   #mnav-main, #mnav-buy, #mstrip, #msec, #mbar { display: none !important; }
   #panels { padding-top: 16px; }
   #panels > .panel { grid-area: auto; }
   #panel-apps { display: flex; opacity: 1; visibility: visible; }
-  .app:has(#panel-home.is-on) { height: auto; }
-  .app:has(#panel-home.is-on) > .panels { min-height: 0; }
 </style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#panels">Pular para o conteúdo</a>
 <div class="app" id="app">
-<canvas id="particle-field" aria-hidden="true"></canvas>
   <!-- O MENU (out/2026), em três níveis, cada um com um papel só
        (README, "Navegação"; textos em ui.nav do content.js):
          1 MENU PRINCIPAL  as seções do site, sempre as mesmas. No computador
                            fica preso no topo; no celular vira a barra de
                            baixo (#mbar, depois do <main>);
-         2 MODELOS         os quatro + Comparar, só nas telas de controladora;
+         2 MODELOS         os modelos + Comparar, só nas telas de controladora;
          3 SEÇÕES          as do modelo aberto, dentro da página.
        O que está aqui é a versão da primeira pintura (8SW+ aceso): o main.js
        remonta os três a partir do content.js e mantém o item aceso
@@ -100,10 +90,12 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
   </header>
   <nav class="mstrip" id="mstrip" aria-label="Modelos BFMIDI">
     <div class="mstrip__in">
-      <a class="mstrip__card" href="#8sw" data-go="model:0" aria-current="page"><span class="mstrip__img"><img src="assets/8sw-hero-front-thumb.webp" alt="" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">8SW+</span><span class="mstrip__note"><span class="note-a">8 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#6sw" data-go="model:1"><span class="mstrip__img"><img src="assets/6sw-hero-thumb.webp" alt="" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">6SW+</span><span class="mstrip__note"><span class="note-a">6 alongada</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#nano" data-go="model:2"><span class="mstrip__img"><img src="assets/nano-hero-thumb.webp" alt="" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">NANO+</span><span class="mstrip__note"><span class="note-a">6 compacta</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#micro" data-go="model:3"><span class="mstrip__img"><img src="assets/micro-hero-thumb.webp" alt="" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">MICRO S3</span><span class="mstrip__note"><span class="note-a">4 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
+<a class="mstrip__card" href="#8sw" data-go="model:0" aria-current="page"><span class="mstrip__img"><img src="assets/8sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">8SW+</span><span class="mstrip__note"><span class="note-a">8 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
+      <a class="mstrip__card" href="#6sw" data-go="model:1"><span class="mstrip__img"><img src="assets/6sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">6SW+</span><span class="mstrip__note"><span class="note-a">6 alongada</span><span class="note-b"> · tela 3,5″</span></span></span></a>
+      <a class="mstrip__card" href="#nano" data-go="model:2"><span class="mstrip__img"><img src="assets/nano-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">NANO+</span><span class="mstrip__note"><span class="note-a">6 compacta</span><span class="note-b"> · tela 3,5″</span></span></span></a>
+      <a class="mstrip__card" href="#micro" data-go="model:3"><span class="mstrip__img"><img src="assets/micro-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">MICRO S3</span><span class="mstrip__note"><span class="note-a">4 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
+      <a class="mstrip__card" href="#4sw" data-go="model:4"><span class="mstrip__img"><img src="assets/4sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">4SW Start</span><span class="mstrip__note"><span class="note-a">4 em linha</span><span class="note-b"> · sem tela</span></span></span></a>
+      <a class="mstrip__card" href="#loop" data-go="model:5"><span class="mstrip__img"><img src="assets/loop-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">Mini Loop</span><span class="mstrip__note"><span class="note-a">4 loops</span><span class="note-b"> · por MIDI</span></span></span></a>
       <a class="mstrip__cmp" href="#8sw/comparar" data-go="view:comparar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v18M16 3v18"/><path d="M3 8h5M3 16h5M16 8h5M16 16h5"/></svg><span>Comparar</span></a>
     </div>
   </nav>
@@ -117,31 +109,17 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
 <p class="sr-only" id="live-region" aria-live="polite"></p>
   <main class="panels" id="panels" tabindex="-1">
     <!-- O título da página fica FORA dos painéis: o painel que sai vira
-         aria-hidden/inert, e com o h1 dentro da HOME as outras vistas ficavam
+         aria-hidden/inert, e com o h1 dentro de um deles as outras vistas ficavam
          sem título de nível 1. O apply() do main.js troca o texto a cada vista. -->
     <h1 class="sr-only" id="hero-h1b">BFMIDI 8SW+</h1>
     <section class="panel panel-home is-on" id="panel-home" aria-hidden="false">
-      <div class="hero">
-<div class="hero-stage bf-stage" id="hero-stage">
-          <i class="bf-stage__key" aria-hidden="true"></i>
-          <figure class="shot bf-stage is-on" data-i="0" style="--home-ar:1.3927;--home-rel:1;--crop-l:1;--crop-r:1.25;--crop-t:1.05;--crop-b:0.96">
-            <i class="bf-stage__rim" aria-hidden="true"></i>
-            <i class="bf-stage__floor" aria-hidden="true"></i>
-            <div class="shot-body">
-            <img loading="lazy" src="assets/8sw-hero-front.webp"
-                 srcset="assets/8sw-hero-front-sm.webp 800w, assets/8sw-hero-front.webp 1600w"
-                 sizes="(max-width: 860px) 92vw, (max-width: 1200px) 82vw, 1000px"
-                 alt="BFMIDI 8SW+ visto de frente: oito footswitches, LIVE MODE e GLOBAL SWITCH, tela colorida com amplificador e o anel azul do footswitch 1 aceso.">
-            </div>
-          </figure>
-        </div>
-<p class="hero-wordmark" aria-hidden="true"><span class="hero-rays"><span class="hero-rays-field"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="core"></i></span></span><span class="hero-wordmark-text" id="hero-wordmark">8SW+</span></p>
-<p class="hero-kicker bf-kicker" id="hero-kicker"></p>
-<div class="hero-pitch" id="hero-pitch"></div>
-      </div>
+      <!-- Montado pelo js/modelo.js. Sem JavaScript, uma foto e a frase. -->
+      <noscript><div class="panel-inner pg"><div class="mp"><div class="mp-hero">
+        <div class="pg-head"><h2 class="pg-title">Controladoras MIDI de palco.</h2>
+          <p class="pg-lead">BFMIDI 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start, e o BFX Mini Loop. Compre na <a href="https://loja.bffx.com.br">loja online</a>.</p></div>
+        <div class="mp-photo"><img src="assets/fotos/8sw-hero-sm.webp" width="800" height="500" alt="BFMIDI 8SW+ em ângulo, com a tela acesa."></div>
+      </div></div></div></noscript>
     </section>
-    <section class="panel" id="panel-info" aria-hidden="true"></section>
-    <section class="panel" id="panel-conects" aria-hidden="true"></section>
     <section class="panel" id="panel-comprar" aria-hidden="true"></section>
     <section class="panel" id="panel-apps"><div class="apps-page" id="apps-page" data-focus="desk" data-plat="none">
   <div class="ap-wrap">
@@ -428,7 +406,7 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
           <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
           <h4 class="ap-perk__k">Bancos e presets</h4>
           <p class="ap-perk__big">10 × 6</p>
-          <p class="ap-perk__p">10 bancos, de A a J, com 6 presets cada (4 ao alcance do pé na MICRO S3).</p>
+          <p class="ap-perk__p">10 bancos, de A a J, com 6 presets cada (4 ao alcance do pé na MICRO S3 e na 4SW Start).</p>
         </li>
         <li class="ap-perk" style="--c:var(--led-live)">
           <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.6-6.5 5 13 2.6-6.5h4.8"/></svg></span>
@@ -484,7 +462,7 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
     </section>
 
     <div class="ap-foot">
-      <p class="ap-compat"><span class="ap-compat__k">Para</span> 8SW+, 6SW+, NANO+ e MICRO S3 <span class="ap-compat__dot" aria-hidden="true">·</span> <span>Backup dos presets no editor e firmware pelo atualizador online</span></p>
+      <p class="ap-compat"><span class="ap-compat__k">Para</span> 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start <span class="ap-compat__dot" aria-hidden="true">·</span> <span>Backup dos presets no editor e firmware pelo atualizador online</span></p>
       <button class="ap-link-btn js-help" type="button" commandfor="ajuda-dialog" command="show-modal" aria-haspopup="dialog">Guia de instalação e ajuda</button>
     </div>
   </div>
@@ -542,8 +520,8 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
 </div></section>
     <section class="panel" id="panel-downloads" aria-labelledby="downloads-title" aria-hidden="true" inert></section>
     <section class="panel" id="panel-manual" aria-labelledby="manual-title" aria-hidden="true" inert></section>
-    <!-- As duas páginas do menu (out/2026): Comparar, a tabela das quatro, e
-         Comprar, as quatro lado a lado (quando o Comprar do menu é tocado
+    <!-- As duas páginas do menu (out/2026): Comparar, a tabela das controladoras, e
+         Comprar, todos lado a lado (quando o Comprar do menu é tocado
          fora de um modelo). Montadas pelo main.js, textos no content.js. -->
     <section class="panel" id="panel-inicio" aria-labelledby="inicio-title" aria-hidden="true" inert></section>
     <section class="panel" id="panel-controladoras" aria-labelledby="controladoras-title" aria-hidden="true" inert></section>
@@ -564,9 +542,8 @@ if (/^#8sw\/?$/i.test(location.hash)) document.head.insertAdjacentHTML('beforeen
   <footer class="site-footer ft" id="site-footer"></footer>
 </div>
 <script src="js/content.js" defer></script>
+<script src="js/modelo.js" defer></script>
 <script src="js/main.js" defer></script>
-<script src="js/story.js" defer></script>
 <script src="js/apps.js" defer></script>
-<script src="js/particles.js" defer></script>
 </body>
 </html>

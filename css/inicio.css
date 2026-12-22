@@ -35,6 +35,7 @@ html[data-boot] #panel-home.is-on { display: none; }
 
 /* Peso 2,2,0: a moldura do sistema (#panels > .panel > .panel-inner.pg)
    pesa 1,3,0 e fixa max-width: var(--frame). */
+#panels > :is(#panel-home, #panel-comprar, #panel-comparar, #panel-loja) > .panel-inner.pg,
 #panels > #panel-inicio > .panel-inner.pg,
 #panels > #panel-controladoras > .panel-inner.pg {
   width: 100%;
@@ -482,15 +483,15 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
 }
 
 
-/* ---------- 5. os quatro modelos na escala real --------------
-   Cada modelo é uma coluna da grade. A foto fica em pé no chão da
+/* ---------- 5. os modelos na escala real ---------------------
+   Cada modelo é uma célula da grade, três por fileira. A foto fica em pé no chão da
    coluna com a largura que a medida real pede (--ln-rel = largura
-   do modelo ÷ a do mais largo), e o recorte do corpo dentro do
-   arquivo é o da visão geral (--crop-*). */
+   do modelo ÷ a do mais largo). O arquivo já é o recorte justo
+   do corpo. */
 
 .ln {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap-grid);
   margin: 0;
   padding: 0;
@@ -518,17 +519,7 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
   position: relative;
   display: block;
   width: calc(var(--ln-rel, 1) * 100%);
-  aspect-ratio: var(--ln-ar, 1.5);
-  transition: translate .35s var(--ease);
-}
-.ln-body > img {
-  position: absolute;
-  left: calc(var(--crop-l, 0) / (100 - var(--crop-l, 0) - var(--crop-r, 0)) * -100%);
-  top: calc(var(--crop-t, 0) / (100 - var(--crop-t, 0) - var(--crop-b, 0)) * -100%);
-  width: calc(100% * 100 / (100 - var(--crop-l, 0) - var(--crop-r, 0)));
-  height: calc(100% * 100 / (100 - var(--crop-t, 0) - var(--crop-b, 0)));
-  max-width: none;
-  filter: drop-shadow(0 10px 12px #000a);
+  height: auto;
 }
 .ln-name {
   margin: 0;
@@ -576,9 +567,9 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
 .ln-note { color: var(--ink-3); font-size: var(--ini-fact); line-height: 1.3; }
 .ln--short .ln-price { margin-top: 2px; font: 600 var(--t-lead)/1.2 var(--font-body); }
 @media (hover: hover) {
-  .ln-link:hover .ln-body, .ln-photo:hover .ln-body { translate: 0 -5px; }
   .ln-link:hover .ln-name { color: #fff; }
 }
+@container pg (min-width: 1200px) { .ln--short { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @container pg (max-width: 519px) {
   .ln--short { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--gap-grid); }
   .ln-note { font-size: 13px; }
@@ -599,7 +590,7 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
 }
 .ln-photo { display: block; margin-bottom: 4px; color: inherit; text-decoration: none; }
 /* A régua embaixo da foto: do tamanho do pedal, com a largura real. É ela
-   que diz que as quatro fotos estão na mesma escala. */
+   que diz que as fotos estão na mesma escala. */
 .ln-w {
   width: calc(var(--ln-rel, 1) * 100%);
   display: flex;
@@ -649,6 +640,7 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
 .pg .ln--full .ln-price { font-size: calc(var(--t-card) * 1.1); line-height: 1; }
 .ln-go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pg .ln-go > * { justify-content: center; min-width: 0; padding-inline: 12px; }
+.ln-go > :only-child { grid-column: 1 / -1; }
 @container pg (max-width: 999px) {
   .ln--full { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -796,35 +788,14 @@ a.ini-new:focus-visible, .ini-vid:focus-visible, a.ini-thumb:focus-visible {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .ini-thumb > img, .ini-new__img > img, .ini-play, .ln-body { transition: none; }
+  .ini-thumb > img, .ini-new__img > img, .ini-play { transition: none; }
 }
 
 
-/* ---------- o topo com a 8SW+ em 3D (09/12/2026) ------------- */
-/* Texto à esquerda e o palco à direita; no celular, o palco embaixo.
-   O palco é o mesmo da leitura guiada (js/story3d.js), montado pelo
-   js/story.js; até o 3D chegar (ou sem WebGL 2) fica a foto. */
-.ini-top--3d { align-items: center; }
+/* ---------- o topo: texto à esquerda e a foto da 8SW+ à direita;
+   no celular, a foto embaixo (.mp-photo, css/modelo.css) ---- */
+.ini-top--foto { align-items: center; }
 .ini-top__txt { display: grid; row-gap: 22px; min-width: 0; }
-.ini-stage {
-  position: relative; min-width: 0;
-  aspect-ratio: 16 / 11; max-height: 46svh; width: 100%;
-  margin-inline: auto;
-}
-.ini-stage::before {   /* a luz fria atrás da caixa, como no palco da leitura */
-  content: ''; position: absolute; inset: 8% 10%;
-  background: radial-gradient(closest-side, rgba(70, 120, 255, .16), transparent 70%);
-  pointer-events: none;
-}
-.ini-stage__photo, .ini-stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ini-stage__photo { object-fit: contain; transition: opacity .6s ease; }
-.ini-stage__canvas { opacity: 0; transition: opacity .6s ease; }
-.ini-stage.is-3d .ini-stage__photo { opacity: 0; }
-.ini-stage.is-3d .ini-stage__canvas { opacity: 1; }
 @container pg (min-width: 860px) {
-  .ini-top--3d { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 32px; }
-  .ini-stage { max-height: 480px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ini-stage__photo, .ini-stage__canvas { transition: none; }
+  .ini-top--foto { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 32px; }
 }
