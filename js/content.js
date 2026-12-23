@@ -51,7 +51,7 @@ window.BF_CONTENT = (function () {
 
   return {
     nav: {
-      label: 'Menu principal', home: 'BFMIDI, página inicial', models: 'Modelos',
+      models: 'Modelos',
       /* `bar`: o nome na barra de baixo do celular (sem ele, o item não entra
          lá: cabem cinco). */
       main: [

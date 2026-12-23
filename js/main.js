@@ -35,7 +35,7 @@
      mais largo. Decorativa (o nome está ao lado). */
   function shot(m, sizes) {
     var b = 'assets/' + m.hash + '-frente';
-    return '<span class="shot" style="--k:' + (m.cm[0] / WIDEST).toFixed(4) + '"><img src="' + b + '-sm.webp" srcset="' + b + '-xs.webp 400w, ' + b + '-sm.webp 800w, ' + b + '.webp 1600w" sizes="' + sizes + '" width="' + m.shot[0] + '" height="' + m.shot[1] + '" alt="" decoding="async"></span>';
+    return '<span class="shot" style="--k:' + (m.cm[0] / WIDEST).toFixed(4) + '"><img src="' + b + '-sm.webp" srcset="' + b + '-xs.webp 400w, ' + b + '-sm.webp 800w, ' + b + '.webp 1600w" sizes="' + sizes + '" width="' + m.shot[0] + '" height="' + m.shot[1] + '" alt="" loading="lazy" decoding="async"></span>';
   }
   function cota(m) { return '<span class="cota" style="--k:' + (m.cm[0] / WIDEST).toFixed(4) + '">' + esc(C.pageText.cm.replace('{w}', m.cm[0])) + '</span>'; }
   function facts(m) {
@@ -195,19 +195,21 @@
     return ALIAS[p[0]] ? { view: ALIAS[p[0]] } : null;
   }
   var view = $('#view'), apps = $('#panel-apps'), now = '';
+  /* Voltar devolve o lugar em que a página estava; clique em link abre no topo. */
+  var pos = {}, link = false;
   function scrollTo(sec, smooth) {
     var el = sec && $('#sec-' + sec), how = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant';
     if (el) el.scrollIntoView({ behavior: how, block: 'start' }); else window.scrollTo({ top: 0, behavior: how });
   }
   function show(first) {
+    var back = !first && !link; link = false;
     var r = route();
     if (!r) { if (!first) return; r = { view: 'inicio' }; }
     var key = r.m ? r.m.hash : r.view;
     if (key === now) { scrollTo(r.sec, true); return; }
-    now = key;
+    pos[now] = window.scrollY; now = key;
     view.hidden = r.view === 'apps';
     apps.hidden = r.view !== 'apps';
-    var dlg = $('dialog[open]'); if (dlg) dlg.close();
     if (r.view === 'apps') view.innerHTML = ''; else view.innerHTML = VIEW[r.view](r.m);
     var area = r.m ? 'controladoras' : r.view;
     $$('[data-v]').forEach(function (a) { if (a.getAttribute('data-v') === area) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -217,7 +219,7 @@
     /* A aba do modelo aberto à vista, quando a fileira de abas rola de lado. */
     var tab = $('.tabs [aria-current]', view); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 20;
     if (!first) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
-    if (!first || r.sec) requestAnimationFrame(function () { scrollTo(r.sec); });
+    if (!first || r.sec) requestAnimationFrame(function () { if (back && pos[key]) window.scrollTo(0, pos[key]); else scrollTo(r.sec); });
     if (r.view === 'inicio' && location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
 
@@ -245,7 +247,8 @@
     var a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.classList.contains('skip')) { e.preventDefault(); var h = $('h1', view.hidden ? apps : view); h.tabIndex = -1; h.focus(); return; }
-    if (a.getAttribute('href') === location.hash) { e.preventDefault(); scrollTo((route() || {}).sec, true); }
+    link = a.getAttribute('href') !== (location.hash || '#inicio');
+    if (!link) { e.preventDefault(); scrollTo((route() || {}).sec, true); }
   });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   buildNav(); buildFooter(); show(true);
