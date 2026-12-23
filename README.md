@@ -28,7 +28,7 @@ Site estático de https://bfmidi.com.br, em português. Refeito em 22/dez/2026 (
 - **Novidade:** um item no alto de `news` (aparecem quatro).
 - **Vídeo:** um item em `videos` e a miniatura em `assets/news/yt-<id>.webp` (640×360).
 - **Modelo novo:** um item no fim de `models` e as fotos. O `build.cjs` diz o que faltar.
-- **Fotos:** `node scripts/fotos/gerar.mjs [filtro]`, a partir do estúdio 3D em `marketing/KIT_VIDEO/01_CONTROLADORA_3D/` (a 6SW+ e a MICRO S3 usam `scripts/fotos/origem/`). Saem com fundo transparente e só a sombra de contato, em 1600 e 800 px. Mudou o ângulo da `traseira`? Refaça os pontos de `rear.at`.
+- **Fotos:** `node scripts/fotos/gerar.mjs [filtro]`, a partir do estúdio 3D em `marketing/KIT_VIDEO/01_CONTROLADORA_3D/` (a 6SW+ e a MICRO S3 usam `scripts/fotos/origem/`). Saem com fundo transparente e só a sombra de contato, em 1600 e 800 px. A luz do fundo branco é a tabela `CLARO` do `estudio.mjs`: quatro luzes de estúdio somadas à foto, feitas no Blender pelo `luzes.py` e guardadas em `luzes/` (as que o kit já tem saem do kit). Foto escura ou clara demais se acerta ali, sem abrir o Blender. Mudou o ângulo da `traseira`? Refaça os pontos de `rear.at`.
 - **App OBD do rodapé:** troque `obd/bfx-obd.apk`.
 
 ## Regras do visual

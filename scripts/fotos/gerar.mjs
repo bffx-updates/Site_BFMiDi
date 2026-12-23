@@ -9,6 +9,8 @@
    vêm as fotos do estúdio do Blender. A 6SW+ e a MICRO S3 usam as cópias de
    scripts/fotos/origem/, porque o kit não tem os quatro ângulos delas.
 
+   As luzes somadas a cada foto saem do luzes.py (Blender) e ficam em luzes/.
+
    Foto nova = uma linha em FOTOS. O que cada campo faz está no estudio.mjs. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,21 +43,23 @@ const M = {
 const PERTO = {
   '8sw': [.19, .012, .62], '6sw': [.055, .01, .42], nano: [.19, .03, .62], micro: [.11, .12, .78]
 };
+/* Vistas mais de cima: a frente aparece estreita e pede mais do rebatedor. */
+const FRENTE = { rebate: .8 };
 const comTela = (h) => [
   { m: h, cena: 'hero',     angulo: 'heroi',    aneis: 'preset', ativo: 0 },
   { m: h, cena: 'saidas',   angulo: 'saidas',   aneis: 'preset', ativo: 0 },
-  { m: h, cena: 'preset',   angulo: 'geral',    aneis: 'preset', ativo: 1, pisa: 2 },
+  { m: h, cena: 'preset',   angulo: 'geral',    aneis: 'preset', ativo: 1, pisa: 2, luz: FRENTE },
   { m: h, cena: 'live',     angulo: 'tela',     aneis: 'live' },
   { m: h, cena: 'perto',    angulo: 'tela',     aneis: 'live', recorte: PERTO[h] },
-  { m: h, cena: 'traseira', angulo: 'traseira', aneis: 'todos', ev: -.35 }
+  { m: h, cena: 'traseira', angulo: 'traseira', aneis: 'todos' }
 ];
 const FOTOS = [
   ...comTela('8sw'), ...comTela('6sw'), ...comTela('nano'), ...comTela('micro'),
-  { m: '4sw', cena: 'hero',     angulo: 'geral',    aneis: 'todos' },
-  { m: '4sw', cena: 'preset',   angulo: 'superior', aneis: 'preset', ativo: 2, pisa: 3 },
-  { m: '4sw', cena: 'live',     angulo: 'direita',  aneis: 'todos' },
+  { m: '4sw', cena: 'hero',     angulo: 'geral',    aneis: 'todos', luz: FRENTE },
+  { m: '4sw', cena: 'preset',   angulo: 'superior', aneis: 'preset', ativo: 2, pisa: 3, luz: FRENTE },
+  { m: '4sw', cena: 'live',     angulo: 'direita',  aneis: 'todos', luz: FRENTE },
   { m: '4sw', cena: 'led',      angulo: 'sw3',      aneis: 'todos' },
-  { m: '4sw', cena: 'traseira', arquivo: 'estudio2_4sw/traseira.png', ev: -.35 },
+  { m: '4sw', cena: 'traseira', arquivo: 'estudio2_4sw/traseira.png' },
   { m: '4sw', shot: '4sw-frente', angulo: 'reto', aneis: 'preset', ativo: 0, corte: 'corpo' },
   /* a fileira em escala (Início, Controladoras, menu, Comprar): todas iguais */
   { m: '8sw', shot: '8sw-frente', angulo: 'tela', aneis: 'preset', ativo: 0, corte: 'corpo' },
@@ -66,7 +70,7 @@ const FOTOS = [
   { m: 'loop', cena: 'loops',    arquivo: 'estudio2_miniloop/close-loops.png', opaca: true },
   { m: 'loop', cena: 'presets',  arquivo: 'estudio2_miniloop/superior.png' },
   { m: 'loop', cena: 'logo',     arquivo: 'estudio2_miniloop/close-logo.png', opaca: true },
-  { m: 'loop', cena: 'traseira', arquivo: 'estudio2_miniloop/conectores.png', ev: -.35 },
+  { m: 'loop', cena: 'traseira', arquivo: 'estudio2_miniloop/conectores.png' },
   { m: 'loop', shot: 'loop-frente', arquivo: 'estudio2_miniloop/reto.png', corte: 'corpo' }
 ];
 
@@ -74,7 +78,10 @@ const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const servidor = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/vazio.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<!doctype html><meta charset=utf-8>'); return; }
-  const f = path.join(raiz, p);
+  let f = path.join(raiz, p);
+  /* as luzes que o kit não tem moram aqui: luzes/<pasta do kit ou de origem>/ */
+  const luz = /([^/]+)\/([^/]+-(?:luzes|contra))\.(?:png|webp)$/.exec(p);
+  if (luz && !fs.existsSync(f)) f = path.join(aqui, 'luzes', luz[1], luz[2] + '.webp');
   if (!f.startsWith(raiz) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TIPO[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
@@ -85,7 +92,10 @@ const base = 'http://127.0.0.1:' + servidor.address().port;
 const filtros = process.argv.slice(2);
 const nome = (f) => f.shot || f.m + '-' + f.cena;
 const lista = FOTOS.filter((f) => !filtros.length || filtros.some((x) => nome(f).includes(x)));
-fs.mkdirSync(path.join(site, 'assets/fotos'), { recursive: true });
+/* Provas: SAIDA=<pasta> grava fora do site; AJUSTE='{"ev":0}' muda os campos de todas. */
+const saida = process.env.SAIDA || path.join(site, 'assets');
+if (process.env.AJUSTE) lista.forEach((f) => Object.assign(f, JSON.parse(process.env.AJUSTE)));
+fs.mkdirSync(path.join(saida, 'fotos'), { recursive: true });
 const { cdp, fechar } = await abrirChrome({ porta: +process.env.PORTA || 9471, largura: 800, altura: 600, extras: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 let falhas = 0;
 try {
@@ -100,7 +110,7 @@ try {
       const r = await cdp.js(`E.foto(${JSON.stringify(base + KIT)}, ${JSON.stringify(M[f.m])}, ${JSON.stringify(f)}, ${JSON.stringify(larg)})`);
       const kb = r.map((x, i) => {
         const b = Buffer.from(x.b64, 'base64');
-        fs.writeFileSync(path.join(site, 'assets', f.shot ? '' : 'fotos', nome(f) + suf[i] + '.webp'), b);
+        fs.writeFileSync(path.join(saida, f.shot ? '' : 'fotos', nome(f) + suf[i] + '.webp'), b);
         return Math.round(b.length / 1024);
       });
       console.log(nome(f).padEnd(16), r[0].w + '×' + r[0].h, kb.join(' / ') + ' KB');

@@ -12,7 +12,15 @@ const PRESETS = ['LIMPO', 'CRUNCH', 'SOLO', 'BALADA', 'AMBIENTE', 'PESADO'];
 const EFEITOS = ['COMP', 'DRIVE', 'BOOST', 'CHORUS', 'TAP', 'DELAY'];
 const LIGADOS = [true, true, false, true, false, true];
 const FONTE = 'system-ui, "Segoe UI", Roboto, sans-serif';
-const CONTRASTE = .22, EV = -.85;
+/* A LUZ DO SITE (23/12/2026, "elas estão muito escuras"). A foto do kit foi feita
+   para vídeo de fundo preto: no branco, a frente da caixa virava um bloco sem
+   forma. Aqui a exposição sobe e quatro luzes separadas (scripts/fotos/luzes.py)
+   entram por cima: o rebatedor mostra a frente e os parafusos, as laterais e a
+   contraluz desenham as quinas. A caixa continua preta. Valores em luz linear. */
+const CONTRASTE = .18, EV = -.14;
+const g3 = (v) => [v, v, v];
+const CLARO = { ambiente: 1, tinta: .3, contorno: 1, derrama: 1.3, esquerda: g3(.24), direita: g3(.5), rebate: g3(.42), contra: g3(.03) };
+const climaDe = (f) => ({ ...CLARO, ...Object.fromEntries(Object.entries(f.luz || {}).map(([k, v]) => [k, typeof v === 'number' && Array.isArray(CLARO[k]) ? g3(v) : v])) });
 const novo = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
 
 function desenharTela(modo, n, ativo) {
@@ -29,11 +37,11 @@ function desenharTela(modo, n, ativo) {
     const x = 22 + (i % cols) * passo, y = 88 + (i < cols ? 1 : 0) * 192, h = 178;
     const live = modo === 'live', on = live ? LIGADOS[i] : i === ativo, cor = live ? COR.fs[i] : COR.azul;
     g.beginPath(); g.roundRect(x, y, bw, h, 20);
-    g.fillStyle = on ? cor : live ? '#0f1622' : '#121b29'; g.fill();
+    g.fillStyle = on ? cor : live ? '#141d2c' : '#1a2638'; g.fill();
     g.lineWidth = 3; g.strokeStyle = on ? 'rgba(255,255,255,.6)' : live ? cor : '#22324a'; g.stroke();
-    g.textAlign = 'center'; g.fillStyle = on ? '#fff' : '#c3cfdf';
+    g.textAlign = 'center'; g.fillStyle = on ? '#fff' : '#dbe5f2';
     g.font = (live ? '800 46px ' : '800 60px ') + FONTE; g.fillText(live ? EFEITOS[i] : 'A' + (i + 1), x + bw / 2, y + 74);
-    g.font = '700 25px ' + FONTE; g.fillStyle = on ? 'rgba(255,255,255,.88)' : '#8597ae';
+    g.font = '700 25px ' + FONTE; g.fillStyle = on ? 'rgba(255,255,255,.92)' : '#adbdd2';
     g.fillText(live ? (on ? 'LIGADO' : 'DESLIGADO') : PRESETS[i], x + bw / 2, y + 135);
   }
   return cv;
@@ -74,11 +82,35 @@ function semSombra(g, W, H) {
   g.putImageData(d, 0, 0);
 }
 
-/* As fotos do kit saem mais claras que o site: a mesma exposição e a mesma
-   curva que o compositor aplica nas controladoras. */
-function revelar(g, W, H, ev) {
+/* Foto que não passa pelo compositor (o Mini Loop e a traseira da 4SW): a mesma
+   conta dele, com as mesmas quatro luzes (iluminar() e luzDoPalco() do kit). */
+async function revelar(g, W, H, ev, contraste, base, clima) {
+  const passe = async (suf) => {
+    const r = await fetch(base + suf); if (!r.ok) return null;
+    const im = await createImageBitmap(await r.blob()), c = novo(W, H).getContext('2d', { willReadFrequently: true });
+    c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, W, H);
+    return c.getImageData(0, 0, W, H).data;
+  };
+  const L = await passe('-luzes.png'), K = await passe('-contra.png');
+  if (L && K) {
+    const lin = (v) => Math.pow(v, 2.2), cod = Float32Array.from({ length: 256 }, (_, i) => (Math.exp(i / 255 * 5.4848) - 1) / 60), in8 = Float32Array.from({ length: 256 }, (_, i) => lin(i / 255));
+    const [e, r, b, c] = ['esquerda', 'direita', 'rebate', 'contra'].map((n) => clima[n][0]), ganho = 2 ** ev * clima.ambiente;
+    const d = g.getImageData(0, 0, W, H), p = d.data, suave = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3]) {
+      const luz = cod[L[i]] * e + cod[L[i + 1]] * r + cod[L[i + 2]] * b + cod[K[i]] * c;
+      const o = [in8[p[i]], in8[p[i + 1]], in8[p[i + 2]]], y = o[0] * .2126 + o[1] * .7152 + o[2] * .0722, m = .7 * suave((y - .05) / .15);
+      for (let k = 0; k < 3; k++) {
+        let v = o[k] * ganho + luz * (1 - m + m * Math.max(.7, Math.min(1.4, o[k] / Math.max(y, .004))));
+        if (v > .55) v = .55 + .45 * (1 - Math.exp(-(v - .55) / .45));
+        v = Math.pow(v, 1 / 2.2); p[i + k] = 255 * (v + (v * v * (3 - 2 * v) - v) * contraste);
+      }
+    }
+    g.putImageData(d, 0, 0);
+    return;
+  }
+  console.warn('sem as luzes: ' + base);
   const d = g.getImageData(0, 0, W, H), p = d.data, lut = new Uint8ClampedArray(256);
-  for (let i = 0; i < 256; i++) { const c = Math.pow(Math.min(1, Math.pow(i / 255, 2.2) * 2 ** ev), 1 / 2.2); lut[i] = 255 * (c + (c * c * (3 - 2 * c) - c) * CONTRASTE); }
+  for (let i = 0; i < 256; i++) { const c = Math.pow(Math.min(1, Math.pow(i / 255, 2.2) * 2 ** ev), 1 / 2.2); lut[i] = 255 * (c + (c * c * (3 - 2 * c) - c) * contraste); }
   for (let i = 0; i < p.length; i += 4) { p[i] = lut[p[i]]; p[i + 1] = lut[p[i + 1]]; p[i + 2] = lut[p[i + 2]]; }
   g.putImageData(d, 0, 0);
 }
@@ -98,7 +130,7 @@ async function palcoDe(kit, m) {
     palcos.clear();
     const { criarPalcoFoto } = await import(kit + 'scripts/palco_foto.mjs');
     const pacote = m.pacote ? { pasta: m.pacote, ext: '.webp', luzDiferenca: true, pisadaRecortes: true } : {};
-    palcos.set(m.modelo, await criarPalcoFoto({ estudio: 2, modelo: m.modelo, angulos: [], semPisada: m.semPisada, ...pacote }));
+    palcos.set(m.modelo, await criarPalcoFoto({ estudio: 2, modelo: m.modelo, angulos: [], semPisada: m.semPisada, luzes: true, ...pacote }));
   }
   return palcos.get(m.modelo);
 }
@@ -110,7 +142,7 @@ async function tomada(kit, m, f) {
     const im = await createImageBitmap(await (await fetch(kit + f.arquivo)).blob());
     const cv = novo(SS, SS * im.height / im.width), g = cv.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, cv.width, cv.height);
-    revelar(g, cv.width, cv.height, f.ev ?? EV);
+    await revelar(g, cv.width, cv.height, f.ev ?? EV, f.contraste ?? CONTRASTE, kit + f.arquivo.replace(/\.png$/, ''), climaDe(f));
     const corpo = caixa(cv);
     if (!f.opaca) esfumar(g, cv.width, cv.height, [[0, 0], [1, 1]]);
     return { cv, corpo };
@@ -126,7 +158,7 @@ async function tomada(kit, m, f) {
   if (f.pisa) p.pressionar(f.pisa, 1);
   p.tela(desenharTela(f.aneis === 'preset' ? 'preset' : 'live', m.teclas, f.ativo || 0));
   const W = SS, H = Math.round(SS / p.proporcao(f.angulo)), macro = f.angulo.startsWith('sw');
-  const o = { angulo: f.angulo, escala: macro ? 1 : .8, foco: [.5, .5], contraste: CONTRASTE, exposicao: f.ev ?? null };
+  const o = { angulo: f.angulo, escala: macro ? 1 : .8, foco: [.5, .5], contraste: f.contraste ?? CONTRASTE, exposicao: f.ev ?? EV, luzes: climaDe(f) };
   const cv = novo(W, H), g = cv.getContext('2d', { willReadFrequently: true });
   g.drawImage(p.filmar(W, H, o), 0, 0);
   const corpo = caixa(cv);
@@ -135,7 +167,7 @@ async function tomada(kit, m, f) {
   const luz = novo(W / 4, H / 4);
   luz.getContext('2d').drawImage(p.filmar(W, H, { ...o, luz: true }), 0, 0, luz.width, luz.height);
   g.save(); g.globalCompositeOperation = 'screen';
-  for (const [r, a] of [[4, .5], [14, .46], [40, .3]]) { g.filter = `blur(${r * W / 1500}px)`; g.globalAlpha = a; g.drawImage(luz, 0, 0, W, H); }
+  for (const [r, a] of [[4, .6], [14, .62], [40, .42]]) { g.filter = `blur(${r * W / 1500}px)`; g.globalAlpha = a; g.drawImage(luz, 0, 0, W, H); }
   g.restore();
   return { cv, corpo };
 }
