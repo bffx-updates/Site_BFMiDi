@@ -116,7 +116,7 @@
         '<table class="cmp"><thead><tr><th scope="col"><span class="sr-only">' + esc(K.feature) + '</span></th>' + CTRLS.map(function (m, i) {
           return '<th scope="col" data-c="' + i + '"><a href="#' + m.hash + '">' + shot(m, '180px') + '<b>' + esc(m.tab) + '</b></a></th>';
         }).join('') + '</tr></thead><tbody>' +
-        line(K.price, function (m, i) { return cell(m, i, '<b>' + esc(price(m) || C.soon) + '</b>'); }) +
+        line(K.price, function (m, i) { return cell(m, i, '<b' + (m.price ? '' : ' class="is-soon"') + '>' + esc(price(m) || C.soon) + '</b>'); }) +
         K.rows.map(function (r) {
           return line(r.label, function (m, i) {
             var has = !r.port || m.ports.indexOf(r.port) >= 0;

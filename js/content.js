@@ -185,7 +185,7 @@ window.BF_CONTENT = (function () {
           { kind: 'pair', title: 'Um comando para tudo, ou um por loop.', cards: [
             { photo: 'presets', alt: 'Mini Loop visto de cima.',
               title: '10 combinações prontas', body: 'Cada preset guarda quais loops ficam ligados. Um Program Change, de 0 a 9, chama a combinação.' },
-            { photo: 'hero', alt: 'Mini Loop em ângulo, com as etiquetas dos loops 1 a 4 no painel.',
+            { photo: 'logo', frame: true, alt: 'Logo BFX Mini Loop de perto, com o símbolo do infinito em azul.',
               title: 'Loop por loop', body: 'CC 80 a 83, um por loop: 127 liga e 0 desliga. Dá para trocar os números e o canal MIDI.' }
           ] },
           { kind: 'notes', title: 'Configuração pelo Wi‑Fi, sem instalar nada.', notes: [
@@ -208,7 +208,7 @@ window.BF_CONTENT = (function () {
 
     pageText: {
       buy: 'Comprar na loja online', wait: 'Esgotado? Entre no grupo de espera',
-      store: 'A compra é feita na loja online da BFFX, em loja.bffx.com.br.',
+      store: 'A compra é feita na loja online, em loja.bffx.com.br.',
       soon: 'Ainda não está à venda.', ask: 'Perguntar no WhatsApp', askHref: WA,
       fit: 'É {a} sua se você quer', fitLoop: 'É o que você procura se quer', other: 'Veja outra se você quer', otherLoop: 'Veja também',
       rear: 'Conexões', others: 'Os outros modelos', compare: 'Comparar as controladoras', all: 'Ver as controladoras',
@@ -287,7 +287,7 @@ window.BF_CONTENT = (function () {
     },
 
     store: {
-      title: 'Comprar', lead: 'A venda é na loja online da BFFX, em loja.bffx.com.br. Escolha o modelo e o botão leva direto à página dele.',
+      title: 'Comprar', lead: 'A venda é na loja online, em loja.bffx.com.br. Escolha o modelo e o botão leva direto à página dele.',
       buy: 'Comprar', see: 'Ver detalhes', waitTitle: 'Esgotou?', wait: 'Fale com o Branco no WhatsApp para entrar no grupo de espera do próximo lote.', waitGo: 'Chamar no WhatsApp', waitHref: WA,
       doubt: 'Em dúvida entre duas?', compare: 'Comparar as controladoras'
     },
@@ -307,7 +307,7 @@ window.BF_CONTENT = (function () {
           { key: 'freq',    title: 'Gerador de Frequência', text: 'As notas das cordas da guitarra, para testar afinadores.', href: 'https://bffx-updates.github.io/Gerador_Frequencia/' },
           { key: 'rivus',   title: 'Rivus Board Planner', text: 'Site externo: monte o pedalboard na tela e meça os cabos antes de comprar.', href: RIVUS }
         ] },
-        { title: 'Falar com a BFFX', links: [
+        { title: 'Falar com a gente', links: [
           { key: 'whatsapp', title: 'WhatsApp', text: 'Dúvidas, pedidos e suporte.', href: WA },
           { key: 'mail',     title: 'contato@bfmidi.com.br', text: 'Por e-mail.', href: 'mailto:contato@bfmidi.com.br' }
         ] }
