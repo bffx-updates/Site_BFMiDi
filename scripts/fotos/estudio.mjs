@@ -40,16 +40,38 @@ function desenharTela(modo, n, ativo) {
 }
 
 /* A borda da FOTO, quando cai dentro do quadro, some num degradê: a sombra do
-   chão ocupa a foto inteira, e o retângulo dela apareceria no fundo escuro. */
+   chão ocupa a foto inteira, e o retângulo dela apareceria no fundo. Só a
+   SOMBRA esmaece (alfa parcial): o corpo do aparelho é opaco e fica inteiro. */
 function esfumar(g, W, H, [[x0, y0], [x1, y1]]) {
   const X0 = x0 * W, X1 = x1 * W, Y0 = y0 * H, Y1 = y1 * H, f = .14 * Math.min(X1 - X0, Y1 - Y0);
-  g.save(); g.globalCompositeOperation = 'destination-out';
-  const faixa = (a, b, c, d, x, y, w, h) => { const l = g.createLinearGradient(a, b, c, d); l.addColorStop(0, '#000'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(x, y, w, h); };
-  if (X0 > -f) faixa(X0, 0, X0 + f, 0, X0 - 1, 0, f + 1, H);
-  if (X1 < W + f) faixa(X1, 0, X1 - f, 0, X1 - f, 0, f + 1, H);
-  if (Y0 > -f) faixa(0, Y0, 0, Y0 + f, 0, Y0 - 1, W, f + 1);
-  if (Y1 < H + f) faixa(0, Y1, 0, Y1 - f, 0, Y1 - f, W, f + 1);
-  g.restore();
+  const d = g.getImageData(0, 0, W, H), p = d.data, s = (t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
+  const fx = new Float32Array(W), fy = new Float32Array(H);
+  for (let x = 0; x < W; x++) fx[x] = s((x - X0) / f) * s((X1 - x) / f);
+  for (let y = 0; y < H; y++) fy[y] = s((y - Y0) / f) * s((Y1 - y) / f);
+  for (let y = 0, i = 3; y < H; y++) for (let x = 0; x < W; x++, i += 4) if (p[i] && p[i] < 252) p[i] *= fx[x] * fy[y];
+  g.putImageData(d, 0, 0);
+}
+
+/* A sombra que fica é a de CONTATO: acompanha o contorno do aparelho e chega a
+   zero antes da borda do quadro. (A do estúdio é uma mancha do tamanho do chão,
+   que num fundo claro vira um retângulo cinza.) */
+function sombraDeContato(g, W, H) {
+  const d = g.getImageData(0, 0, W, H), p = d.data, m = novo(W, H), mg = m.getContext('2d'), md = mg.createImageData(W, H);
+  for (let i = 3; i < p.length; i += 4) md.data[i] = p[i] > 249 ? 255 : 0;
+  mg.putImageData(md, 0, 0);
+  const b = novo(W, H), bg = b.getContext('2d');
+  bg.filter = `blur(${W * .024}px)`; bg.drawImage(m, 0, W * .008);
+  const f = bg.getImageData(0, 0, W, H).data;
+  for (let i = 3; i < p.length; i += 4) if (p[i] && p[i] < 250) { const t = Math.min(1, f[i] / 128); p[i] = Math.max(p[i] > 225 ? p[i] * Math.min(1, t * 2) : 0, p[i] * t * t * (3 - 2 * t)); }
+  g.putImageData(d, 0, 0);
+}
+
+/* Tira a sombra do chão (a fileira em escala é recortada rente ao corpo, e a
+   sombra cortada viraria uma cunha cinza nos cantos). */
+function semSombra(g, W, H) {
+  const d = g.getImageData(0, 0, W, H), p = d.data;
+  for (let i = 3; i < p.length; i += 4) p[i] = p[i] < 215 ? 0 : p[i] > 251 ? 255 : (p[i] - 215) * 7;
+  g.putImageData(d, 0, 0);
 }
 
 /* As fotos do kit saem mais claras que o site: a mesma exposição e a mesma
@@ -119,12 +141,15 @@ async function tomada(kit, m, f) {
 }
 
 /* f.corte: 'corpo' = recorte justo no aparelho (as fotos da fileira em escala);
+   f.recorte [x, y, largura], em frações do corpo = um pedaço de perto;
    senão, quadro de proporção `prop` com o aparelho no meio ocupando `ocupa` da
    largura (ou da altura, o que bater primeiro) e `desvio` em frações do quadro. */
 export async function foto(kit, m, f, larguras) {
   const { cv, corpo: [x0, y0, x1, y1] } = await tomada(kit, m, f);
+  if (f.corte === 'corpo') semSombra(cv.getContext('2d'), cv.width, cv.height);
   let sx, sy, sw, sh;
   if (f.corte === 'corpo') { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; }
+  else if (f.recorte) { sw = (x1 - x0) * f.recorte[2]; sh = sw / 1.6; sx = x0 + (x1 - x0) * f.recorte[0]; sy = y0 + (y1 - y0) * f.recorte[1]; }
   else if (f.opaca || f.angulo?.startsWith('sw')) {
     const prop = f.prop || 1.6; sw = Math.min(cv.width, cv.height * prop) / (f.zoom || 1); sh = sw / prop;
     sx = (cv.width - sw) / 2 + (f.desvio?.[0] || 0) * sw; sy = (cv.height - sh) / 2 + (f.desvio?.[1] || 0) * sh;
@@ -138,6 +163,7 @@ export async function foto(kit, m, f, larguras) {
     const s = novo(larg, larg * sh / sw), g = s.getContext('2d');
     g.imageSmoothingQuality = 'high';
     g.drawImage(cv, sx, sy, sw, sh, 0, 0, s.width, s.height);
+    if (f.corte !== 'corpo' && !f.recorte && !f.opaca && !f.angulo?.startsWith('sw')) { sombraDeContato(g, s.width, s.height); esfumar(g, s.width, s.height, [[0, 0], [1, 1]]); }
     const blob = await new Promise((ok) => s.toBlob(ok, 'image/webp', f.q || (larg > 1000 ? .72 : .78)));
     const b = new Uint8Array(await blob.arrayBuffer());
     let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768));

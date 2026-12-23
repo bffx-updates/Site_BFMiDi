@@ -1,93 +1,85 @@
-/* Valida o conteúdo e copia apenas os arquivos públicos da vitrine. */
+/* Confere o conteúdo da vitrine e copia os arquivos públicos para dist/.
+   Publica-se só depois de passar aqui (SUBIR_SITE_GITHUB). */
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const context = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'js/content.js'), 'utf8'), context);
-for (const match of html.matchAll(/<script\s+src="(js\/[^"?#]+)"/g)) {
-  new vm.Script(fs.readFileSync(path.join(root, match[1]), 'utf8'), { filename: match[1] });
-}
-const content = context.window.BF_CONTENT;
-assert.equal(new Set(content.models.map(m => m.hash)).size, content.models.length, 'Links dos modelos repetidos.');
-// O script do <head> decide o menu antes da primeira pintura e tem a lista dele.
-const headList = (html.match(/var model = \/\^\(([^)]*)\)\$\//) || [])[1];
-assert.equal(headList, content.models.map(m => m.hash).join('|'), 'A lista de modelos do <head> não é a do content.js.');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const has = name => fs.existsSync(path.join(root, name));
+const file = (name, why) => assert(has(name), why + ': ' + name);
+let images = 0;
+const image = name => { file('assets/' + name + '.webp', 'Imagem ausente'); images++; };
+/* Link do conteúdo: externo, rota do site ou arquivo que precisa existir. */
+const VIEWS = ['inicio', 'controladoras', 'comparar', 'comprar', 'apps', 'suporte'];
+const link = (href, where) => {
+  assert(href, 'Link vazio em ' + where);
+  if (/^(https:\/\/|mailto:)/.test(href)) return;
+  if (href[0] === '#') return assert(VIEWS.includes(href.slice(1)) || C.models.some(m => m.hash === href.slice(1)), 'Rota desconhecida em ' + where + ': ' + href);
+  file(href.endsWith('/') ? href + 'index.html' : href, 'Página ausente em ' + where);
+};
+
+const html = read('index.html');
+const box = { window: {} };
+vm.runInNewContext(read('js/content.js'), box);
+const C = box.window.BF_CONTENT;
+
+// index.html: scripts válidos, ids únicos, arquivos locais presentes.
+for (const [, src] of html.matchAll(/<script\s+src="(js\/[^"?#]+)[^"]*"/g)) new vm.Script(read(src), { filename: src });
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 assert.equal(ids.length, new Set(ids).size, 'IDs repetidos no HTML.');
-const sections = content.sub.items.concat(content.resources ? content.resources.items : []);
-// Recursos e Conexões são trechos da página do modelo, sem painel próprio.
-for (const section of sections) if (!['info', 'conects'].includes(section.key)) assert(ids.includes('panel-' + section.key), 'Painel ausente: ' + section.key);
-let images = 0;
-for (const model of content.models) {
-  assert(model.specs.length && model.h1.length === 2 && model.dimensions, 'Ficha incompleta: ' + model.id);
-  const photo = name => { assert(fs.existsSync(path.join(root, 'assets', name + '.webp')), 'Foto ausente: ' + name); images++; };
-  for (const size of ['', '-sm', '-xs', '-thumb']) photo(model.shot + size);
-  // A página do modelo (C.pages) e as fotos dela, em assets/fotos/.
-  const page = content.pages[model.hash];
-  assert(page && page.title.length === 2 && page.facts.length === 4, 'Página do modelo incompleta: ' + model.hash);
-  for (const sec of ['info', 'conects']) assert.equal(page.blocks.filter(b => b.sec === sec).length, 1, model.hash + ': falta o trecho ' + sec);
-  const names = ['hero', ...page.blocks.flatMap(b => [b.photo, ...(b.cards || []).map(c => c.photo)]).filter(Boolean)];
-  for (const name of names) for (const size of ['', '-sm']) photo('fotos/' + model.hash + '-' + name + size);
-  for (const b of page.blocks) {
-    if (b.tablet) photo('fotos/' + b.tablet);
-    for (const port of b.ports || []) assert(typeof port === 'object' ? !port.port || content.ports[port.port] : content.ports[port], 'Porta desconhecida em ' + model.hash + ': ' + port);
+for (const id of ['view', 'panel-apps', 'nav', 'bar', 'footer', 'gets']) assert(ids.includes(id), 'Falta o elemento #' + id);
+for (const [, src] of html.matchAll(/(?:src|href)="((?:assets|css|js)\/[^"?#]+)[^"]*"/g)) file(src, 'Arquivo ausente');
+for (const [, set] of html.matchAll(/srcset="([^"]+)"/g)) for (const part of set.split(',')) file(part.trim().split(' ')[0], 'Arquivo ausente');
+// O instalador do Windows: link e tamanho trocados por build_windows_installer_cloud.sh.
+const setup = html.match(/href="(assets\/apps\/BFMiDi-Editor-[^"]+-Setup\.exe)"/);
+const size = html.match(/Setup\.exe · (\d+,\d) MB/);
+assert(setup && size, 'Link ou tamanho do Setup.exe fora do padrão.');
+assert(Math.abs(fs.statSync(path.join(root, setup[1])).size / 1048576 - parseFloat(size[1].replace(',', '.'))) < .11, 'O tamanho do Setup.exe na página não é o do arquivo.');
+assert(!/Wi-Fi/.test(html + read('js/content.js')), 'Escreva Wi\u2011Fi com o hífen que não quebra (U+2011).');
+
+// Modelos.
+const hashes = C.models.map(m => m.hash);
+assert.equal(new Set(hashes).size, hashes.length, 'Modelos com o mesmo endereço.');
+for (const m of C.models) {
+  const at = m.hash + ': ';
+  for (const k of ['tab', 'id', 'art', 'count', 'lead', 'alt']) assert(m[k], at + 'falta ' + k);
+  assert(m.cm.length === 2 && m.shot.length === 2 && m.facts.length >= 5 && m.fit.length && m.other.length, at + 'ficha incompleta');
+  assert.equal(!!m.price, !!m.store, at + 'preço e link da loja andam juntos');
+  if (m.store) link(m.store, m.hash);
+  for (const s of ['', '-sm', '-xs']) image(m.hash + '-frente' + s);
+  assert.equal(m.blocks.filter(b => b.sec === 'info').length, 1, at + 'um bloco (só um) com sec: info');
+  const photos = ['hero', 'traseira', ...m.blocks.flatMap(b => [b.photo, ...(b.cards || []).map(c => c.photo)]).filter(Boolean)];
+  for (const p of photos) for (const s of ['', '-sm']) image('fotos/' + m.hash + '-' + p + s);
+  for (const b of m.blocks) {
+    assert(b.title && ['pair', 'split', 'notes'].includes(b.kind), at + 'bloco inválido');
+    if (b.tablet) image('fotos/' + b.tablet);
+    for (const c of b.cards || [b]) if (c.photo || c.tablet) assert(c.alt, at + 'foto sem descrição');
   }
-}
-for (const model of content.models) for (const key of model.ports || []) {
-  assert(content.ports && content.ports[key], 'Porta desconhecida em ' + model.id + ': ' + key);
-}
-for (const match of html.matchAll(/(?:src|href)="((?:assets|css|js)\/[^"?#]+)"/g)) {
-  assert(fs.existsSync(path.join(root, match[1])), 'Arquivo ausente: ' + match[1]);
-}
-// Os cartões de Downloads/Manual apontam para páginas locais (backup-view/,
-// monitor-midi/) pelo content.js, que o laço acima não enxerga.
-for (const section of content.resources ? content.resources.items : []) {
-  for (const link of section.links || []) {
-    if (!link.href || /^(https?:|#|mailto:)/.test(link.href)) continue;
-    assert(fs.existsSync(path.join(root, link.href.split(/[?#]/)[0])), 'Página ausente: ' + link.href);
+  for (const k of m.ports) assert(C.ports[k], at + 'porta desconhecida: ' + k);
+  for (const [k, x, y] of m.rear.at) {
+    const key = typeof k === 'string' ? k : k.port;
+    assert(key ? C.ports[key] : k.tag, at + 'porta desconhecida na traseira');
+    assert(x > 0 && x < 100 && y > m.rear.cut[0] && y < m.rear.cut[1], at + 'porta fora da foto');
+    if (key && key !== 'v9') assert(m.kind === 'loop' || m.ports.includes(key), at + 'a traseira mostra uma porta que a lista não tem: ' + key);
   }
+  for (const [to] of m.other) assert(hashes.includes(to) || VIEWS.includes(to), at + 'modelo desconhecido em `other`: ' + to);
 }
-// Páginas do site (dez/2026): Início, Controladoras e rodapé. As imagens das
-// novidades e as miniaturas dos vídeos ficam em assets/news/.
-for (const key of ['inicio', 'controladoras']) assert(ids.includes('panel-' + key), 'Painel ausente: ' + key);
-assert(ids.includes('site-footer'), 'Rodapé ausente.');
-assert(content.home && content.lineup && content.footer, 'Faltam os textos do Início, de Controladoras ou do rodapé.');
-const news = content.news || [], videos = content.videos || [];
-assert(news.some(n => n.feature && n.shot), 'O Início precisa de uma novidade com feature e shot.');
-const newsFile = name => path.join(root, 'assets', 'news', name + '.webp');
-for (const n of news) {
-  assert(n.title && n.text && /^\d{4}-\d{2}-\d{2}$/.test(n.date), 'Novidade incompleta: ' + n.key);
-  if (n.shot) for (const size of ['', '-sm']) assert(fs.existsSync(path.join(root, 'assets', n.shot + size + '.webp')), 'Foto ausente: ' + n.shot + size);
-  else assert(n.img && fs.existsSync(newsFile(n.img)), 'Imagem de novidade ausente: ' + n.img);
-  images++;
-}
-videos.forEach((v, i) => {
-  assert(/^[\w-]{11}$/.test(v.id) && v.title, 'Vídeo inválido: ' + v.id);
-  if (i < 5) { assert(fs.existsSync(newsFile('yt-' + v.id)), 'Miniatura ausente: yt-' + v.id); images++; }
-});
-if (videos.length) assert(fs.existsSync(newsFile('yt-' + videos[0].id + '-lg')), 'Miniatura grande ausente: yt-' + videos[0].id + '-lg');
-const resKeys = sections.flatMap(sec => (sec.links || []).map(l => l.key));
-for (const col of content.footer.cols) for (const link of col.links || []) {
-  if (link.res) assert(resKeys.includes(link.res), 'Rodapé aponta para um link que não existe: ' + link.res);
-  if (link.href && !/^(https?:|#|mailto:)/.test(link.href)) assert(fs.existsSync(path.join(root, link.href.split(/[?#]/)[0])), 'Página ausente no rodapé: ' + link.href);
-}
-// "OBD" na linha final do rodapé: o APK do BFX OBD (obd/).
-if (content.footer.obd) assert(fs.existsSync(path.join(root, content.footer.obd.href)), 'Arquivo do link OBD ausente: ' + content.footer.obd.href);
-for (const hash of Object.keys(content.lineup.pitch || {})) assert(content.models.some(m => m.hash === hash), 'Frase de modelo desconhecido: ' + hash);
-const output = path.join(root, 'dist');
-fs.mkdirSync(output, { recursive: true });
-fs.copyFileSync(path.join(root, 'index.html'), path.join(output, 'index.html'));
-for (const folder of ['assets', 'css', 'js', 'backup-view', 'monitor-midi']) fs.cpSync(path.join(root, folder), path.join(output, folder), { recursive: true });
-// Editor de Setlist (setlist/): gerado por `node webApp/build_setlist_site.mjs`;
-// copiado só se existir (o cartão que aponta pra ele pode estar desligado).
-if (fs.existsSync(path.join(root, 'setlist', 'index.html'))) fs.cpSync(path.join(root, 'setlist'), path.join(output, 'setlist'), { recursive: true });
-// Páginas legais do BFX VIEW (bfview/): cópia de BFX_VIEW/legal/privacidade.html
-// e termos.html, publicadas em 20/out/2026 para a ficha da Google Play.
-if (fs.existsSync(path.join(root, 'bfview'))) fs.cpSync(path.join(root, 'bfview'), path.join(output, 'bfview'), { recursive: true });
-// APK do BFX OBD (obd/): o link "OBD" do rodapé baixa este arquivo.
-if (fs.existsSync(path.join(root, 'obd'))) fs.cpSync(path.join(root, 'obd'), path.join(output, 'obd'), { recursive: true });
-console.log('Validação concluída: ' + content.models.length + ' modelos, ' + sections.length + ' painéis, ' + images + ' imagens e referências locais válidas.');
-console.log('Site estático preparado em dist/.');
+const ctrls = C.models.filter(m => m.kind !== 'loop');
+for (const r of C.compare.rows) for (const m of ctrls) assert(r.port ? C.ports[r.port] : m.facts.some(f => f[0] === r.fact), 'Comparar: ' + m.hash + ' não tem "' + r.label + '"');
+
+// Páginas.
+for (const c of C.home.how.cards) for (const s of ['', '-sm']) image('fotos/' + c.photo + s);
+for (const v of C.videos) { assert(/^[\w-]{11}$/.test(v.id) && v.title, 'Vídeo inválido: ' + v.id); image('news/yt-' + v.id); }
+for (const n of C.news) assert(n.title && n.version && /^\d{4}-\d{2}-\d{2}$/.test(n.date), 'Novidade incompleta: ' + n.title);
+for (const i of C.nav.main) if (i.href) link(i.href, 'menu'); else assert(VIEWS.includes(i.view), 'Menu: página desconhecida ' + i.view);
+for (const g of C.support.groups) for (const l of g.links) link(l.href, 'Suporte');
+for (const col of C.footer.cols) for (const l of col.links || []) link(l.href, 'rodapé');
+link(C.footer.obd.href, 'rodapé');
+
+const out = path.join(root, 'dist');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out);
+fs.copyFileSync(path.join(root, 'index.html'), path.join(out, 'index.html'));
+for (const dir of ['assets', 'css', 'js', 'setlist', 'backup-view', 'monitor-midi', 'bfview', 'obd']) if (has(dir)) fs.cpSync(path.join(root, dir), path.join(out, dir), { recursive: true });
+console.log('Conferido: ' + C.models.length + ' modelos, ' + images + ' imagens, links e arquivos locais. Site em dist/.');

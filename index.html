@@ -3,547 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BFMIDI — Controladoras MIDI de palco | BFFX</title>
-<meta name="description" content="Controladoras MIDI de palco BFMIDI 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start, com anel de LED por footswitch, USB HOST e editor que abre no navegador. E o BFX Mini Loop, looper de quatro loops por MIDI.">
-<meta name="theme-color" content="#0e1116">
+<title>BFMIDI — Controladoras MIDI de palco</title>
+<meta name="description" content="Controladoras MIDI de palco BFMIDI: 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start. Um toque troca o som de todos os aparelhos ou liga um efeito. E o BFX Mini Loop, com quatro loops de efeito por MIDI.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://bfmidi.com.br/">
-<meta property="og:title" content="BFMIDI — Controle total aos seus pés.">
-<meta property="og:description" content="Controladoras MIDI de palco: 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start. E o Mini Loop.">
+<meta property="og:title" content="BFMIDI — Controladoras MIDI de palco">
+<meta property="og:description" content="Um toque troca o som de todos os aparelhos ou liga um efeito.">
 <meta property="og:image" content="https://bfmidi.com.br/assets/og-bfmidi.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BFMIDI 8SW+ visto de frente: oito footswitches, LIVE MODE e GLOBAL SWITCH, tela colorida com amplificador e o anel azul do footswitch 1 aceso.">
+<meta property="og:image:alt" content="BFMIDI 8SW+ vista de frente, com um anel de LED de cada cor e a tela com o nome de cada efeito.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- Antes de pintar: a faixa de MODELOS só existe nas telas de controladora,
-     e as SEÇÕES do modelo só dentro de um modelo. Decidir aqui (e não no
-     main.js, que roda depois) evita o salto da página quando ela abre direto
-     em Apps ou Suporte (#8sw/apps): o CSS esconde as duas pelos atributos
-     data-area e data-sec do <html>, que o main.js mantém dali em diante. -->
-<script>(function () {
-  var p = location.hash.slice(1).toLowerCase().split('/'), a = p[0], v = p[1] || '', d = document.documentElement;
-  var site = { '': 'inicio', inicio: 'inicio', controladoras: 'lineup', comparar: 'ctrl', apps: 'apps', software: 'apps', suporte: 'sup', downloads: 'sup', manual: 'sup', comprar: 'buy', loja: 'buy' };
-  var model = /^(8sw|6sw|nano|micro|4sw|loop)$/.test(a);
-  var area = !model ? (site[a] || 'inicio') : (v === 'apps' || v === 'software') ? 'apps' : (v === 'downloads' || v === 'manual') ? 'sup' : v === 'loja' ? 'buy' : 'ctrl';
-  d.setAttribute('data-area', area);
-  if (model && (!v || v === 'info' || v === 'conects' || v === 'comprar')) d.setAttribute('data-sec', '');
-  if (!model || v) d.setAttribute('data-boot', '');
-  /* A foto da abertura, pré-carregada: a do modelo do link ou, no Início, a 8SW+. */
-  var foto = model ? (!v || v === 'info' || v === 'conects' ? a : '') : area === 'inicio' ? '8sw' : '';
-  if (foto) document.head.insertAdjacentHTML('beforeend', '<link rel="preload" as="image" type="image/webp" fetchpriority="high" imagesrcset="assets/fotos/' + foto + '-hero-sm.webp 800w, assets/fotos/' + foto + '-hero.webp 1600w" imagesizes="(max-width: 860px) 92vw, ' + (model ? 52 : 50) + 'vw">');
-})();
-</script>
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/refine.css">
-<link rel="stylesheet" href="css/apps.css">
-<link rel="stylesheet" href="css/pages.css">
-<link rel="stylesheet" href="css/modelo.css">
-<link rel="stylesheet" href="css/shop.css">
-<link rel="stylesheet" href="css/downloads.css">
-<link rel="stylesheet" href="css/compare.css">
-<link rel="stylesheet" href="css/inicio.css">
-<!-- SEM JAVASCRIPT: nenhum item de navegação funciona (todos dependem do
-     main.js), então os menus saem (fica só a marca), e a foto da 8SW+ ganha
-     embaixo o painel Apps, que tem layout próprio sem JS e os links diretos de
-     cada plataforma. Com JS nada disto vale, e o apply() do main.js põe aria-hidden/inert no
-     painel Apps. -->
-<noscript><style>
-  #mnav-main, #mnav-buy, #mstrip, #msec, #mbar { display: none !important; }
-  #panels { padding-top: 16px; }
-  #panels > .panel { grid-area: auto; }
-  #panel-apps { display: flex; opacity: 1; visibility: visible; }
-</style></noscript>
+<link rel="stylesheet" href="css/site.css?v=20261222">
+<noscript><style>#panel-apps { display: block !important; } #view { min-height: 0; }</style></noscript>
 </head>
 <body>
-<a class="skip-link" href="#panels">Pular para o conteúdo</a>
-<div class="app" id="app">
-  <!-- O MENU (out/2026), em três níveis, cada um com um papel só
-       (README, "Navegação"; textos em ui.nav do content.js):
-         1 MENU PRINCIPAL  as seções do site, sempre as mesmas. No computador
-                           fica preso no topo; no celular vira a barra de
-                           baixo (#mbar, depois do <main>);
-         2 MODELOS         os modelos + Comparar, só nas telas de controladora;
-         3 SEÇÕES          as do modelo aberto, dentro da página.
-       O que está aqui é a versão da primeira pintura (8SW+ aceso): o main.js
-       remonta os três a partir do content.js e mantém o item aceso
-       (aria-current="page"). -->
-  <header class="mnav" id="mnav">
-    <div class="mnav__in">
-      <a class="mnav__brand" href="#inicio" data-go="view:inicio" aria-label="BFMIDI, página inicial">
-        <img src="assets/favicon.svg" alt="" width="34" height="34">
-        <span class="mnav__brand-txt" aria-hidden="true">BFMIDI<small>BFX</small></span>
-      </a>
-      <nav class="mnav__main" id="mnav-main" aria-label="Menu principal">
-        <a class="mnav__item" href="#inicio" data-go="view:inicio" data-key="inicio"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg><span>Início</span></a>
-        <a class="mnav__item" href="#controladoras" data-go="view:controladoras" data-key="ctrl"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg><span>Controladoras</span></a>
-        <a class="mnav__item" href="#8sw/apps" data-go="view:apps" data-key="apps"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Apps</span></a>
-        <a class="mnav__item" href="setlist/" data-key="setlist"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7"/><circle cx="17.5" cy="18" r="2.4"/><path d="M19.9 18V8.5l-3.4 1"/></svg><span>Setlist</span></a>
-        <a class="mnav__item" href="#8sw/downloads" data-go="view:downloads" data-key="sup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/></svg><span>Suporte</span></a>
-      </nav>
-      <a class="mnav__buy" id="mnav-buy" href="#8sw/comprar" data-go="buy"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Comprar</span></a>
-    </div>
-  </header>
-  <nav class="mstrip" id="mstrip" aria-label="Modelos BFMIDI">
-    <div class="mstrip__in">
-<a class="mstrip__card" href="#8sw" data-go="model:0" aria-current="page"><span class="mstrip__img"><img src="assets/8sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">8SW+</span><span class="mstrip__note"><span class="note-a">8 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#6sw" data-go="model:1"><span class="mstrip__img"><img src="assets/6sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">6SW+</span><span class="mstrip__note"><span class="note-a">6 alongada</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#nano" data-go="model:2"><span class="mstrip__img"><img src="assets/nano-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">NANO+</span><span class="mstrip__note"><span class="note-a">6 compacta</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#micro" data-go="model:3"><span class="mstrip__img"><img src="assets/micro-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">MICRO S3</span><span class="mstrip__note"><span class="note-a">4 foots</span><span class="note-b"> · tela 3,5″</span></span></span></a>
-      <a class="mstrip__card" href="#4sw" data-go="model:4"><span class="mstrip__img"><img src="assets/4sw-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">4SW Start</span><span class="mstrip__note"><span class="note-a">4 em linha</span><span class="note-b"> · sem tela</span></span></span></a>
-      <a class="mstrip__card" href="#loop" data-go="model:5"><span class="mstrip__img"><img src="assets/loop-frente-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="mstrip__txt"><span class="mstrip__name">Mini Loop</span><span class="mstrip__note"><span class="note-a">4 loops</span><span class="note-b"> · por MIDI</span></span></span></a>
-      <a class="mstrip__cmp" href="#8sw/comparar" data-go="view:comparar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v18M16 3v18"/><path d="M3 8h5M3 16h5M16 8h5M16 16h5"/></svg><span>Comparar</span></a>
-    </div>
-  </nav>
-  <nav class="msec" id="msec" aria-label="Seções do modelo">
-    <div class="msec__in">
-      <a class="msec__tab" href="#8sw" data-go="home" data-view="home" aria-current="page">Visão geral</a>
-      <a class="msec__tab" href="#8sw/info" data-go="view:info" data-view="info">Recursos</a>
-      <a class="msec__tab" href="#8sw/conects" data-go="view:conects" data-view="conects">Conexões</a>
-    </div>
-  </nav>
-<p class="sr-only" id="live-region" aria-live="polite"></p>
-  <main class="panels" id="panels" tabindex="-1">
-    <!-- O título da página fica FORA dos painéis: o painel que sai vira
-         aria-hidden/inert, e com o h1 dentro de um deles as outras vistas ficavam
-         sem título de nível 1. O apply() do main.js troca o texto a cada vista. -->
-    <h1 class="sr-only" id="hero-h1b">BFMIDI 8SW+</h1>
-    <section class="panel panel-home is-on" id="panel-home" aria-hidden="false">
-      <!-- Montado pelo js/modelo.js. Sem JavaScript, uma foto e a frase. -->
-      <noscript><div class="panel-inner pg"><div class="mp"><div class="mp-hero">
-        <div class="pg-head"><h2 class="pg-title">Controladoras MIDI de palco.</h2>
-          <p class="pg-lead">BFMIDI 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start, e o BFX Mini Loop. Compre na <a href="https://loja.bffx.com.br">loja online</a>.</p></div>
-        <div class="mp-photo"><img src="assets/fotos/8sw-hero-sm.webp" width="800" height="500" alt="BFMIDI 8SW+ em ângulo, com a tela acesa."></div>
-      </div></div></div></noscript>
-    </section>
-    <section class="panel" id="panel-comprar" aria-hidden="true"></section>
-    <section class="panel" id="panel-apps"><div class="apps-page" id="apps-page" data-focus="desk" data-plat="none">
-  <div class="ap-wrap">
-
-  <!-- PALCO. A ordem do HTML é a ordem de leitura em todas as larguras:
-       cabeçalho → dock → cartão com o botão → aparelhos. No desktop o
-       texto vira a coluna da esquerda e o palco a da direita. -->
-  <div class="ap-hero">
-    <div class="ap-copy">
-      <h2 class="ap-title" id="apps-title">
-        <span class="ap-title__line">BFMiDi Editor,</span>
-        <span class="ap-title__line ap-title__line--hot">em qualquer tela.</span>
-      </h2>
-      <p class="ap-lead">O mesmo editor da sua BFMIDI no navegador, no Windows, no Mac, no iPhone e no iPad.</p>
-
-      <div class="ap-get" role="group" aria-labelledby="apps-get-label">
-        <div class="ap-get__head">
-          <p class="ap-label" id="apps-get-label">Escolha onde usar</p>
-          <button class="ap-help-btn" id="abrir-ajuda" type="button" commandfor="ajuda-dialog" command="show-modal" aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 3.9"/><path d="M12 17.3h.01"/></svg>
-            <span>Ajuda<span class="ap-help-more"> para instalar</span></span>
-          </button>
-        </div>
-
-        <!-- Dock: vira seletor de abas com JS. Sem JS fica oculto e as cinco
-             plataformas aparecem numa lista compacta, cada uma com o botão. -->
-        <div class="ap-dock" role="tablist" aria-label="Plataformas do BFMiDi Editor" hidden>
-          <button class="ap-key" type="button" role="tab" id="ap-tab-online" aria-controls="ap-plat-online" aria-selected="false" tabindex="-1" data-plat="online" data-focus="desk">
-            <span class="ap-key__cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.9 9.2h18.2M2.9 14.8h18.2"/><path d="M12 2.8c2.5 2.5 3.9 5.7 3.9 9.2s-1.4 6.7-3.9 9.2c-2.5-2.5-3.9-5.7-3.9-9.2S9.5 5.3 12 2.8z"/></svg></span>
-            <span class="ap-key__name">Online</span>
-            <span class="ap-key__sub" aria-hidden="true"><span class="ap-lm">Navegador</span><span class="ap-s">Web</span></span>
-            <span class="ap-key__led" aria-hidden="true"></span>
-          </button>
-          <button class="ap-key" type="button" role="tab" id="ap-tab-windows" aria-controls="ap-plat-windows" aria-selected="false" tabindex="-1" data-plat="windows" data-focus="desk">
-            <span class="ap-key__cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.3L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg></span>
-            <span class="ap-key__name">Windows</span>
-            <span class="ap-key__sub" aria-hidden="true"><span class="ap-l">Windows 10/11</span><span class="ap-m">Win 10/11</span><span class="ap-s">10/11</span></span>
-            <span class="ap-key__led" aria-hidden="true"></span>
-          </button>
-          <button class="ap-key" type="button" role="tab" id="ap-tab-mac" aria-controls="ap-plat-mac" aria-selected="false" tabindex="-1" data-plat="mac" data-focus="desk">
-            <span class="ap-key__cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-3.9zM14 5.3c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg></span>
-            <span class="ap-key__name">Mac</span>
-            <span class="ap-key__sub" aria-hidden="true"><span class="ap-lm">macOS 14+</span><span class="ap-s">14+</span></span>
-            <span class="ap-key__led" aria-hidden="true"></span>
-          </button>
-          <button class="ap-key" type="button" role="tab" id="ap-tab-ios" aria-controls="ap-plat-ios" aria-selected="false" tabindex="-1" data-plat="ios" data-focus="mobile">
-            <span class="ap-key__cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.6" y="4" width="12.4" height="16.6" rx="2"/><rect x="15.4" y="8.2" width="6.2" height="12.4" rx="1.7" fill="currentColor" fill-opacity=".18"/><path d="M7.6 17.9h2.4" stroke-linecap="round"/></svg></span>
-            <span class="ap-key__name">iPhone e iPad</span>
-            <span class="ap-key__sub" aria-hidden="true"><span class="ap-lm">iOS 17+</span><span class="ap-s">17+</span></span>
-            <span class="ap-key__led" aria-hidden="true"></span>
-          </button>
-          <button class="ap-key" type="button" role="tab" id="ap-tab-android" aria-controls="ap-plat-android" aria-selected="false" tabindex="-1" data-plat="android" data-focus="phone">
-            <span class="ap-key__cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5H6.4v8.2c0 .7.5 1.2 1.2 1.2h1.1v2.6a1.3 1.3 0 0 0 2.6 0v-2.6h1.4v2.6a1.3 1.3 0 0 0 2.6 0v-2.6h1.1c.7 0 1.2-.5 1.2-1.2V9.5zM3.9 9.7a1.3 1.3 0 0 0-1.3 1.3v5.2a1.3 1.3 0 0 0 2.6 0V11a1.3 1.3 0 0 0-1.3-1.3zm16.2 0a1.3 1.3 0 0 0-1.3 1.3v5.2a1.3 1.3 0 0 0 2.6 0V11a1.3 1.3 0 0 0-1.3-1.3zM15.4 3.6l1-1.7c.1-.1 0-.3-.1-.3-.1-.1-.3 0-.3.1l-1 1.8a6.6 6.6 0 0 0-6 0l-1-1.8c-.1-.1-.3-.2-.4-.1-.1.1-.1.2-.1.3l1 1.7A5.9 5.9 0 0 0 6.4 8.7h11.2a5.9 5.9 0 0 0-2.2-5.1zM9.3 6.6a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2zm5.4 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"/></svg></span>
-            <span class="ap-key__name">Android</span>
-            <span class="ap-key__sub" aria-hidden="true"><span class="ap-lm">Android 7+</span><span class="ap-s">7+</span></span>
-            <span class="ap-key__led" aria-hidden="true"></span>
-          </button>
-        </div>
-
-        <div class="ap-plats">
-
-          <!-- Online -->
-          <article class="ap-plat" id="ap-plat-online" aria-labelledby="ap-plat-online-h" data-plat="online">
-            <div class="ap-plat__top">
-              <div class="ap-plat__flags"><span class="ap-rec" hidden><span>Recomendado<span class="ap-rec__more"> para este dispositivo</span></span></span></div>
-              <span class="ap-plat__icon" aria-hidden="true"><img src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="56px" width="256" height="256" alt="" loading="lazy" decoding="async"></span>
-              <div class="ap-plat__id">
-                <h3 id="ap-plat-online-h">Online <span class="ap-plat__sub">no navegador</span></h3>
-                <p class="ap-plat__req"><svg class="ap-plat__os" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.9 9.2h18.2M2.9 14.8h18.2"/><path d="M12 2.8c2.5 2.5 3.9 5.7 3.9 9.2s-1.4 6.7-3.9 9.2c-2.5-2.5-3.9-5.7-3.9-9.2S9.5 5.3 12 2.8z"/></svg><span>Chrome ou Edge no computador</span></p>
-              </div>
-            </div>
-            <div class="ap-plat__act">
-              <a class="ap-cta" href="https://bffx-updates.github.io/Editor_BFMiDi_v16/" target="_blank" rel="noopener noreferrer">
-                <span>Abrir no navegador</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
-                <span class="sr-only">(abre em nova aba)</span>
-              </a>
-              <p class="ap-plat__file ap-plat__meta" aria-hidden="true">Sem instalar · abre em nova aba</p>
-              <button class="ap-link-btn js-help" type="button" data-help="ajuda-sem" commandfor="ajuda-dialog" command="show-modal" aria-haspopup="dialog">Ou use o editor do próprio pedal, pelo Wi‑Fi dele</button>
-            </div>
-            <p class="ap-plat__text"><span class="ap-plat__t1">Nada para instalar: conecta pelo cabo USB e, sem o cabo, abre no modo offline.</span><span class="ap-plat__t2"> Dá para montar os presets mesmo sem o pedal conectado.</span></p>
-            <ul class="ap-tags" aria-label="Formas de conexão">
-              <li>Cabo USB</li>
-              <li>Modo offline</li>
-            </ul>
-          </article>
-
-          <!-- Windows -->
-          <article class="ap-plat" id="ap-plat-windows" aria-labelledby="ap-plat-windows-h" data-plat="windows">
-            <div class="ap-plat__top">
-              <div class="ap-plat__flags"><span class="ap-rec" hidden><span>Recomendado<span class="ap-rec__more"> para este dispositivo</span></span></span></div>
-              <span class="ap-plat__icon" aria-hidden="true"><img src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="56px" width="256" height="256" alt="" loading="lazy" decoding="async"></span>
-              <div class="ap-plat__id">
-                <h3 id="ap-plat-windows-h">Windows</h3>
-                <p class="ap-plat__req"><svg class="ap-plat__os" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zm8.5-1.3L21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zm8.5 0H21V21l-9.5-1.3z"/></svg><span>Windows 10 e 11 (64 bits)</span></p>
-              </div>
-            </div>
-            <div class="ap-plat__act">
-              <a class="ap-cta" href="https://apps.microsoft.com/detail/9N261RXBPLBM?hl=pt-BR&amp;gl=BR" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                <span>Baixar na Microsoft Store</span>
-                <span class="sr-only">(abre em nova aba)</span>
-              </a>
-              <p class="ap-plat__file ap-plat__meta">Microsoft Store · atualiza sozinho</p>
-              <a class="ap-link-btn" href="assets/apps/BFMiDi-Editor-16.7.261216-Setup.exe" download>Ou baixe o instalador (Setup.exe · 5,9 MB)</a>
-              <button class="ap-link-btn js-help" type="button" data-help="ajuda-win" commandfor="ajuda-dialog" command="show-modal" aria-haspopup="dialog">Como instalar no Windows</button>
-            </div>
-            <p class="ap-plat__text"><span class="ap-plat__t1">Conecta pelo Wi‑Fi do pedal, pela rede de casa ou pelo cabo USB, e abre para editar mesmo sem o pedal.</span><span class="ap-plat__t2"> Instala por usuário, sem pedir senha de administrador.</span></p>
-            <ul class="ap-tags" aria-label="Formas de conexão">
-              <li>Wi‑Fi</li>
-              <li>Rede</li>
-              <li>USB</li>
-              <li>Offline</li>
-            </ul>
-          </article>
-
-          <!-- Mac -->
-          <article class="ap-plat" id="ap-plat-mac" aria-labelledby="ap-plat-mac-h" data-plat="mac">
-            <div class="ap-plat__top">
-              <div class="ap-plat__flags"><span class="ap-rec" hidden><span>Recomendado<span class="ap-rec__more"> para este dispositivo</span></span></span></div>
-              <span class="ap-plat__icon" aria-hidden="true"><img src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="56px" width="256" height="256" alt="" loading="lazy" decoding="async"></span>
-              <div class="ap-plat__id">
-                <h3 id="ap-plat-mac-h">Mac</h3>
-                <p class="ap-plat__req"><svg class="ap-plat__os" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-3.9zM14 5.3c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg><span>macOS 14 ou mais recente</span></p>
-              </div>
-            </div>
-            <div class="ap-plat__act">
-              <a class="ap-cta" href="https://apps.apple.com/br/app/bfmidi-editor/id6810756556" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-3.9zM14 5.3c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-                <span>Baixar na App Store</span>
-                <span class="sr-only">(abre em nova aba)</span>
-              </a>
-              <p class="ap-plat__file ap-plat__meta">App Store · app universal</p>
-              <button class="ap-link-btn ap-plat__jump js-jump" type="button" data-jump="apps-conn-title">Como conectar ao pedal</button>
-            </div>
-            <p class="ap-plat__text"><span class="ap-plat__t1">Conecta pelo Wi‑Fi do pedal, pela rede de casa ou pelo cabo USB, e abre para editar mesmo sem o pedal.</span></p>
-            <ul class="ap-tags" aria-label="Formas de conexão">
-              <li>Wi‑Fi</li>
-              <li>Rede</li>
-              <li>USB</li>
-              <li>Offline</li>
-            </ul>
-          </article>
-
-          <!-- iPhone e iPad -->
-          <article class="ap-plat" id="ap-plat-ios" aria-labelledby="ap-plat-ios-h" data-plat="ios">
-            <div class="ap-plat__top">
-              <div class="ap-plat__flags"><span class="ap-rec" hidden><span>Recomendado<span class="ap-rec__more"> para este dispositivo</span></span></span></div>
-              <span class="ap-plat__icon" aria-hidden="true"><img src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="56px" width="256" height="256" alt="" loading="lazy" decoding="async"></span>
-              <div class="ap-plat__id">
-                <h3 id="ap-plat-ios-h">iPhone e iPad</h3>
-                <p class="ap-plat__req"><svg class="ap-plat__os" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.6" y="4" width="12.4" height="16.6" rx="2"/><rect x="15.4" y="8.2" width="6.2" height="12.4" rx="1.7"/></svg><span>iOS e iPadOS 17 ou mais recente</span></p>
-              </div>
-            </div>
-            <div class="ap-plat__act">
-              <a class="ap-cta" href="https://apps.apple.com/br/app/bfmidi-editor/id6810756556" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-3.9zM14 5.3c.7-.8 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-                <span>Baixar na App Store</span>
-                <span class="sr-only">(abre em nova aba)</span>
-              </a>
-              <p class="ap-plat__file ap-plat__meta">App Store · app universal</p>
-              <button class="ap-link-btn ap-plat__jump js-jump" type="button" data-jump="apps-conn-title">Como conectar ao pedal</button>
-            </div>
-            <p class="ap-plat__text"><span class="ap-plat__t1">Conecta pelo Wi‑Fi do pedal ou pela rede de casa, e abre para editar mesmo sem o pedal.</span><span class="ap-plat__t2"> O mesmo download serve o iPhone e o iPad.</span></p>
-            <ul class="ap-tags" aria-label="Formas de conexão">
-              <li>Wi‑Fi</li>
-              <li>Rede</li>
-              <li>Offline</li>
-            </ul>
-          </article>
-
-          <!-- Android -->
-          <article class="ap-plat" id="ap-plat-android" aria-labelledby="ap-plat-android-h" data-plat="android">
-            <div class="ap-plat__top">
-              <div class="ap-plat__flags"><span class="ap-rec" hidden><span>Recomendado<span class="ap-rec__more"> para este dispositivo</span></span></span></div>
-              <span class="ap-plat__icon" aria-hidden="true"><img src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="56px" width="256" height="256" alt="" loading="lazy" decoding="async"></span>
-              <div class="ap-plat__id">
-                <h3 id="ap-plat-android-h">Android</h3>
-                <p class="ap-plat__req"><svg class="ap-plat__os" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.5H6.4v8.2c0 .7.5 1.2 1.2 1.2h1.1v2.6a1.3 1.3 0 0 0 2.6 0v-2.6h1.4v2.6a1.3 1.3 0 0 0 2.6 0v-2.6h1.1c.7 0 1.2-.5 1.2-1.2V9.5zM3.9 9.7a1.3 1.3 0 0 0-1.3 1.3v5.2a1.3 1.3 0 0 0 2.6 0V11a1.3 1.3 0 0 0-1.3-1.3zm16.2 0a1.3 1.3 0 0 0-1.3 1.3v5.2a1.3 1.3 0 0 0 2.6 0V11a1.3 1.3 0 0 0-1.3-1.3zM15.4 3.6l1-1.7c.1-.1 0-.3-.1-.3-.1-.1-.3 0-.3.1l-1 1.8a6.6 6.6 0 0 0-6 0l-1-1.8c-.1-.1-.3-.2-.4-.1-.1.1-.1.2-.1.3l1 1.7A5.9 5.9 0 0 0 6.4 8.7h11.2a5.9 5.9 0 0 0-2.2-5.1zM9.3 6.6a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2zm5.4 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"/></svg><span>Android 7 ou mais recente</span></p>
-              </div>
-            </div>
-            <div class="ap-plat__act">
-              <a class="ap-cta" href="https://play.google.com/store/apps/details?id=com.bffx.bfmidi" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.3 2.6c-.2.2-.3.6-.3 1v16.8c0 .4.1.8.3 1l9.5-9.4zM17 8.6 14.5 7.2 4.9 1.8l9.9 9.9zm0 6.8-2.2-2.2-9.9 9.9 9.6-5.5zM20.9 11.1 18 9.5l-2.4 2.4 2.4 2.4 2.9-1.6c.8-.5.8-1.2 0-1.6z"/></svg>
-                <span>Baixar no Google Play</span>
-                <span class="sr-only">(abre em nova aba)</span>
-              </a>
-              <p class="ap-plat__file ap-plat__meta">Google Play · celular e tablet</p>
-              <button class="ap-link-btn ap-plat__jump js-jump" type="button" data-jump="apps-conn-title">Como conectar ao pedal</button>
-            </div>
-            <p class="ap-plat__text"><span class="ap-plat__t1">Conecta pelo Wi‑Fi do pedal ou pela rede de casa, e abre para editar mesmo sem o pedal.</span></p>
-            <ul class="ap-tags" aria-label="Formas de conexão">
-              <li>Wi‑Fi</li>
-              <li>Rede</li>
-              <li>Offline</li>
-            </ul>
-          </article>
-
-        </div>
-      </div>
-    </div>
-
-    <div class="ap-stage">
-      <div class="ap-lights" aria-hidden="true">
-        <i class="ap-light ap-light--haze"></i>
-        <i class="ap-light ap-light--rim"></i>
-        <i class="ap-light ap-light--beam ap-light--beam-c"></i>
-        <i class="ap-light ap-light--beam ap-light--beam-l"></i>
-        <i class="ap-light ap-light--beam ap-light--beam-r"></i>
-      </div>
-      <div class="ap-stage__floor" aria-hidden="true"></div>
-
-      <figure class="ap-dev ap-mac" data-dev="desk">
-        <div class="ap-dev__in">
-          <div class="ap-mac__lid">
-            <span class="ap-mac__cam" aria-hidden="true"></span>
-            <!-- Barra da janela: troca com a plataforma escolhida no dock. -->
-            <div class="ap-chrome" aria-hidden="true">
-              <div class="ap-chrome__v ap-chrome--web">
-                <span class="ap-chrome__nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg></span>
-                <span class="ap-chrome__tab"><i></i><svg class="ap-chrome__txt" viewBox="0 0 95 20" width="95" height="20"><text x="0" y="15.4" textLength="94.7" lengthAdjust="spacingAndGlyphs">BFMiDi Editor</text></svg></span>
-                <span class="ap-chrome__url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><svg class="ap-chrome__txt" viewBox="0 0 294 20" width="294" height="20"><text x="0" y="15.4" textLength="293.8" lengthAdjust="spacingAndGlyphs">bffx-updates.github.io/Editor_BFMiDi_v16</text></svg></span>
-              </div>
-              <div class="ap-chrome__v ap-chrome--mac">
-                <span class="ap-chrome__lights"><i></i><i></i><i></i></span>
-                <svg class="ap-chrome__txt" viewBox="0 0 49 20" width="49" height="20"><text x="0" y="15.4" textLength="48.5" lengthAdjust="spacingAndGlyphs">BFMiDi</text></svg>
-              </div>
-              <div class="ap-chrome__v ap-chrome--win">
-                <i class="ap-chrome__app"></i>
-                <svg class="ap-chrome__txt" viewBox="0 0 95 20" width="95" height="20"><text x="0" y="15.4" textLength="94.7" lengthAdjust="spacingAndGlyphs">BFMiDi Editor</text></svg>
-                <span class="ap-chrome__ctrls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 12h12"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="6.5" width="11" height="11" rx="1.2"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6.5 6.5 11 11m0-11-11 11"/></svg></span>
-              </div>
-            </div>
-            <div class="ap-screen">
-              <img src="assets/apps/editor-mac-live.webp" srcset="assets/apps/editor-mac-live-720.webp 720w, assets/apps/editor-mac-live.webp 1440w" sizes="(max-width: 860px) 78vw, 45vw" width="1440" height="900" loading="lazy" decoding="async"
-                   alt="BFMiDi Editor no computador, no modo LIVE: os seis footswitches do preset Classic Rock, cada um com ícone e cor próprios, e o footswitch 4 em edição no modo stomp.">
-            </div>
-          </div>
-          <div class="ap-mac__base" aria-hidden="true"></div>
-        </div>
-        <span class="ap-dev__glow" aria-hidden="true"></span>
-      </figure>
-
-      <figure class="ap-dev ap-ipad" data-dev="mobile">
-        <div class="ap-dev__in">
-          <div class="ap-ipad__body">
-            <span class="ap-ipad__cam" aria-hidden="true"></span>
-            <div class="ap-screen">
-              <img src="assets/apps/editor-ipad-preset.webp" srcset="assets/apps/editor-ipad-preset-450.webp 450w, assets/apps/editor-ipad-preset.webp 900w" sizes="(max-width: 860px) 22vw, 16vw" width="900" height="1200" loading="lazy" decoding="async"
-                   alt="BFMiDi Editor no iPad: preset A1 Classic Rock com a imagem de fundo da tela, a lista de footswitches e o menu de configurações.">
-            </div>
-          </div>
-        </div>
-        <span class="ap-dev__glow" aria-hidden="true"></span>
-      </figure>
-
-      <figure class="ap-dev ap-phone" data-dev="mobile phone">
-        <div class="ap-dev__in">
-          <div class="ap-phone__body">
-            <div class="ap-screen">
-              <img src="assets/apps/editor-iphone-preset.webp" srcset="assets/apps/editor-iphone-preset-300.webp 300w, assets/apps/editor-iphone-preset.webp 600w" sizes="(max-width: 860px) 24vw, 10vw" width="600" height="1304" loading="lazy" decoding="async"
-                   alt="BFMiDi Editor no iPhone: o console do banco A1 Classic Rock, com as teclas de 1 a 6 e os atalhos para modo amigável, footswitches, bancos, Wi‑Fi, host e atualização.">
-              <span class="ap-phone__island" aria-hidden="true"></span>
-              <span class="ap-phone__hole" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
-        <span class="ap-dev__glow" aria-hidden="true"></span>
-      </figure>
-    </div>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="menu"><div class="wrap menu__in">
+  <a class="brand" href="#inicio" aria-label="BFMIDI, página inicial">BFMIDI</a>
+  <nav id="nav" aria-label="Menu principal"></nav>
+</div></header>
+<main id="conteudo">
+  <!-- Todas as páginas, menos a Apps, são montadas aqui pelo js/main.js. -->
+  <div id="view">
+    <noscript><div class="wrap"><h1>Controladoras MIDI de palco</h1>
+      <p class="lead">Um toque no pé troca o som de todos os seus aparelhos MIDI, ou liga e desliga um efeito.</p>
+      <p>Ligue o JavaScript para ver os modelos aqui, ou vá direto para a <a href="https://loja.bffx.com.br">loja online</a>, o <a href="https://bffx-updates.github.io/MANUAL_USER/">manual</a> e o <a href="https://wa.me/5516992274195">WhatsApp</a>.</p></div></noscript>
   </div>
 
-  <!-- ABAIXO DA DOBRA: o que o editor faz e como ele conecta. -->
-  <div class="ap-more">
-    <section class="ap-perks" aria-labelledby="apps-perks-title">
-      <div class="ap-sec-head">
-        <div class="ap-sec-head__t">
-          <h3 id="apps-perks-title">O que você controla</h3>
-        </div>
-        <p class="ap-sec-lead">Presets, footswitches, tela e LEDs da sua BFMIDI, tudo num lugar só.</p>
-      </div>
-      <ul class="ap-perks__list">
-        <li class="ap-perk" style="--c:var(--led-presets)">
-          <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
-          <h4 class="ap-perk__k">Bancos e presets</h4>
-          <p class="ap-perk__big">10 × 6</p>
-          <p class="ap-perk__p">10 bancos, de A a J, com 6 presets cada (4 ao alcance do pé na MICRO S3 e na 4SW Start).</p>
-        </li>
-        <li class="ap-perk" style="--c:var(--led-live)">
-          <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.6-6.5 5 13 2.6-6.5h4.8"/></svg></span>
-          <h4 class="ap-perk__k">Modo LIVE</h4>
-          <p class="ap-perk__big">Pé a pé</p>
-          <p class="ap-perk__p">Cada footswitch com o seu comportamento: stomp, tap tempo, macros e mais.</p>
-        </li>
-        <li class="ap-perk" style="--c:var(--led-screen)">
-          <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/><path d="m6.5 13 3.2-3.4 2.3 2.2 2-1.9 3.5 3.1"/></svg></span>
-          <h4 class="ap-perk__k">Tela e LEDs</h4>
-          <p class="ap-perk__big">A sua cara</p>
-          <p class="ap-perk__p">Ícones, cores e imagens na tela da controladora, e a cor do anel de LED de cada footswitch.</p>
-        </li>
-        <li class="ap-perk" style="--c:var(--led-midi)">
-          <span class="ap-ring" aria-hidden="true"><span class="ap-ring__glow"></span><svg class="ap-ring__svg" viewBox="0 0 100 100"><circle class="ap-ring__off" cx="50" cy="50" r="42" pathLength="360"/><circle class="ap-ring__on" cx="50" cy="50" r="42" pathLength="360"/></svg><svg class="ap-ring__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.6V4.5A1.5 1.5 0 0 1 4.5 3h7.1l9.1 9.1-8.6 8.6L3 11.6Z"/><circle cx="7.7" cy="7.7" r="1.5"/></svg></span>
-          <h4 class="ap-perk__k">Modo amigável</h4>
-          <p class="ap-perk__big">Nomes, não números</p>
-          <p class="ap-perk__p">CC e PC com o nome certo para dezenas de pedais e processadores: Kemper, Valeton GP‑5, Ampero…</p>
-        </li>
-      </ul>
-    </section>
+  <!-- APPS. Escrita aqui, e não no content.js: o build_windows_installer_cloud.sh
+       troca neste arquivo o link do Setup.exe e o tamanho ("Setup.exe · N MB").
+       js/apps.js põe no alto da lista o aparelho de quem está vendo. -->
+  <section id="panel-apps" hidden><div class="wrap">
+    <header class="top"><h1>BFMiDi Editor</h1><p class="lead">O app que configura a sua controladora: presets, footswitches, tela, LEDs e o setlist do show. É grátis e é o mesmo em todos os aparelhos.</p></header>
 
-    <section class="ap-conn" id="apps-conn" aria-labelledby="apps-conn-title">
-      <div class="ap-sec-head">
-        <div class="ap-sec-head__t">
-          <p class="ap-kicker" aria-hidden="true">Conexão</p>
-          <h3 id="apps-conn-title">Conecte do seu jeito</h3>
-        </div>
-        <p class="ap-sec-lead">Wi‑Fi do pedal, rede de casa ou cabo USB — e até sem o pedal.</p>
-      </div>
-      <ul class="ap-conn__list">
-        <li class="ap-conn__cell" style="--c:var(--led-wireless)">
-          <div class="ap-conn__head"><span class="ap-port" aria-hidden="true">Wi‑Fi</span><h4>Wi‑Fi do pedal</h4></div>
-          <code>http://192.168.4.1</code>
-          <p>Rede <b>BFMIDI_WIFI</b>, senha <b>bfmidi@editor</b></p>
-        </li>
-        <li class="ap-conn__cell" style="--c:var(--led-wireless)">
-          <div class="ap-conn__head"><span class="ap-port" aria-hidden="true">Rede</span><h4>Rede de casa</h4></div>
-          <code>http://bfmidi.local</code>
-          <p>Pedal e aparelho na mesma rede</p>
-        </li>
-        <li class="ap-conn__cell" style="--c:var(--led-usb)">
-          <div class="ap-conn__head"><span class="ap-port" aria-hidden="true">USB</span><h4>Cabo USB</h4></div>
-          <code>Chrome ou Edge</code>
-          <p>No computador, e nos apps de Windows e Mac</p>
-        </li>
-        <li class="ap-conn__cell" style="--c:var(--led-doc)">
-          <div class="ap-conn__head"><span class="ap-port" aria-hidden="true">Offline</span><h4>Sem pedal</h4></div>
-          <code>Modo offline</code>
-          <p>Nos apps e no editor online</p>
-        </li>
-      </ul>
-    </section>
+    <ul class="gets" id="gets">
+      <li data-plat="online"><div><h2>Navegador</h2><p>Chrome ou Edge no computador, sem instalar nada. Conecta pelo cabo USB.</p></div>
+        <div class="gets__go"><a class="btn btn--line" href="https://bffx-updates.github.io/Editor_BFMiDi_v16/" target="_blank" rel="noopener noreferrer">Abrir o editor<span class="sr-only"> (abre em nova aba)</span></a></div></li>
+      <li data-plat="windows"><div><h2>Windows</h2><p>Windows 10 e 11. Conecta por Wi‑Fi ou cabo USB.</p>
+          <p class="small"><a href="assets/apps/BFMiDi-Editor-16.7.261216-Setup.exe" download>Baixar sem a loja (Setup.exe · 5,9 MB)</a></p></div>
+        <div class="gets__go"><a class="btn btn--line" href="https://apps.microsoft.com/detail/9N261RXBPLBM?hl=pt-BR&amp;gl=BR" target="_blank" rel="noopener noreferrer">Baixar na Microsoft Store<span class="sr-only"> (abre em nova aba)</span></a></div></li>
+      <li data-plat="mac"><div><h2>Mac</h2><p>macOS 14 ou mais recente. Conecta por Wi‑Fi ou cabo USB.</p></div>
+        <div class="gets__go"><a class="btn btn--line" href="https://apps.apple.com/br/app/bfmidi-editor/id6810756556" target="_blank" rel="noopener noreferrer">Baixar na App Store<span class="sr-only"> para Mac (abre em nova aba)</span></a></div></li>
+      <li data-plat="ios"><div><h2>iPhone e iPad</h2><p>iOS e iPadOS 17 ou mais recente. Conecta por Wi‑Fi.</p></div>
+        <div class="gets__go"><a class="btn btn--line" href="https://apps.apple.com/br/app/bfmidi-editor/id6810756556" target="_blank" rel="noopener noreferrer">Baixar na App Store<span class="sr-only"> para iPhone e iPad (abre em nova aba)</span></a></div></li>
+      <li data-plat="android"><div><h2>Android</h2><p>Android 7 ou mais recente. Conecta por Wi‑Fi.</p></div>
+        <div class="gets__go"><a class="btn btn--line" href="https://play.google.com/store/apps/details?id=com.bffx.bfmidi" target="_blank" rel="noopener noreferrer">Baixar no Google Play<span class="sr-only"> (abre em nova aba)</span></a></div></li>
+    </ul>
 
-    <div class="ap-foot">
-      <p class="ap-compat"><span class="ap-compat__k">Para</span> 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start <span class="ap-compat__dot" aria-hidden="true">·</span> <span>Backup dos presets no editor e firmware pelo atualizador online</span></p>
-      <button class="ap-link-btn js-help" type="button" commandfor="ajuda-dialog" command="show-modal" aria-haspopup="dialog">Guia de instalação e ajuda</button>
-    </div>
-  </div>
+    <section class="sec split"><div class="screens"><img class="screens__d" src="assets/apps/editor-mac-live.webp" srcset="assets/apps/editor-mac-live-720.webp 720w, assets/apps/editor-mac-live.webp 1440w" sizes="(max-width: 860px) 88vw, 640px" width="1440" height="900" loading="lazy" decoding="async" alt="BFMiDi Editor no computador, no modo LIVE: os seis footswitches, cada um com ícone e cor próprios, e o footswitch 4 em edição.">
+        <img class="screens__p" src="assets/apps/editor-iphone-preset-300.webp" width="300" height="652" loading="lazy" decoding="async" alt="BFMiDi Editor no iPhone: o preset A1 e as teclas de 1 a 6."></div>
+      <div class="split__txt"><h2>Escolha pelo nome, não pelo número.</h2><dl class="notes">
+        <div><dt>Comandos com nome</dt><dd>Diga qual pedal está ligado e o app mostra “Reverb” em vez de “CC 27”.</dd></div>
+        <div><dt>Presets</dt><dd>São dez bancos, de A a J, com seis presets em cada.</dd></div>
+        <div><dt>Edição sem a controladora</dt><dd>No modo offline você monta os presets em casa.</dd></div>
+        <div><dt>Backup</dt><dd>Guarde tudo num arquivo e devolva quando precisar.</dd></div>
+      </dl></div></section>
 
-  </div>
+    <section class="sec"><h2>Como conectar</h2><dl class="ways">
+      <div><dt>Wi‑Fi da controladora</dt><dd>Entre na rede <b>BFMIDI_WIFI</b>, senha <b>bfmidi@editor</b>, e abra o app. Pelo navegador: <a href="http://192.168.4.1" target="_blank" rel="noopener noreferrer">http://192.168.4.1<span class="sr-only"> (abre em nova aba)</span></a></dd></div>
+      <div><dt>Wi‑Fi de casa</dt><dd>Com a controladora e o aparelho na mesma rede, abra o app. Pelo navegador: <a href="http://bfmidi.local" target="_blank" rel="noopener noreferrer">http://bfmidi.local<span class="sr-only"> (abre em nova aba)</span></a></dd></div>
+      <div><dt>Cabo USB</dt><dd>Na porta DEVICE da controladora. Vale nos apps de Windows e Mac e no Chrome ou Edge do computador.</dd></div>
+    </dl></section>
 
-<dialog id="ajuda-dialog" aria-labelledby="ajuda-titulo" closedby="any">
-  <div class="apps-dialog-head">
-    <img class="apps-dialog-icon" src="assets/apps/icon-256.png" srcset="assets/apps/icon-112.webp 112w, assets/apps/icon-256.webp 256w" sizes="46px" width="256" height="256" alt="" loading="lazy" decoding="async">
-    <div class="apps-dialog-titles">
-      <p class="apps-dialog-label bf-kicker"><span class="apps-dialog-brand">BFMiDi Editor</span></p>
-      <h2 id="ajuda-titulo">Como podemos ajudar?</h2>
-    </div>
-    <button class="apps-close-help" type="button" aria-label="Fechar ajuda" commandfor="ajuda-dialog" command="close" autofocus>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
-  </div>
-  <div class="apps-dialog-body">
-    <section class="apps-section" id="ajuda-sem" aria-labelledby="ajuda-sem-h">
-      <h3 id="ajuda-sem-h"><span class="apps-step" aria-hidden="true">01</span>Sem instalar nada</h3>
-      <p class="apps-p">O editor abre direto no navegador, de três jeitos:</p>
-      <ul class="apps-reads">
-        <li><span>Wi‑Fi do pedal</span><a href="http://192.168.4.1" target="_blank" rel="noopener noreferrer">http://192.168.4.1<span class="sr-only"> (abre em nova aba)</span></a><small>Com o pedal ligado e o Wi‑Fi dele ativo: rede <b>BFMIDI_WIFI</b>, senha <b>bfmidi@editor</b>. O editor vem do próprio pedal.</small></li>
-        <li><span>Rede de casa</span><a href="http://bfmidi.local" target="_blank" rel="noopener noreferrer">http://bfmidi.local<span class="sr-only"> (abre em nova aba)</span></a><small>Pedal e aparelho na mesma rede. O editor vem do próprio pedal.</small></li>
-        <li><span>Cabo USB</span><b>Chrome ou Edge</b><small>No computador, pelo <a href="https://bffx-updates.github.io/Editor_BFMiDi_v16/" target="_blank" rel="noopener noreferrer">editor online<span class="sr-only"> (abre em nova aba)</span></a></small></li>
-      </ul>
-    </section>
-    <section class="apps-section" id="ajuda-win" aria-labelledby="ajuda-win-h">
-      <h3 id="ajuda-win-h"><span class="apps-step" aria-hidden="true">02</span>Instalando no Windows</h3>
-      <ol class="apps-steps">
-        <li>Toque em <b>Baixar na Microsoft Store</b> e depois em <b>Obter</b> (ou <b>Instalar</b>). A Store instala e atualiza o app sozinha, sem aviso de segurança.</li>
-        <li>Se preferir o instalador, baixe o <b>Setup.exe</b>. Nele o Windows pode mostrar <b>“O Windows protegeu o seu PC”</b>: clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
-        <li>Use um só dos dois: o app da Store e o do Setup.exe aparecem como apps separados no Windows.</li>
-      </ol>
-    </section>
-    <section class="apps-section" id="ajuda-links" aria-labelledby="ajuda-links-h">
-      <h3 id="ajuda-links-h"><span class="apps-step" aria-hidden="true">03</span>Links úteis</h3>
-      <ul class="apps-links">
-        <li><a href="https://bffx-updates.github.io/MANUAL_USER/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg>Manual da BFMIDI<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="https://bffx-updates.github.io/Update_BFMiDi_v16/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Atualizar o firmware do pedal<span class="sr-only"> (abre em nova aba)</span></a></li>
-        <li><a href="https://bffx-updates.github.io/Editor_BFMiDi_v16/privacy.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Política de privacidade<span class="sr-only"> (abre em nova aba)</span></a></li>
-      </ul>
-    </section>
-    <section class="apps-section" id="ajuda-versoes" aria-labelledby="ajuda-versoes-h">
-      <h3 id="ajuda-versoes-h"><span class="apps-step" aria-hidden="true">04</span>Sobre as versões</h3>
-      <dl class="apps-versions">
-        <div><dt>Windows</dt><dd>Disponível na Microsoft Store, para Windows 10 e 11. Também há o instalador (Setup.exe · 5,9 MB), que instala por usuário, sem senha de administrador. Inclui Wi‑Fi automático e conexão por cabo USB.</dd></div>
-        <div><dt>Mac</dt><dd>Disponível na App Store. Requer macOS 14 ou mais recente.</dd></div>
-        <div><dt>iPhone e iPad</dt><dd>Disponível na App Store. Requer iOS ou iPadOS 17 ou mais recente.</dd></div>
-        <div><dt>Android</dt><dd>Disponível no Google Play. Requer Android 7 ou mais recente.</dd></div>
-      </dl>
-    </section>
-  </div>
-</dialog>
-</div></section>
-    <section class="panel" id="panel-downloads" aria-labelledby="downloads-title" aria-hidden="true" inert></section>
-    <section class="panel" id="panel-manual" aria-labelledby="manual-title" aria-hidden="true" inert></section>
-    <!-- As duas páginas do menu (out/2026): Comparar, a tabela das controladoras, e
-         Comprar, todos lado a lado (quando o Comprar do menu é tocado
-         fora de um modelo). Montadas pelo main.js, textos no content.js. -->
-    <section class="panel" id="panel-inicio" aria-labelledby="inicio-title" aria-hidden="true" inert></section>
-    <section class="panel" id="panel-controladoras" aria-labelledby="controladoras-title" aria-hidden="true" inert></section>
-    <section class="panel" id="panel-comparar" aria-labelledby="comparar-title" aria-hidden="true" inert></section>
-    <section class="panel" id="panel-loja" aria-labelledby="loja-title" aria-hidden="true" inert></section>
-  </main>
-<!-- O MENU PRINCIPAL no celular (≤600px): fixo embaixo, perto do polegar.
-     Os mesmos itens do topo, com o nome curto (`short`), e o Comprar como
-     quarto item. No computador ele não aparece. DEPOIS do <main> no HTML:
-     a ordem de Tab segue a leitura. -->
-  <nav class="mbar" id="mbar" aria-label="Menu principal">
-    <a class="mbar__item" href="#8sw" data-go="home" data-key="ctrl" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg><span>Modelos</span></a>
-    <a class="mbar__item" href="#8sw/apps" data-go="view:apps" data-key="apps"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Apps</span></a>
-    <a class="mbar__item" href="setlist/" data-key="setlist"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7"/><circle cx="17.5" cy="18" r="2.4"/><path d="M19.9 18V8.5l-3.4 1"/></svg><span>Setlist</span></a>
-    <a class="mbar__item" href="#8sw/downloads" data-go="view:downloads" data-key="sup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="m5.6 5.6 3.9 3.9m5 5 3.9 3.9m0-12.8-3.9 3.9m-5 5-3.9 3.9"/></svg><span>Suporte</span></a>
-    <a class="mbar__item" href="#8sw/comprar" data-go="buy" data-key="buy"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Comprar</span></a>
-  </nav>
-  <footer class="site-footer ft" id="site-footer"></footer>
-</div>
-<script src="js/content.js" defer></script>
-<script src="js/modelo.js" defer></script>
-<script src="js/main.js" defer></script>
-<script src="js/apps.js" defer></script>
+    <section class="sec two"><div><h2>Aviso do Windows no Setup.exe</h2><p>O instalador fora da loja pode mostrar “O Windows protegeu o seu PC”. Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Pela Microsoft Store não há aviso, e o app se atualiza sozinho.</p></div>
+      <div><h2>Links úteis</h2><p><a href="https://bffx-updates.github.io/MANUAL_USER/" target="_blank" rel="noopener noreferrer">Manual<span class="sr-only"> (abre em nova aba)</span></a></p>
+        <p><a href="https://bffx-updates.github.io/Update_BFMiDi_v16/" target="_blank" rel="noopener noreferrer">Atualizar a controladora<span class="sr-only"> (abre em nova aba)</span></a></p>
+        <p><a href="https://bffx-updates.github.io/Editor_BFMiDi_v16/privacy.html" target="_blank" rel="noopener noreferrer">Política de privacidade<span class="sr-only"> (abre em nova aba)</span></a></p></div></section>
+  </div></section>
+</main>
+<nav id="bar" aria-label="Menu do celular"></nav>
+<footer id="footer"></footer>
+<script src="js/content.js?v=20261222" defer></script>
+<script src="js/modelo.js?v=20261222" defer></script>
+<script src="js/main.js?v=20261222" defer></script>
+<script src="js/apps.js?v=20261222" defer></script>
 </body>
 </html>

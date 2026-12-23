@@ -1,100 +1,87 @@
-/* A PÁGINA DE UM MODELO (#8sw, #nano, #4sw, #loop…), dez/2026.
+/* A PÁGINA DE UM MODELO (#8sw, #nano, #loop…). Recebe em `H` as peças do
+   main.js e devolve a função que monta o HTML. Textos em `models` do
+   js/content.js, fotos em assets/fotos/ (scripts/fotos/gerar.mjs).
 
-   Fotos PARADAS e texto: nada de vídeo, 3D, palco preso ou troca de imagem
-   conforme a rolagem. Cada foto só é baixada quando está perto da tela.
-   Os textos moram em C.pages (js/content.js) e as fotos em assets/fotos/,
-   geradas por scripts/fotos/gerar.mjs. Visual em css/modelo.css.
-
-   Blocos de uma página, na ordem de `blocks`:
-     split  foto de um lado, texto do outro (`frame`: foto com moldura;
-            `tablet`: no lugar da foto, uma tela do app num tablet)
-     pair   dois cartões lado a lado, cada um com a sua foto
-     notes  três frases curtas em colunas
-     rear   a foto da traseira e a lista de conexões
-   `sec` ('info' ou 'conects') marca o bloco a que levam as abas Recursos e
-   Conexões, e os endereços #<modelo>/info e #<modelo>/conects. */
+   Na ordem: abertura (nome, preço, ficha) · os `blocks` do modelo · para quem é
+   · conexões · compra · os outros modelos. Tipos de bloco:
+     pair   duas fotos lado a lado, cada uma com título e frase
+     split  foto (ou uma tela num tablet) de um lado, texto do outro
+     notes  três frases em colunas
+   `sec` marca o trecho a que levam os endereços #<modelo>/info, /conects e
+   /comprar. */
 window.BF_MODELO = function (H) {
   'use strict';
-  var C = H.C, esc = H.esc;
+  var C = H.C, T = C.pageText, esc = H.esc;
 
-  function foto(name, alt, sizes, first) {
-    var b = 'assets/fotos/' + esc(name);
-    return '<img src="' + b + '.webp" srcset="' + b + '-sm.webp 800w, ' + b + '.webp 1600w" sizes="' + sizes + '"' +
-      ' width="1600" height="1000" alt="' + esc(alt || '') + '" decoding="async"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
+  function paras(t) { return [].concat(t || []).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
+  function notes(list) {
+    return list ? '<dl class="notes">' + list.map(function (n) { return '<div><dt>' + esc(n[0]) + '</dt><dd>' + esc(n[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
   }
-  function fig(m, b, sizes) {
-    return '<div class="mp-photo' + (b.frame ? ' is-frame' : '') + '">' + foto(m.hash + '-' + b.photo, b.alt, sizes) + '</div>';
-  }
-  function tablet(b) {
-    return '<div class="mp-tablet"><img src="assets/fotos/' + esc(b.tablet) + '.webp" width="692" height="519" alt="' + esc(b.alt || '') + '" loading="lazy" decoding="async"></div>';
-  }
-  function link(cls, go, href, label, arrow) {
-    return '<a class="' + cls + '" href="' + esc(href) + '" data-go="' + go + '">' + esc(label) + (arrow ? H.shopSvg('go', '') : '') + '</a>';
-  }
-  function paras(t) { return [].concat(t || []).map(function (x) { return '<p class="mp-p">' + esc(x) + '</p>'; }).join(''); }
-  function nums(list) {
-    return list ? '<dl class="mp-nums">' + list.map(function (n) {
-      return '<div><dt><b class="pg-readout">' + esc(n.v) + '</b> ' + esc(n.l) + '</dt><dd>' + esc(n.note) + '</dd></div>';
-    }).join('') + '</dl>' : '';
-  }
-  function brands(b) {
-    var K = C.buy.compat;
-    return b.brands ? '<p class="mp-brands"><b>' + esc(b.brands) + '</b> ' + esc(K.brands.join(', ')) + '.</p>' : '';
-  }
-  function open(b, cls) { return '<section class="mp-sec ' + cls + '"' + (b.sec ? ' id="sec-' + b.sec + '"' : '') + '>'; }
+  function open(b, cls) { return '<section class="sec ' + cls + '"' + (b.sec ? ' id="sec-' + b.sec + '"' : '') + '>'; }
 
   var BLOCK = {
+    pair: function (m, b) { return open(b, 'pair') + H.pair(b, m.hash + '-') + '</section>'; },
     split: function (m, b) {
-      return open(b, 'mp-split') +
-        (b.tablet ? tablet(b) : fig(m, b, '(max-width: 860px) 92vw, 46vw')) +
-        '<div class="mp-txt"><h3 class="mp-t">' + esc(b.title) + '</h3>' + paras(b.body) + nums(b.nums) + brands(b) + '</div></section>';
+      return open(b, 'split') +
+        (b.tablet ? '<div class="tablet"><img src="assets/fotos/' + esc(b.tablet) + '.webp" width="692" height="519" alt="' + esc(b.alt) + '" loading="lazy" decoding="async"></div>'
+          : H.photo(m.hash + '-' + b.photo, b.alt, '(max-width: 860px) 92vw, 600px', b.frame ? 'is-frame' : '')) +
+        '<div class="split__txt"><h2>' + esc(b.title) + '</h2>' + paras(b.body) + notes(b.notes) + '</div></section>';
     },
-    pair: function (m, b) {
-      return open(b, 'mp-pair') + (b.title ? '<h3 class="mp-t">' + esc(b.title) + '</h3>' : '') +
-        '<div class="mp-cards">' + b.cards.map(function (c) {
-          return '<article class="mp-card pg-card">' + fig(m, c, '(max-width: 860px) 92vw, 40vw') +
-            '<h4 class="mp-card__t">' + esc(c.title) + '</h4>' + paras(c.body) + '</article>';
-        }).join('') + '</div></section>';
-    },
-    notes: function (m, b) {
-      return open(b, 'mp-notes') + '<h3 class="mp-t">' + esc(b.title) + '</h3><ul role="list">' + b.items.map(function (n) {
-        return '<li><b>' + esc(n.t) + '</b> ' + esc(n.p) + '</li>';
-      }).join('') + '</ul></section>';
-    },
-    /* Conexões: `ports` aceita a chave de C.ports ou { tag, name, role }. */
-    rear: function (m, b) {
-      return open(b, 'mp-rear') + '<div class="mp-rear__head"><h3 class="mp-t">' + esc(b.title) + '</h3>' + paras(b.body) + '</div>' +
-        fig(m, b, '(max-width: 860px) 92vw, 70vw') +
-        '<dl class="mp-ports">' + b.ports.map(function (k) {
-          var p = typeof k === 'string' ? C.ports[k] : k.port ? Object.assign({}, C.ports[k.port], k) : k;
-          return '<div><dt><span class="pg-tag">' + esc(p.tag) + '</span> <b>' + esc(p.name) + '</b></dt><dd>' + esc(p.role) + '</dd></div>';
-        }).join('') + '</dl></section>';
-    }
+    notes: function (m, b) { return open(b, 'notes-sec') + '<h2>' + esc(b.title) + '</h2>' + notes(b.notes) + '</section>'; }
   };
 
+  /* PARA QUEM É: honesto de propósito, manda para outro modelo quando for o caso. */
+  function fit(m) {
+    var loop = m.kind === 'loop';
+    return '<section class="sec fit"><div><h2>' + esc(loop ? T.fitLoop : T.fit.replace('{a}', m.art)) + '</h2><ul>' +
+      m.fit.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div><h2>' + esc(loop ? T.otherLoop : T.other) + '</h2><ul>' + m.other.map(function (o) {
+        var to = H.byHash(o[0]);
+        return '<li>' + esc(o[1]) + ': <a href="#' + esc(o[0]) + '">' + esc(to ? to.tab : T.all) + '</a></li>';
+      }).join('') + '</ul></div></section>';
+  }
+
+  /* CONEXÕES: uma linha sai de cada porta da foto até a etiqueta. No celular as
+     etiquetas viram números, os mesmos da lista. */
+  function port(k) { return typeof k === 'string' ? C.ports[k] : k.port ? Object.assign({}, C.ports[k.port], k) : k; }
+  function rear(m) {
+    var R = m.rear, t = R.cut[0], h = R.cut[1] - t;
+    var ports = R.at.map(function (a) { return { p: port(a[0]), x: a[1], y: (a[2] - t) / h * 100 }; });
+    var list = ports.map(function (o, i) { return Object.assign({ n: i + 1 }, o.p); }).filter(function (p) { return p.name; });
+    ['bluetooth', 'wifi'].forEach(function (k) { if (m.ports.indexOf(k) >= 0) list.push(C.ports[k]); });
+    return '<section class="sec rear" id="sec-conects"><h2>' + esc(T.rear) + '</h2>' +
+      '<figure class="rear__fig"><div class="rear__crop" style="aspect-ratio:1600/' + (h * 10) + '">' +
+        '<img src="assets/fotos/' + m.hash + '-traseira.webp" srcset="assets/fotos/' + m.hash + '-traseira-sm.webp 800w, assets/fotos/' + m.hash + '-traseira.webp 1600w"' +
+          ' sizes="(max-width: 860px) 92vw, 980px" width="1600" height="1000" style="top:' + (-t / h * 100).toFixed(2) + '%" alt="' + esc(R.alt) + '" loading="lazy" decoding="async">' +
+        ports.map(function (o) { return '<i class="rear__line" style="left:' + o.x + '%;top:' + o.y.toFixed(1) + '%"></i>'; }).join('') +
+      '</div><div class="rear__tags" aria-hidden="true">' +
+        ports.map(function (o, i) { return '<span style="left:' + o.x + '%"><b class="tag">' + esc(o.p.tag) + '</b><b class="num">' + (i + 1) + '</b></span>'; }).join('') +
+      '</div></figure>' +
+      '<dl class="ports">' + list.map(function (p) {
+        return '<div><dt>' + (p.n ? '<b class="num" aria-hidden="true">' + esc(p.nums || p.n) + '</b>' : '') + '<b class="tag' + (p.air ? ' is-air' : '') + '">' + esc(p.listTag || p.tag) + '</b></dt>' +
+          '<dd><b>' + esc(p.name) + '</b> ' + esc(p.role) + '</dd></div>';
+      }).join('') + '</dl></section>';
+  }
+
+  function buyBtn(m, cls) { return '<a class="btn ' + (cls || '') + '" href="' + esc(m.store) + '">' + esc(T.buy) + '</a>'; }
+
   return function (m) {
-    var P = C.pages[m.hash], T = C.pageText, price = H.priceOf(m), at = '#' + m.hash,
-        /* Sem preço, o modelo ainda não está à venda: "Em breve", sem botão de compra. */
-        buy = price ? link('pg-cta', 'view:comprar', at + '/comprar', T.buy.replace('{model}', m.tab), true) : '';
-    return '<div class="panel-inner pg"><div class="mp mp--' + esc(m.hash) + '">' +
-      '<div class="mp-hero">' +
-        '<div class="mp-hero__txt">' +
-          H.pgHead({ id: 'modelo-title', title: P.title[0], hot: P.title[1], lead: P.lead }) +
-          '<p class="mp-price pg-readout">' + esc(price || C.buy.soon) + '</p>' +
-          '<div class="mp-go">' + buy +
-            link('pg-ghost', 'view:conects', at + '/conects', T.ports) + '</div>' +
-        '</div>' +
-        '<div class="mp-photo">' + foto(m.hash + '-hero', P.alt, '(max-width: 860px) 92vw, 52vw', true) + '</div>' +
-        '<dl class="mp-facts">' + P.facts.map(function (f) {
-          return '<div><dt>' + esc(f.l) + '</dt><dd class="pg-readout">' + esc(f.v) + '</dd></div>';
-        }).join('') + '</dl>' +
+    var price = H.price(m);
+    return '<div class="wrap model">' + H.tabs(m) +
+      '<div class="model__top">' +
+        '<div class="model__txt"><h1>' + esc(m.tab) + '</h1><p class="lead">' + esc(m.lead) + '</p>' +
+          '<p class="price">' + esc(price || C.soon) + '</p>' +
+          (price ? buyBtn(m) : '<p class="small">' + esc(T.soon) + '</p>') + H.facts(m) + '</div>' +
+        H.photo(m.hash + '-hero', m.alt, '(max-width: 860px) 92vw, 720px', 'model__photo', true) +
       '</div>' +
-      P.blocks.map(function (b) { return BLOCK[b.kind](m, b); }).join('') +
-      '<section class="mp-end pg-card"><div><h3 class="mp-t">' + esc(m.id) + '</h3>' + paras(P.end || T.end) + '</div>' +
-        '<div class="mp-go">' + (m.kind === 'loop'
-          ? link('pg-ghost', 'view:controladoras', '#controladoras', T.lineup)
-          : link('pg-ghost', 'view:apps', '#apps', T.app) + link('pg-ghost', 'view:comparar', '#comparar', T.compare)) +
-          buy + '</div></section>' +
-    '</div></div>';
+      m.blocks.map(function (b) { return BLOCK[b.kind](m, b); }).join('') +
+      fit(m) + rear(m) +
+      '<section class="sec buy" id="sec-comprar">' + H.shot(m, '360px') +
+        '<div class="buy__txt"><h2>' + esc(m.id) + '</h2><p class="price">' + esc(price || C.soon) + '</p></div>' +
+        '<div class="buy__go">' + (price
+          ? buyBtn(m) + '<p class="small">' + esc(T.store) + '</p>' + (m.wait ? '<p class="small">' + H.ext(m.wait, T.wait) + '</p>' : '')
+          : '<p>' + esc(T.soon) + '</p>' + H.ext(T.askHref, T.ask, 'btn btn--line')) + '</div></section>' +
+      '<section class="sec"><div class="head"><h2>' + esc(T.others) + '</h2><a class="more" href="#comparar">' + esc(T.compare) + '</a></div>' + H.row(m) + '</section>' +
+    '</div>';
   };
 };

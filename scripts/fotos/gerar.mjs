@@ -36,12 +36,17 @@ const M = {
   '4sw':   { modelo: '4sw', teclas: 4, semPisada: [], cores: ['#ff2d3d', '#3b8cff', '#1fe05a', '#8a2bff'] },
   loop:    { modelo: 'loop' }
 };
-/* As quatro com tela: as mesmas cinco fotos. */
+/* As quatro com tela: as mesmas seis fotos. A `perto` é a tela e os anéis de
+   perto, recortados do mesmo ângulo da `live`. */
+const PERTO = {
+  '8sw': [.19, .012, .62], '6sw': [.055, .01, .42], nano: [.19, .03, .62], micro: [.11, .12, .78]
+};
 const comTela = (h) => [
   { m: h, cena: 'hero',     angulo: 'heroi',    aneis: 'preset', ativo: 0 },
   { m: h, cena: 'saidas',   angulo: 'saidas',   aneis: 'preset', ativo: 0 },
   { m: h, cena: 'preset',   angulo: 'geral',    aneis: 'preset', ativo: 1, pisa: 2 },
   { m: h, cena: 'live',     angulo: 'tela',     aneis: 'live' },
+  { m: h, cena: 'perto',    angulo: 'tela',     aneis: 'live', recorte: PERTO[h] },
   { m: h, cena: 'traseira', angulo: 'traseira', aneis: 'todos', ev: -.35 }
 ];
 const FOTOS = [
