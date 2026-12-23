@@ -6,7 +6,7 @@
 <title>BFMIDI — Controladoras MIDI de palco</title>
 <meta name="description" content="Controladoras MIDI de palco BFMIDI: 8SW+, 6SW+, NANO+, MICRO S3 e 4SW Start. Um toque troca o som de todos os aparelhos ou liga um efeito. E o BFX Mini Loop, com quatro loops de efeito por MIDI.">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#c6c6c6">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://bfmidi.com.br/">
@@ -16,11 +16,14 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="BFMIDI 8SW+ vista de frente, com um anel de LED de cada cor e a tela com o nome de cada efeito.">
+<meta property="og:image:alt" content="BFMIDI 8SW+ vista de cima sobre fundo cinza.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/site.css?v=20261223">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&amp;display=swap">
+<link rel="stylesheet" href="css/site.css?v=20261224">
 <noscript><style>#panel-apps { display: block !important; } #view { min-height: 0; }</style></noscript>
 </head>
 <body>
@@ -32,7 +35,7 @@
 <main id="conteudo">
   <!-- Todas as páginas, menos a Apps, são montadas aqui pelo js/main.js. -->
   <div id="view">
-    <noscript><div class="wrap"><h1>Controladoras MIDI de palco</h1>
+    <noscript><div class="wrap top"><h1>Controladoras MIDI de palco</h1>
       <p class="lead">Um toque no pé troca o som de todos os seus aparelhos MIDI, ou liga e desliga um efeito.</p>
       <p>Ligue o JavaScript para ver os modelos aqui, ou vá direto para a <a href="https://loja.bffx.com.br">loja online</a>, o <a href="https://bffx-updates.github.io/MANUAL_USER/">manual</a> e o <a href="https://wa.me/5516992274195">WhatsApp</a>.</p></div></noscript>
   </div>
@@ -41,7 +44,7 @@
        troca neste arquivo o link do Setup.exe e o tamanho ("Setup.exe · N MB").
        js/apps.js põe no alto da lista o aparelho de quem está vendo. -->
   <section id="panel-apps" hidden><div class="wrap">
-    <header class="top"><h1>BFMiDi Editor</h1><p class="lead">O app que configura a sua controladora: presets, footswitches, tela, LEDs e o setlist do show. É grátis e é o mesmo em todos os aparelhos.</p></header>
+    <header class="top"><h1>BFMiDi Editor</h1><p class="lead">O app que configura a sua controladora: presets, footswitches, tela, LEDs e o setlist do show. É grátis.</p></header>
 
     <ul class="gets" id="gets">
       <li data-plat="online"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M2.9 9.2h18.2M2.9 14.8h18.2"/><path d="M12 2.8c2.5 2.5 3.9 5.7 3.9 9.2s-1.4 6.7-3.9 9.2c-2.5-2.5-3.9-5.7-3.9-9.2S9.5 5.3 12 2.8z"/></svg><div><h2>Navegador</h2><p>Chrome ou Edge no computador, sem instalar nada. Conecta pelo cabo USB.</p></div>
@@ -57,8 +60,8 @@
         <div class="gets__go"><a class="btn btn--line" href="https://play.google.com/store/apps/details?id=com.bffx.bfmidi" target="_blank" rel="noopener noreferrer">Baixar no Google Play<span class="sr-only"> (abre em nova aba)</span></a></div></li>
     </ul>
 
-    <section class="sec split"><div class="screens"><img class="screens__d" src="assets/apps/editor-mac-live.webp" srcset="assets/apps/editor-mac-live-720.webp 720w, assets/apps/editor-mac-live.webp 1440w" sizes="(max-width: 860px) 88vw, 640px" width="1440" height="900" loading="lazy" decoding="async" alt="BFMiDi Editor no computador, no modo LIVE: os seis footswitches, cada um com ícone e cor próprios, e o footswitch 4 em edição.">
-        <img class="screens__p" src="assets/apps/editor-iphone-preset-300.webp" width="300" height="652" loading="lazy" decoding="async" alt="BFMiDi Editor no iPhone: o preset A1 e as teclas de 1 a 6."></div>
+    <section class="sec split"><div class="screens"><img class="screens__d" src="assets/apps/editor-mac-cinza.webp" width="1440" height="900" loading="lazy" decoding="async" alt="BFMiDi Editor no computador, no modo LIVE: os seis footswitches, cada um com o seu ícone, e o footswitch 1 em edição.">
+        <img class="screens__p" src="assets/apps/editor-iphone-cinza.webp" width="600" height="1304" loading="lazy" decoding="async" alt="BFMiDi Editor no iPhone: o preset A1 e as teclas de 1 a 6."></div>
       <div class="split__txt"><h2>Escolha pelo nome, não pelo número.</h2><dl class="notes">
         <div><dt>Comandos com nome</dt><dd>Diga qual pedal está ligado e o app mostra “Reverb” em vez de “CC 57”.</dd></div>
         <div><dt>Presets</dt><dd>São dez bancos, de A a J, com seis presets em cada. Na MICRO S3 e na 4SW Start, o pé alcança quatro por banco.</dd></div>
@@ -78,11 +81,10 @@
         <p><a href="https://bffx-updates.github.io/Editor_BFMiDi_v16/privacy.html" target="_blank" rel="noopener noreferrer">Política de privacidade<span class="sr-only"> (abre em nova aba)</span></a></p></div></section>
   </div></section>
 </main>
-<nav id="bar" aria-label="Menu do celular"></nav>
 <footer id="footer"></footer>
-<script src="js/content.js?v=20261223" defer></script>
-<script src="js/modelo.js?v=20261223" defer></script>
-<script src="js/main.js?v=20261223" defer></script>
-<script src="js/apps.js?v=20261223" defer></script>
+<script src="js/content.js?v=20261224" defer></script>
+<script src="js/modelo.js?v=20261224" defer></script>
+<script src="js/main.js?v=20261224" defer></script>
+<script src="js/apps.js?v=20261224" defer></script>
 </body>
 </html>

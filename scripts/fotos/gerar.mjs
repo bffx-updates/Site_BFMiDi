@@ -1,4 +1,8 @@
-/* Gera as FOTOS PARADAS das páginas de produto: assets/fotos/<hash>-<cena>.webp
+/* DO VISUAL ANTERIOR (até dez/2026). As fotos de hoje saem do cinza/fotos.py, e
+   rodar este aqui escreve por cima de algumas delas: por isso ele só anda com
+   --visual-antigo.
+
+   Gera as FOTOS PARADAS das páginas de produto: assets/fotos/<hash>-<cena>.webp
    (1600 px) e -sm.webp (800 px), e as fotos recortadas da fileira de modelos
    (assets/<shot>.webp, -sm, -xs e -thumb) dos modelos que nasceram no 3D.
 
@@ -14,6 +18,7 @@
    Foto nova = uma linha em FOTOS. O que cada campo faz está no estudio.mjs. */
 import fs from 'node:fs';
 import path from 'node:path';
+if (!process.argv.includes('--visual-antigo')) { console.error('Fotos do visual anterior. As de hoje: python scripts/fotos/cinza/fotos.py'); process.exit(1); }
 import http from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 

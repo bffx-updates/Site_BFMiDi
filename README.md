@@ -1,6 +1,6 @@
 # Vitrine BFMIDI
 
-Site estático de https://bfmidi.com.br, em português. Refeito em 22/dez/2026 (clareza e design limpo): página branca, uma folha de estilo, uma fonte de texto. O que havia antes está no histórico do git.
+Site estático de https://bfmidi.com.br, em português. Visual de 23/dez/2026, escolhido pelo dono entre três amostras ("Cinza", com o site da Morningstar como referência): estúdio cinza, letra fina, poucas palavras, uma cor só. O que havia antes está no histórico do git.
 
 ## Onde fica cada coisa
 
@@ -12,7 +12,7 @@ Site estático de https://bfmidi.com.br, em português. Refeito em 22/dez/2026 (
 | `index.html` | A casca e a página **Apps**, que fica escrita aqui (ver abaixo). |
 | `js/apps.js` | Põe no alto da lista de Apps o aparelho de quem está vendo. |
 | `css/site.css` | Todo o visual. |
-| `assets/fotos/` | Fotos dos modelos, geradas por `scripts/fotos/gerar.mjs`. |
+| `assets/fotos/` | Fotos dos modelos, geradas por `scripts/fotos/cinza/fotos.py`. |
 | `scripts/build.cjs` | Confere tudo e copia o site para `dist/`. |
 
 `setlist/`, `backup-view/`, `monitor-midi/` e `bfview/` são páginas próprias, com estilo próprio; `setlist/` é gerada por `node webApp/build_setlist_site.mjs` na raiz do projeto.
@@ -25,18 +25,22 @@ Site estático de https://bfmidi.com.br, em português. Refeito em 22/dez/2026 (
 
 - **Preço:** `price` do modelo, no `content.js`.
 - **4SW Start ou Mini Loop à venda:** ponha `price` e `store` no modelo. Sem `price` ele mostra "Em breve" e não tem botão de compra.
-- **Novidade:** um item no alto de `news` (aparecem quatro).
-- **Vídeo:** um item em `videos` e a miniatura em `assets/news/yt-<id>.webp` (640×360).
+- **Novidade:** um item no alto de `news` (aparecem quatro, na página Suporte).
+- **Vídeo:** um item em `videos` e a miniatura em `assets/news/yt-<id>.webp` (640×360). Aparecem na página Suporte.
+- **Pergunta frequente:** `home.faq`, no `content.js`.
 - **Modelo novo:** um item no fim de `models` e as fotos. O `build.cjs` diz o que faltar.
-- **Fotos:** `node scripts/fotos/gerar.mjs [filtro]`, a partir do estúdio 3D em `marketing/KIT_VIDEO/01_CONTROLADORA_3D/` (a 6SW+ e a MICRO S3 usam `scripts/fotos/origem/`). Saem com fundo transparente e só a sombra de contato, em 1600 e 800 px. A luz do fundo branco é a tabela `CLARO` do `estudio.mjs`: quatro luzes de estúdio somadas à foto, feitas no Blender pelo `luzes.py` e guardadas em `luzes/` (as que o kit já tem saem do kit). Foto escura ou clara demais se acerta ali, sem abrir o Blender. Mudou o ângulo da `traseira`? Refaça os pontos de `rear.at`.
+- **Fotos:** `python scripts/fotos/cinza/fotos.py [filtro] [--prova]` monta a cena no Blender com os modelos de `marketing/KIT_VIDEO/01_CONTROLADORA_3D/` e grava em `assets/fotos/`. Cada modelo tem cinco: `-capa` (a abertura), `-cel` (a mesma no celular), `-topo` (os cartões), `-perto` e `-traseira`. As telas soltas (`tela-preset-6` etc.) saem do `telas.mjs` e as capturas do app passam pelo `so_azul.py`, na mesma pasta. O `scripts/fotos/gerar.mjs` é do visual anterior.
+- **Conexões:** `rear.at`, no `content.js`, diz onde cada porta está na `-traseira` (em %). Mudou a câmera da cena, mude os números.
 - **App OBD do rodapé:** troque `obd/bfx-obd.apk`.
 
 ## Regras do visual
 
-- O azul é só para link, botão principal, foco e item atual do menu. A cor vem dos anéis de LED das fotos.
+- Uma cor só, o azul: botão, link e o que está aceso nas fotos. LED, tela e imagem do app de outra cor não entram.
+- Toda foto é da mesma cena: papel cinza, luz do alto à esquerda, sombra para a direita. Nada de recorte com sombra desenhada.
+- As fotos de cartão (`-topo`) estão na mesma escala entre si, e os seis da `linha` também. Não corte uma mais que a outra.
+- Letra: Albert Sans, do Google Fonts, fina (300) nos títulos. Sem ela a página abre com a letra do sistema.
 - A etiqueta preta (`.tag`) é só para o nome impresso de uma porta.
-- Todas as fotos em fileira estão na mesma escala, com a largura em centímetros.
-- Sem fonte baixada, sem brilho, sem vidro, sem animação além da troca de cor dos botões.
+- Sem animação além da troca de cor dos botões.
 - Escreva "Wi‑Fi" com o hífen que não quebra (U+2011); o `build.cjs` cobra.
 - O Mini Loop não é controladora (`kind: 'loop'`): fica fora da Comparar. Não o chame de "looper".
 
@@ -53,4 +57,4 @@ O editor online (https) só fala com a controladora pelo cabo USB, no Chrome ou 
 - Ver no computador: `servidor_local.bat`.
 - Publicar: `SUBIR_SITE_GITHUB.bat` (Windows) ou `SUBIR_SITE_GITHUB.command` (Mac). Só validar: `SUBIR_SITE_GITHUB.bat --verificar`.
 
-Sem uso, guardadas de propósito: `assets/*-hero*`, `*-top*`, `*-rear*`, `*-gallery-*`, `*-thumb*`, `assets/port-*`, `assets/news/dez-*` e `assets/fotos/*-saidas*`. Nenhuma página as baixa.
+Sem uso, guardadas de propósito: `assets/*-frente*`, `*-hero*`, `*-top*`, `*-rear*`, `*-gallery-*`, `*-thumb*`, `assets/port-*`, `assets/news/dez-*`, `assets/news/minimalista.webp`, as miniaturas `yt-*` de vídeos que saíram da lista, `assets/apps/icon-*` e `assets/apps/editor-*` (em uso só as `-cinza`) e, em `assets/fotos/`, `*-hero*`, `*-saidas*`, `*-preset*` e `*-live*` dos outros modelos, `4sw-led*`, `loop-logo*` e `loop-presets*`. Nenhuma página as baixa.
