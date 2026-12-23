@@ -70,14 +70,14 @@ window.BF_MODELO = function (H) {
     return '<div class="wrap model">' + H.tabs(m) +
       '<div class="model__top">' +
         '<div class="model__txt"><h1>' + esc(m.tab) + '</h1><p class="lead">' + esc(m.lead) + '</p>' +
-          '<p class="price">' + esc(price || C.soon) + '</p>' +
-          (price ? buyBtn(m) : '<p class="small">' + esc(T.soon) + '</p>') + H.facts(m) + '</div>' +
+          '<p class="price' + (price ? '' : ' is-soon') + '">' + esc(price || C.soon) + '</p>' +
+          (price ? buyBtn(m) : H.ext(T.askHref, T.ask, 'btn btn--line')) + H.facts(m) + '</div>' +
         H.photo(m.hash + '-hero', m.alt, '(max-width: 860px) 92vw, 720px', 'model__photo', true) +
       '</div>' +
       m.blocks.map(function (b) { return BLOCK[b.kind](m, b); }).join('') +
       fit(m) + rear(m) +
       '<section class="sec buy" id="sec-comprar">' + H.shot(m, '360px') +
-        '<div class="buy__txt"><h2>' + esc(m.id) + '</h2><p class="price">' + esc(price || C.soon) + '</p></div>' +
+        '<div class="buy__txt"><h2>' + esc(m.id) + '</h2><p class="price' + (price ? '' : ' is-soon') + '">' + esc(price || C.soon) + '</p></div>' +
         '<div class="buy__go">' + (price
           ? buyBtn(m) + '<p class="small">' + esc(T.store) + '</p>' + (m.wait ? '<p class="small">' + H.ext(m.wait, T.wait) + '</p>' : '')
           : '<p>' + esc(T.soon) + '</p>' + H.ext(T.askHref, T.ask, 'btn btn--line')) + '</div></section>' +

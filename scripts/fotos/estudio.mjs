@@ -148,7 +148,12 @@ export async function foto(kit, m, f, larguras) {
   const { cv, corpo: [x0, y0, x1, y1] } = await tomada(kit, m, f);
   if (f.corte === 'corpo') semSombra(cv.getContext('2d'), cv.width, cv.height);
   let sx, sy, sw, sh;
-  if (f.corte === 'corpo') { sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0; }
+  if (f.corte === 'corpo') {
+    sx = x0; sy = y0; sw = x1 - x0; sh = y1 - y0;
+    /* A base termina na primeira linha cheia: abaixo dela só sobram pontos soltos. */
+    const cheia = y => { const l = cv.getContext('2d').getImageData(x0, y, sw, 1).data; let n = 0; for (let i = 3; i < l.length; i += 4) n += l[i] > 250; return n > sw * .8; };
+    while (sh > 1 && !cheia(sy + sh - 1)) sh--;
+  }
   else if (f.recorte) { sw = (x1 - x0) * f.recorte[2]; sh = sw / 1.6; sx = x0 + (x1 - x0) * f.recorte[0]; sy = y0 + (y1 - y0) * f.recorte[1]; }
   else if (f.opaca || f.angulo?.startsWith('sw')) {
     const prop = f.prop || 1.6; sw = Math.min(cv.width, cv.height * prop) / (f.zoom || 1); sh = sw / prop;

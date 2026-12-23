@@ -36,7 +36,7 @@ window.BF_CONTENT = (function () {
     return [
       { kind: 'pair', sec: 'info', title: 'PRESET troca o som. LIVE controla os efeitos.', cards: [
         { photo: 'preset', alt: nome + ' no modo PRESET: o anel do footswitch 2 aceso e a tela com os presets do banco A.',
-          title: 'No PRESET, cada footswitch é um som', body: 'Um toque troca o preset de todos os aparelhos ligados nela. O anel aceso mostra qual está tocando.' },
+          title: 'No PRESET, cada footswitch é um som', body: 'Um toque troca o preset de todos os aparelhos ligados à controladora. São dez bancos, de A a J, com ' + o.banco + ' presets em cada. O anel aceso mostra qual está tocando.' },
         { photo: 'live', alt: nome + ' no modo LIVE: um anel de cada cor e a tela com o nome de cada efeito.',
           title: 'No LIVE, cada footswitch é um efeito', body: 'Liga e desliga efeitos, bate o tempo do delay, faz rampas e sequências. São 12 modos para escolher. ' + o.live }
       ] },
@@ -72,7 +72,7 @@ window.BF_CONTENT = (function () {
       din5:      { tag: 'DIN5',      name: 'MIDI OUT',     role: 'MIDI clássico, no cabo de 5 pinos.' },
       trs:       { tag: 'TRS',       name: 'MIDI OUT',     role: 'MIDI por cabo P10 TRS, tipo A.' },
       usbDevice: { tag: 'DEVICE',    name: 'USB para o computador', role: 'MIDI por USB, e o cabo para configurar e atualizar.' },
-      usbHost:   { tag: 'HOST',      name: 'USB para os pedais',    role: 'Controla TONEX ONE, GP-5, Nano Cortex e outros pedais USB, sem computador.' },
+      usbHost:   { tag: 'HOST',      name: 'USB para os pedais',    role: 'Controla TONEX ONE, GP‑5, Nano Cortex e outros pedais USB, sem computador.' },
       dualSw:    { tag: '2SW',       name: 'Footswitches externos', role: 'Dois footswitches, num P10 TRS.' },
       exp:       { tag: 'EXP',       name: 'Pedal de expressão',    role: 'P10 TRS.' },
       v9:        { tag: '9V',        name: 'Alimentação',           role: 'Fonte de 9 V.' },
@@ -87,7 +87,7 @@ window.BF_CONTENT = (function () {
        Sem `price`, o modelo mostra "Em breve" e não tem botão de compra. Entrou
        na loja? Ponha `price`, `store` (e `wait`, se quiser o grupo de espera). */
     models: [
-      { hash: '8sw', tab: '8SW+', id: 'BFMIDI 8SW+', art: 'a', shot: [1600, 1084], cm: [18, 14],
+      { hash: '8sw', tab: '8SW+', id: 'BFMIDI 8SW+', art: 'a', shot: [1600, 1081], cm: [18, 14],
         count: '8 footswitches', price: 1049,
         store: 'https://loja.bffx.com.br/produtos/bfmidi-s3-8sw-417n6', wait: espera('8SW+'),
         ports: ['din5', 'trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi', 'dualSw', 'exp'],
@@ -96,8 +96,8 @@ window.BF_CONTENT = (function () {
         facts: [['Footswitches', '8'], ['Presets no pé', '60'], ['Tela', '3,5″ colorida'], ['Saída MIDI', 'DIN5, TRS e USB'], ['Entradas', 'Expressão e 2 footswitches'], ['Tamanho', '18 × 14 cm']],
         fit: ['Ligar aparelhos com MIDI de 5 pinos (DIN5)', 'Entrar no LIVE com um footswitch só para isso', 'Ter uma função igual em todos os bancos, no GLOBAL SWITCH'],
         other: [['nano', 'Um corpo menor, com os mesmos 60 presets'], ['6sw', 'Um corpo mais raso, com 9 cm'], ['micro', 'Gastar menos, com quatro footswitches']],
-        blocks: comTela('8SW+', { live: 'O GLOBAL SWITCH faz a mesma função em todos os bancos.', tela: 'Mostra os presets do banco ou os efeitos do preset.' }),
-        rear: { alt: 'Traseira da BFMIDI 8SW+, com as conexões identificadas.', cut: [14, 86],
+        blocks: comTela('8SW+', { banco: 'seis', live: 'O GLOBAL SWITCH faz a mesma função em todos os bancos.', tela: 'Mostra os presets do banco ou os efeitos do preset.' }),
+        rear: { alt: 'Traseira da BFMIDI 8SW+, com as conexões identificadas.', cut: [14, 89],
           at: [['usbDevice', 26, 60], ['dualSw', 36, 60], ['exp', 45, 59], ['din5', 55.5, 59], ['trs', 65.5, 56], ['usbHost', 75, 53], ['v9', 90, 53.5]] } },
 
       { hash: '6sw', tab: '6SW+', id: 'BFMIDI 6SW+', art: 'a', shot: [1600, 536], cm: [26, 9],
@@ -109,11 +109,11 @@ window.BF_CONTENT = (function () {
         facts: [['Footswitches', '6'], ['Presets no pé', '60'], ['Tela', '3,5″ colorida'], ['Saída MIDI', 'TRS e USB'], ['Entradas', 'Expressão e 2 footswitches'], ['Tamanho', '26 × 9 cm']],
         fit: ['Um corpo raso, com 9 cm de profundidade', 'A tela à esquerda, fora da linha dos footswitches', 'Pedal de expressão e dois footswitches externos'],
         other: [['nano', 'Um corpo mais estreito, com 18 cm'], ['8sw', 'Saída DIN5 ou um footswitch só para o LIVE'], ['micro', 'Gastar menos, com quatro footswitches']],
-        blocks: comTela('6SW+', { live: 'Entra no LIVE pisando os footswitches 1 e 2 juntos; o 6 pode virar GLOBAL SWITCH.', tela: 'Mostra os presets do banco ou os efeitos do preset, à esquerda dos footswitches.' }),
-        rear: { alt: 'Traseira da BFMIDI 6SW+, com as conexões identificadas.', cut: [25, 76],
+        blocks: comTela('6SW+', { banco: 'seis', live: 'De fábrica, segurar o footswitch do preset ativo entra no LIVE. O 6 pode virar GLOBAL SWITCH, igual em todos os bancos.', tela: 'Mostra os presets do banco ou os efeitos do preset, à esquerda dos footswitches.' }),
+        rear: { alt: 'Traseira da BFMIDI 6SW+, com as conexões identificadas.', cut: [25, 78],
           at: [['v9', 18.5, 56], ['dualSw', 24, 56], ['exp', 30, 55.5], ['usbHost', 47.5, 52], ['trs', 71.5, 51], ['usbDevice', 81, 49.5]] } },
 
-      { hash: 'nano', tab: 'NANO+', id: 'BFMIDI NANO+', art: 'a', shot: [1600, 889], cm: [18, 11],
+      { hash: 'nano', tab: 'NANO+', id: 'BFMIDI NANO+', art: 'a', shot: [1600, 888], cm: [18, 11],
         count: '6 footswitches', price: 899,
         store: 'https://loja.bffx.com.br/produtos/bfmidi-s3-nano-1o1uu', wait: espera('NANO+'),
         ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi', 'dualSw', 'exp'],
@@ -122,11 +122,11 @@ window.BF_CONTENT = (function () {
         facts: [['Footswitches', '6'], ['Presets no pé', '60'], ['Tela', '3,5″ colorida'], ['Saída MIDI', 'TRS e USB'], ['Entradas', 'Expressão e 2 footswitches'], ['Tamanho', '18 × 11 cm']],
         fit: ['Os 60 presets da 8SW+ em 18 × 11 cm', 'A tela no meio, entre as duas fileiras', 'Pedal de expressão e dois footswitches externos'],
         other: [['8sw', 'Saída DIN5 ou um footswitch só para o LIVE'], ['6sw', 'Um corpo mais raso, com 9 cm'], ['micro', 'Um corpo ainda menor, com 12 cm de largura']],
-        blocks: comTela('NANO+', { live: 'Entra no LIVE pisando dois footswitches juntos; o 6 pode virar GLOBAL SWITCH.', tela: 'Mostra os presets do banco ou os efeitos do preset, entre as duas fileiras de footswitches.' }),
-        rear: { alt: 'Traseira da BFMIDI NANO+, com as conexões identificadas.', cut: [17, 85],
+        blocks: comTela('NANO+', { banco: 'seis', live: 'De fábrica, segurar o footswitch do preset ativo entra no LIVE. O 6 pode virar GLOBAL SWITCH, igual em todos os bancos.', tela: 'Mostra os presets do banco ou os efeitos do preset, entre as duas fileiras de footswitches.' }),
+        rear: { alt: 'Traseira da BFMIDI NANO+, com as conexões identificadas.', cut: [17, 88],
           at: [['trs', 26, 59], ['usbHost', 35.5, 55.5], ['v9', 45, 57], ['usbDevice', 63, 54.5], ['dualSw', 71, 54.5], ['exp', 78, 54]] } },
 
-      { hash: 'micro', tab: 'MICRO S3', id: 'BFMIDI MICRO S3', art: 'a', shot: [1600, 1317], cm: [12, 11],
+      { hash: 'micro', tab: 'MICRO S3', id: 'BFMIDI MICRO S3', art: 'a', shot: [1600, 1315], cm: [12, 11],
         count: '4 footswitches', price: 649,
         store: 'https://loja.bffx.com.br/produtos/bfmidi-3-micro-qdul0', wait: espera('MICRO S3'),
         ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi'],
@@ -135,12 +135,12 @@ window.BF_CONTENT = (function () {
         facts: [['Footswitches', '4'], ['Presets no pé', '40'], ['Tela', '3,5″ colorida'], ['Saída MIDI', 'TRS e USB'], ['Entradas', 'Não tem'], ['Tamanho', '12 × 11 cm']],
         fit: ['Ocupar só 12 cm do pedalboard', 'A mesma tela de 3,5″ das maiores', 'O menor preço entre as que têm tela'],
         other: [['nano', 'Seis footswitches ou pedal de expressão'], ['8sw', 'Saída DIN5'], ['4sw', 'Quatro footswitches em linha, sem tela']],
-        blocks: comTela('MICRO S3', { live: 'Entra no LIVE pisando os footswitches 1 e 3 juntos.', tela: 'Mostra os presets do banco ou os efeitos do preset, entre os footswitches.' }),
+        blocks: comTela('MICRO S3', { banco: 'quatro', live: 'De fábrica, segurar o footswitch do preset ativo entra no LIVE.', tela: 'Mostra os presets do banco ou os efeitos do preset, entre os footswitches.' }),
         rear: { alt: 'Traseira da BFMIDI MICRO S3, com as conexões identificadas.', cut: [4, 98],
           at: [['trs', 33, 61], ['usbDevice', 45.5, 58.5], ['usbHost', 60, 55], ['v9', 72, 57]] } },
 
       /* "Tela Estendida" é o nome do recurso no app. */
-      { hash: '4sw', tab: '4SW Start', id: 'BFMIDI 4SW Start', art: 'a', shot: [1600, 375], cm: [23, 5],
+      { hash: '4sw', tab: '4SW Start', id: 'BFMIDI 4SW Start', art: 'a', shot: [1600, 374], cm: [23, 5],
         count: '4 footswitches',
         ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi'],
         lead: 'Quatro footswitches em linha, sem display. A tela é o celular ou o tablet que você já tem.',
@@ -156,7 +156,7 @@ window.BF_CONTENT = (function () {
                    'O setlist do show roda na mesma tela, com letra e cifra.'] },
           { kind: 'pair', title: 'PRESET troca o som. LIVE controla os efeitos.', cards: [
             { photo: 'preset', alt: '4SW Start vista de cima no modo PRESET, com um anel aceso.',
-              title: 'No PRESET, cada footswitch é um som', body: 'Um toque troca o preset de todos os aparelhos ligados nela. São dez bancos, de A a J, com quatro presets em cada.' },
+              title: 'No PRESET, cada footswitch é um som', body: 'Um toque troca o preset de todos os aparelhos ligados à controladora. São dez bancos, de A a J, com quatro presets em cada.' },
             { photo: 'live', alt: '4SW Start no modo LIVE, com os quatro anéis em cores diferentes.',
               title: 'No LIVE, cada footswitch é um efeito', body: 'Liga e desliga efeitos, bate o tempo do delay, faz rampas e sequências. De fábrica, segurar o footswitch do preset ativo entra no LIVE.' }
           ] },
@@ -164,7 +164,7 @@ window.BF_CONTENT = (function () {
             title: 'Sem tela por perto, o anel responde.',
             body: 'No PRESET, o anel aceso é o preset ativo. No LIVE, cada cor é um efeito, ligado ou desligado.' }
         ],
-        rear: { alt: 'Traseira da 4SW Start: MIDI OUT, DEVICE, 9V e HOST.', cut: [30, 73],
+        rear: { alt: 'Traseira da 4SW Start: MIDI OUT, DEVICE, 9V e HOST.', cut: [30, 75],
           at: [[{ port: 'trs', tag: 'MIDI OUT', name: 'MIDI TRS' }, 18.7, 58.5], ['usbDevice', 28, 58], ['v9', 57, 58], ['usbHost', 79.5, 56.5]] } },
 
       /* BFX MINI LOOP: não é controladora, por isso fica fora da Comparar
@@ -185,7 +185,7 @@ window.BF_CONTENT = (function () {
           { kind: 'pair', title: 'Um comando para tudo, ou um por loop.', cards: [
             { photo: 'presets', alt: 'Mini Loop visto de cima.',
               title: '10 combinações prontas', body: 'Cada preset guarda quais loops ficam ligados. Um Program Change, de 0 a 9, chama a combinação.' },
-            { photo: 'logo', frame: true, alt: 'Logo BFX Mini Loop de perto, com o símbolo do infinito em azul.',
+            { photo: 'hero', alt: 'Mini Loop em ângulo, com as etiquetas dos loops 1 a 4 no painel.',
               title: 'Loop por loop', body: 'CC 80 a 83, um por loop: 127 liga e 0 desliga. Dá para trocar os números e o canal MIDI.' }
           ] },
           { kind: 'notes', title: 'Configuração pelo Wi‑Fi, sem instalar nada.', notes: [
@@ -194,7 +194,7 @@ window.BF_CONTENT = (function () {
             ['Backup e atualização', 'Guarde a configuração num arquivo e atualize o firmware na mesma página.']
           ] }
         ],
-        rear: { alt: 'Traseira do Mini Loop, com os conectores P10 dos quatro loops, MIDI, USB-C e 9V.', cut: [34, 65],
+        rear: { alt: 'Traseira do Mini Loop, com os conectores P10 dos quatro loops, MIDI, USB-C e 9V.', cut: [34, 67],
           at: [
             [{ tag: 'IN', name: 'Entrada', role: 'O sinal da guitarra ou do pedal anterior, P10.' }, 10.5, 46.5],
             ['v9', 17, 46.5],
@@ -235,7 +235,7 @@ window.BF_CONTENT = (function () {
       ] },
       works: { title: 'Funciona com o que você já tem.',
         text: 'Qualquer aparelho que recebe MIDI. Mais de 60 já vêm com os comandos nomeados no app.',
-        usb: 'Pedais USB, como TONEX ONE, GP-5 e Nano Cortex, ligam direto na controladora, sem computador.',
+        usb: 'Pedais USB, como TONEX ONE, GP‑5 e Nano Cortex, ligam direto na controladora, sem computador.',
         /* Marca nova no modo amigável do app, nova aqui. */
         brands: ['Kemper', 'Valeton', 'IK Multimedia', 'Neural DSP', 'Line 6', 'Fractal', 'Strymon', 'Universal Audio', 'Boss',
                  'Zoom', 'Hotone', 'HeadRush', 'TC Electronic', 'Eventide', 'Darkglass', 'VTR'], end: 'e outras' },

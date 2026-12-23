@@ -99,7 +99,7 @@
         var p = price(m);
         return '<li><a class="list__img" href="#' + m.hash + '" tabindex="-1" aria-hidden="true">' + shot(m, '(max-width: 860px) 80vw, 400px') + cota(m) + '</a>' +
           '<div class="list__txt"><h2><a href="#' + m.hash + '">' + esc(m.tab) + '</a></h2><p>' + esc(m.lead) + '</p>' + facts(m) + '</div>' +
-          '<div class="list__go"><p class="price">' + esc(p || C.soon) + '</p>' + (p ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '') +
+          '<div class="list__go"><p class="price' + (p ? '' : ' is-soon') + '">' + esc(p || C.soon) + '</p>' + (p ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '') +
           '<a class="btn btn--line" href="#' + m.hash + '">' + esc(K.see.replace('{art}', m.art).replace('{model}', m.tab)) + '</a></div></li>';
       }).join('') + '</ul><p class="end"><span>' + esc(K.scale) + '</span> <a class="more" href="#comparar">' + esc(K.compare) + '</a></p></div>';
     },
@@ -142,7 +142,7 @@
     suporte: function () {
       return '<div class="wrap">' + top(C.support) + C.support.groups.map(function (g) {
         return '<section class="help"><h2>' + esc(g.title) + '</h2><ul>' + g.links.map(function (l) {
-          return '<li><a href="' + esc(l.href) + '"' + (/^mailto/.test(l.href) ? '' : ' target="_blank" rel="noopener noreferrer"') + '><b>' + esc(l.title) + '</b><span>' + esc(l.text) + '</span>' +
+          return '<li><a href="' + esc(l.href) + '"' + (/^mailto/.test(l.href) ? '' : ' target="_blank" rel="noopener noreferrer"') + '><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICON[l.key] + '</svg><b>' + esc(l.title) + '</b><span>' + esc(l.text) + '</span>' +
             (/^mailto/.test(l.href) ? '' : '<span class="sr-only"> (' + esc(C.newTab) + ')</span>') + '</a></li>';
         }).join('') + '</ul></section>';
       }).join('') + '</div>';
@@ -156,7 +156,18 @@
     controladoras: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/>',
     apps: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     suporte: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 3.9"/><path d="M12 17.3h.01"/>',
-    comprar: '<path d="M3 3h2l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>'
+    comprar: '<path d="M3 3h2l3 12h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+    /* Suporte: a chave é a `key` do link, no content.js. */
+    updater: '<path d="M12 4v10.5M7.8 10.5l4.2 4.2 4.2-4.2"/><path d="M4.5 15.5v4h15v-4"/>',
+    manual: '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13.4c3.6 0 6.2.6 8 2.1 1.8-1.5 4.4-2.1 8-2.1V4.5c-3.6 0-6.2.5-8 2z"/><path d="M12 6.5V20"/>',
+    youtube: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M10.2 9.2v5.6l4.8-2.8z"/>',
+    setlist: '<path d="M4 6h9M4 11h9M4 16h5"/><path d="M17.5 16.5V6.5l3 1.6"/><circle cx="15.3" cy="16.8" r="2.2"/>',
+    backup: '<path d="M13 3.5H5.5v17h7M13 3.5l4.5 4.5v2.5M13 3.5V8h4.5"/><circle cx="16.3" cy="15.8" r="3"/><path d="m18.5 18 2.3 2.4"/>',
+    monitor: '<circle cx="12" cy="12" r="9"/><path d="M10.3 3.2v2h3.4v-2"/><g class="dots"><circle cx="6.6" cy="12" r="1"/><circle cx="8.2" cy="15.8" r="1"/><circle cx="12" cy="17.4" r="1"/><circle cx="15.8" cy="15.8" r="1"/><circle cx="17.4" cy="12" r="1"/></g>',
+    freq: '<path d="M2.5 12c1.6-7.3 3.8-7.3 5.4 0s3.8 7.3 5.4 0 3.8-7.3 5.4 0c.5 2.2 1.1 3.7 1.8 4.6"/>',
+    rivus: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><rect x="5.5" y="7.5" width="4.5" height="9" rx="1"/><rect x="14" y="7.5" width="4.5" height="9" rx="1"/><path d="M10 10.5h4"/><g class="dots"><circle cx="7.75" cy="14" r=".9"/><circle cx="16.25" cy="14" r=".9"/></g>',
+    whatsapp: '<path d="M4.2 19.8 5.4 16A8.3 8.3 0 1 1 8.4 18.8z"/><path d="M9 8.6c-.6 2.9 3.5 7 6.4 6.4l.6-1.6-2-1-1 .9c-1-.5-1.8-1.3-2.3-2.3l.9-1-1-2z"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.8 7 8.2 6.2L20.2 7"/>'
   };
   function buildNav() {
     $('#nav').innerHTML = C.nav.main.filter(function (i) { return i.label; }).map(function (i) {
