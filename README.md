@@ -37,6 +37,7 @@ Site estático de https://bfmidi.com.br, em português. Visual de 23/dez/2026, e
 
 - Uma cor só, o azul: botão, link e o que está aceso nas fotos. LED, tela e imagem do app de outra cor não entram.
 - Toda foto é da mesma cena: papel cinza, luz do alto à esquerda, sombra para a direita. Nada de recorte com sombra desenhada.
+- A caixa é preta com textura, e na foto tem de aparecer em grafite (entre 45 e 65, de 0 a 255) com o grão visível, como na controladora de verdade. Quem cuida disso é a luz rasante da esquerda, o `caixa`, a `textura` e o `grao_cor` do `cenas.json`, e a saída de cor `Standard` (a `PBR Neutral` esmaga os pretos).
 - As fotos de cartão (`-topo`) estão na mesma escala entre si, e os seis da `linha` também. Não corte uma mais que a outra.
 - Letra: Albert Sans, do Google Fonts, fina (300) nos títulos. Sem ela a página abre com a letra do sistema.
 - A etiqueta preta (`.tag`) é só para o nome impresso de uma porta.

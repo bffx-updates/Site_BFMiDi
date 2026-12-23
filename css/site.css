@@ -385,7 +385,7 @@ a:hover { color: var(--blue-2); }
   .foot__end span { margin-left: 0; width: 100%; }
 }
 @media (max-width: 400px) {
-  .duo a { background: #4c4c4c; }
+  .duo a { background: linear-gradient(90deg, #707070, #646464, #5b5b5b, #525252); }
   .duo img { margin-top: 52px; -webkit-mask: linear-gradient(#0000, #000 14%); mask: linear-gradient(#0000, #000 14%); }
   .duo p { font-size: 17px; }
   .rear__tags .num { min-width: 15px; height: 15px; font-size: 12px; line-height: 15px; }

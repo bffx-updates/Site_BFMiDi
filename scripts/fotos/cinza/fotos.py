@@ -58,7 +58,7 @@ for n in nomes:
 if prova: sys.exit(print('Provas em', OBRA / 'prova'))
 for n in nomes:
     foto = Image.open(OBRA / 'final' / (n + '.png')).convert('RGB')
-    if n.endswith('-traseira') and n != 'loop-traseira': foto = foto.convert('L').convert('RGB')   # latão e cobre dos conectores em cinza
+    if n.endswith('-traseira') and n != 'loop-traseira': foto = Image.blend(foto.convert('L').convert('RGB'), foto, .4)   # o cobre dos conectores, mais discreto
     foto.save(SITE / 'assets/fotos' / (n + '.webp'), quality=84, method=6)
     for fim, w in MENOR.items():
         if n.endswith(fim): foto.resize((w, round(foto.height * w / foto.width)), Image.LANCZOS).save(SITE / 'assets/fotos' / (n + '-sm.webp'), quality=84, method=6)
