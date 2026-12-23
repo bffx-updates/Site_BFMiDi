@@ -25,27 +25,22 @@ def fundo(s,c):
     if c.get('grao'):
         n=nt.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=900;n.inputs['Detail'].default_value=3;co=nt.nodes.new('ShaderNodeTexCoord');b=nt.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=c['grao'];b.inputs['Distance'].default_value=.0004
         nt.links.new(co.outputs['Object'],n.inputs['Vector']);nt.links.new(n.outputs['Fac'],b.inputs['Height']);nt.links.new(b.outputs['Normal'],bs.inputs['Normal'])
-def grao(m,fat,cor,de_cima):
-    # Textura da pintura: `fat` engrossa o grão, para ele não sumir na redução da foto, e `cor` clareia
-    # a crista e escurece o fundo dele (é o que o olho lê como textura; o redutor de ruído também a preserva).
-    nt=m.node_tree;N=nt.nodes;B=next(n for n in N if n.type=='BSDF_PRINCIPLED');li=B.inputs['Specular IOR Level'].links
-    if li and li[0].from_node.inputs[0].is_linked: alto=li[0].from_node.inputs[0].links[0].from_socket
-    else:   # o Mini Loop só tem relevo, que some na luz de cima: recebe o mesmo grão na cor
-        n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=5200;n.inputs['Detail'].default_value=2;n.inputs['Roughness'].default_value=.55
-        k=N.new('ShaderNodeValToRGB');k.color_ramp.elements[0].position=.42;k.color_ramp.elements[1].position=.60;x=N.new('ShaderNodeTexCoord');nt.links.new(x.outputs['Object'],n.inputs['Vector']);nt.links.new(n.outputs['Fac'],k.inputs['Fac']);alto=k.outputs['Color']
-        e=N.new('ShaderNodeMapRange');e.inputs['From Min'].default_value=.6;e.inputs['To Min'].default_value=.22;e.inputs['To Max'].default_value=.85;nt.links.new(alto,e.inputs['Value']);nt.links.new(e.outputs[0],B.inputs['Specular IOR Level']);cor=min(1,cor*(1.8 if de_cima else 1.1))
-    for n in N:
-        if n.type=='TEX_NOISE' and n.inputs['Scale'].default_value>3000: n.inputs['Scale'].default_value/=fat
-        if n.type=='BUMP': n.inputs['Distance'].default_value*=fat
-    en=B.inputs['Base Color'];r=N.new('ShaderNodeMapRange');r.inputs['To Min'].default_value=1-cor;r.inputs['To Max'].default_value=1+cor;nt.links.new(alto,r.inputs['Value'])
-    g=N.new('ShaderNodeMix');g.data_type='RGBA';g.blend_type='MULTIPLY';g.clamp_result=False;g.inputs[0].default_value=1
-    if en.is_linked: nt.links.new(en.links[0].from_socket,g.inputs[6])
-    else: g.inputs[6].default_value=en.default_value
-    for n in N:   # a serigrafia não leva grão: a tinta branca parece gasta
-        f=n.inputs[0].links if n.type=='MIX_RGB' else []
-        if f and f[0].from_node.type=='TEX_IMAGE' and f[0].from_socket.name=='Alpha':
-            u=N.new('ShaderNodeMath');u.operation='SUBTRACT';u.inputs[0].default_value=1;nt.links.new(f[0].from_socket,u.inputs[1]);nt.links.new(u.outputs[0],g.inputs[0]);break
-    nt.links.new(r.outputs[0],g.inputs[7]);nt.links.new(g.outputs[2],en)
+def pintura(m,c):
+    # Copiada de fotos de perto da caixa (dono, 23/12/2026): preto acetinado de uma cor só. A textura é
+    # RELEVO, ondas arredondadas de uns 0,3 mm que aparecem pelo brilho da luz; nada de pontos claros na
+    # cor. A tinta branca é fina e acompanha o relevo.
+    nt=m.node_tree;N=nt.nodes;L=nt.links;B=next(n for n in N if n.type=='BSDF_PRINCIPLED')
+    for e in('Normal','Roughness','Specular IOR Level','Coat Weight'):
+        for l in list(B.inputs[e].links): L.remove(l)
+    B.inputs['Roughness'].default_value=c.get('rugosidade',.42);B.inputs['Specular IOR Level'].default_value=c.get('especular',.5);B.inputs['Coat Weight'].default_value=0
+    x=N.new('ShaderNodeTexCoord');alto=None
+    for esc,peso in((c.get('onda',2600),1),(c.get('onda',2600)*2.3,.35)):
+        n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=esc;n.inputs['Detail'].default_value=1;n.inputs['Roughness'].default_value=.5;L.new(x.outputs['Object'],n.inputs['Vector'])
+        k=N.new('ShaderNodeMath');k.operation='MULTIPLY_ADD';k.inputs[1].default_value=peso;L.new(n.outputs['Fac'],k.inputs[0])
+        if alto: L.new(alto,k.inputs[2])
+        else: k.inputs[2].default_value=0
+        alto=k.outputs[0]
+    b=N.new('ShaderNodeBump');b.inputs['Strength'].default_value=1;b.inputs['Distance'].default_value=c.get('relevo',.00025);L.new(alto,b.inputs['Height']);L.new(b.outputs['Normal'],B.inputs['Normal'])
 def acende(m,B,k):
     li=B.inputs['Emission Strength'].links
     if m.get('forte') or not li: return
@@ -63,8 +58,11 @@ def fazer(nome):
                 m['ok']=1;x=c.get('caixa',4.2);T=(x*.38,x*.38,x*.38) if p['m']=='loop' else (x,x*.95,x*.92);B=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED');en=B.inputs['Base Color']
                 if en.is_linked:
                     g=m.node_tree.nodes.new('ShaderNodeMix');g.data_type='RGBA';g.blend_type='MULTIPLY';g.inputs[0].default_value=1;de=en.links[0].from_socket;m.node_tree.links.new(de,g.inputs[6]);g.inputs[7].default_value=(*T,1);m.node_tree.links.new(g.outputs[2],en)
+                    # a arte está na mesma imagem da pintura: só o que é escuro muda de tom, a tinta branca e a azul não
+                    N=m.node_tree.nodes;L=m.node_tree.links;z=N.new('ShaderNodeSeparateColor');L.new(de,z.inputs[0]);u=N.new('ShaderNodeMath');u.operation='MAXIMUM';L.new(z.outputs[0],u.inputs[0]);L.new(z.outputs[2],u.inputs[1])
+                    f=N.new('ShaderNodeMapRange');f.interpolation_type='SMOOTHSTEP';f.inputs[1].default_value=.06;f.inputs[2].default_value=.2;f.inputs[3].default_value=1;f.inputs[4].default_value=0;L.new(u.outputs[0],f.inputs[0]);L.new(f.outputs[0],g.inputs[0])
                 else: k=en.default_value;en.default_value=(k[0]*T[0],k[1]*T[1],k[2]*T[2],1)
-                grao(m,c.get('textura',1.5),c.get('grao_cor',.4),c['camera']['el']==90)
+                pintura(m,c)
         # `aneis`: quais footswitches ficam com o anel aceso (sem ele, só o 1)
         if 'aneis' in p:
             D2=[o for o in col.objects if o.name.endswith('| Difusor LED')];M2={}
@@ -102,7 +100,7 @@ def fazer(nome):
     if k.get('f'): cam.data.dof.use_dof=True;cam.data.dof.focus_distance=k.get('foco',k['dist']);cam.data.dof.aperture_fstop=k['f']
     W,H=c['px'];q=1 if modo=='final' else 640/max(W,H)
     s.render.resolution_x,s.render.resolution_y=round(W*q),round(H*q);s.render.resolution_percentage=100
-    s.render.engine='CYCLES';s.cycles.samples=c.get('amostras',96) if modo=='final' else 24;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.02;s.cycles.use_denoising=True;s.cycles.max_bounces=6
+    s.render.engine='CYCLES';s.cycles.samples=c.get('amostras',96) if modo=='final' else 24;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=c.get('limiar',.01);s.cycles.use_denoising=True;s.cycles.max_bounces=6
     s.view_settings.view_transform='Standard'   # o 'PBR Neutral' esmaga os pretos, e a caixa vira uma mancha
     s.view_settings.look='None';s.view_settings.exposure=c.get('ev',0)
     s.render.image_settings.file_format='PNG';s.render.filepath=D+modo+'/'+nome+'.png';bpy.ops.render.render(write_still=True)

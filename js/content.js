@@ -172,7 +172,7 @@ window.BF_CONTENT = (function () {
             body: 'No PRESET, o anel aceso é o som que está tocando. No LIVE, cada anel mostra se o efeito está ligado.' }
         ],
         rear: { alt: 'Traseira da 4SW Start: MIDI OUT, DEVICE, 9V e HOST.',
-          at: [[{ port: 'trs', tag: 'MIDI OUT', name: 'MIDI TRS' }, 21.9, 57.4], ['usbDevice', 29.9, 56.6], ['v9', 54.6, 56.4], ['usbHost', 73.9, 53.5]] } },
+          at: [[{ port: 'trs', tag: 'MIDI OUT', name: 'MIDI TRS' }, 21.9, 57.4], ['usbDevice', 29.9, 56.6], [{ port: 'v9', role: 'Fonte de 9 V de pedal, centro negativo. Consome 250 mA.' }, 54.6, 56.4], ['usbHost', 73.9, 53.5]] } },
 
       /* BFX MINI LOOP: não é controladora, por isso fica fora da Comparar
          (`kind`). O painel não imprime qual P10 é SEND e qual é RETURN: não
