@@ -21,7 +21,7 @@ window.BF_CONTENT = (function () {
 
   var WA = 'https://wa.me/5516992274195';
   var YT = 'https://www.youtube.com/@BFXTECH-c2z';
-  var UPDATER = 'https://bffx-updates.github.io/Update_BFMiDi_v16/';
+  var UPDATER = 'https://bffx-updates.github.io/Update_BFMiDi_v17/';
   var TIMELINE = UPDATER + 'timeline.html';
   var MANUAL = 'https://bffx-updates.github.io/MANUAL_USER/';
   var RIVUS = 'https://www.rivusboardplanner.com/';
