@@ -1280,6 +1280,8 @@ const MATCH_MODE_OPTIONS = [
   'DARKGLASS Anagram',
   'TONEX BOARD',
   'M-VAVE Tank-G', 'M-VAVE Tank-G (UltraRig)',
+  'LIVTRA NANOCORE', 'LIVTRA MOSAIC', 'LIVTRA NANOCORE PRO (TPE-S10)',
+  'LIVTRA AETHER', 'LIVTRA CORVEN', 'LIVTRA ZENITH', 'LIVTRA VELRIX',
 ];
 // MATCH_MODE_PEDAL: [chave PC_LABELS, chave CC_LABELS] por índice de MATCH_MODE_OPTIONS
 // (app.jsx). Só as tabelas de nome são necessárias aqui. Append-only.
@@ -1304,6 +1306,8 @@ const MATCH_MODE_PEDAL = [
   ['DARKGLASS_ANAGRAM','DARKGLASS_ANAGRAM'],
   ['TONEX_BOARD','TONEX_BOARD'],
   ['TANK_G','TANK_G'], ['TANK_G','TANK_G_ULTRARIG'],
+  ['LIVTRA_NANOCORE','LIVTRA_NANOCORE'], ['LIVTRA_MOSAIC','LIVTRA_NANOCORE'], ['LIVTRA_TPE_S10',null],
+  [null,'LIVTRA_AETHER'], [null,'LIVTRA_CORVEN'], [null,'LIVTRA_ZENITH'], [null,'LIVTRA_VELRIX'],
 ];
 const LETTERS = 'ABCDEFGHIJ';
 
@@ -1711,7 +1715,7 @@ const ACT_GLB = [[/^board$/, 'modelo da placa'], [/^(led|bright|color|letter_led
   [/^sw_?global|^swg/, 'FS GLOBAL'], [/^ext_?dual|^ext_|^esw/, 'FS externos'], [/^exp_/, 'expressão'], [/^(tuner|kemper|nano)/, 'afinador'],
   [/^(header_live|chan_pause|debounce|long_press|double)/, 'tempos'],
   [/^(icon_|bpm_card|preset_card|name_preset|custom_|layout|preset_layout|live_layout|gig|screen|display|invert|remap)/, 'tela'],
-  [/^(usb_host|usb_thru|dev_ctrl|ble)/, 'USB host'], [/^(lang|language)/, 'idioma'], [/^min_/, 'design minimalista'], [/^(switch_operation|operation_mode|hybrid)/, 'modo de operação'],
+  [/^(usb_host|usb_thru|dev_ctrl|ble)/, 'USB host'], [/^wifi_/, 'Wi‑Fi'], [/^(lang|language)/, 'idioma'], [/^min_/, 'design minimalista'], [/^(switch_operation|operation_mode|hybrid)/, 'modo de operação'],
   [/^(preset_icon|icon_shape)/, 'tela'], [/^(ampero|nano_cortex|willtone)/, 'modo amigável']];
 function actFields(list, rules, raw) {
   const keys = String(list || '').split(',').filter(Boolean), out = [];
@@ -2837,7 +2841,15 @@ const conIsCc = (m) => !!m && m.t === 'CC' && !m.bs && conPresetNum(m) === undef
 const conIsBs = (m) => conIsCc(m) && (num(m.n) === 0 || num(m.n) === 32);
 const conIsFx = (m) => conIsCc(m) && !conIsBs(m);
 const conDev = (ch) => { const i = pedalIdxFor(ch); return i > 0 ? `${pedalNameOf(i)} (CH ${two(ch)})` : `CH ${two(ch)}`; };
+// CC que ALTERNA o aparelho a cada 127 (o 0 não faz nada): o app manda 127 ao ligar e ao
+// desligar de propósito. Lista CC_TOGGLES do data.js, por aparelho do MODO AMIGÁVEL.
+function conIsToggle(m) {
+  if (!m || m.t !== 'CC' || num(m.v, -1) !== 127) return false;
+  const mp = MATCH_MODE_PEDAL[pedalIdxFor(m.ch)];
+  return !!((mp && (D.CC_TOGGLES || {})[mp[1]]) || []).includes(num(m.n, -1));
+}
 function conMsgTxt(m) {
+  if (m.sx) return 'SYSEX ' + m.sx;
   const pn = conPresetNum(m);
   // Nome igual ao número (as Valeton chamam o preset 97 de "97", o 0 de "00") não se repete.
   const nm = m.name && !(pn !== undefined && num(m.name, -1) === num(pn, -2)) ? ` · ${m.name}` : '';
@@ -2908,8 +2920,9 @@ function conAnalyze(tag) {
       inv.map((x) => ({ src: srcOf(x), txt: conMsgTxt(x.m) })), inv.map((x) => x.i));
   }
 
-  // 4. Comando da controladora disparado sozinho na chamada.
-  for (const r of call.filter((x) => x.m.t === 'CMD')) {
+  // 4. Comando da controladora disparado sozinho na chamada. SysEx (152) usa o tipo CMD na
+  //    tabela, mas é mensagem para o aparelho: disparar na chamada é o uso normal.
+  for (const r of call.filter((x) => x.m.t === 'CMD' && !x.m.sx)) {
     const nav = CON_NAV(num(r.m.n));
     add(nav ? 'crit' : 'warn', `${r.src} dispara "${r.m.name || 'comando ' + r.m.n}" ao chamar o preset`,
       nav ? 'Um comando de navegação (banco, preset, layer ou LIVE) sai sozinho toda vez que este preset é chamado: a controladora muda de lugar sem ninguém pisar e pode até entrar num ciclo trocando de preset.'
@@ -2960,10 +2973,12 @@ function conAnalyze(tag) {
     }
   }
 
-  // 8. Liga e desliga mandam a mesma coisa (o footswitch não faz nada ao alternar).
+  // 8. Liga e desliga mandam a mesma coisa (o footswitch não faz nada ao alternar). SysEx fica
+  //    de fora: mandar a mesma mensagem nos dois lados é como se chama um tipo ou um slot. O CC
+  //    que só alterna (conIsToggle) também.
   for (const L of layers) for (const sw of pr.sws[L].slice(0, n)) {
     const p = sw.p, mode = sw.mode, nm = `FS${sw.n} · ${SW_MODE_TITLE[mode] || mode}${lyr(L)}`;
-    const same = (a, b) => !!a && !!b && a.t === b.t && a.ch === b.ch && a.n === b.n && String(a.v) === String(b.v);
+    const same = (a, b) => !!a && !!b && !a.sx && !b.sx && !conIsToggle(a) && a.t === b.t && a.ch === b.ch && a.n === b.n && String(a.v) === String(b.v);
     if (mode === 'fx1' || mode === 'fx2' || mode === 'fx3') for (const s of ['', '2', '3']) {
       if (s === '3' && mode === 'fx2') continue;
       if (P(p, 'fav' + s) || !hasCh(p, s)) continue;
@@ -3774,6 +3789,7 @@ function renderControladora() {
   C.push(card({ id: 'ct-tempos', icon: IC.clock, title: 'Tempos e MIDI', lead: 'Pausas no envio e o que passa pela USB.', body: kvList([
     has('header_live_pause_ms') ? ['Pausa HEADER → LIVE', gi('header_live_pause_ms') ? `<span class="val">${gi('header_live_pause_ms')} ms</span>` : '<span class="dim">nenhuma</span>'] : null,
     has('chan_pause_ch') ? ['Pausa por canal', gi('chan_pause_ch') ? `<span class="val">CH ${gi('chan_pause_ch')} · ${gi('chan_pause_ms')} ms</span>` : '<span class="dim">desligada</span>'] : null,
+    has('wifi_auto_off_sec') ? ['Desligar o Wi‑Fi sozinho', `<span class="val">${{ 0: 'nunca', 300: '5 min' }[gi('wifi_auto_off_sec')] || '90 s'}</span>`] : null,
     has('usb_thru') ? ['USB para MIDI OUT', onOff('usb_thru')] : null,
     has('dev_ctrl_enabled') ? ['Controle pelo computador', gi('dev_ctrl_enabled') ? `<span class="val">ligado · ${gi('dev_ctrl_channel', 16) ? 'CH ' + gi('dev_ctrl_channel', 16) : 'OMNI'}</span>` : '<span class="dim">desligado</span>'] : null,
     has('host_reverse_midi') ? ['MIDI reverso (USB host)', yesNo('host_reverse_midi')] : null,
@@ -3817,6 +3833,10 @@ function renderSaude() {
     const lines = b.boot_log.split('\n').filter((l) => l && !/^\[log truncado/.test(l)).length;
     parts.push(fold({ key: 'bootlog', open: !!(rs && rs.bad), icon: IC.log, title: 'Log de boot', lead: 'O que a controladora imprimiu desde que ligou.',
       meta: (rs ? `<span class="chip ${rs.bad ? 'bad' : 'ok'}">RESET: ${esc(rs.r)}</span>` : '') + (b.boot_log.indexOf('[log truncado') >= 0 ? '<span class="chip warn">TRUNCADO</span>' : '') + `<span class="chip">${lines} linhas</span>`, body: `<pre>${log}</pre>` }));
+  }
+  // Diário de conexão do editor (webApp/connlog.js): app, sistema, endereços e motivos.
+  if (typeof b.connection_log === 'string' && b.connection_log) {
+    parts.push(fold({ key: 'connlog', icon: IC.log, title: 'Diagnóstico de conexão', lead: 'Como o app achou e perdeu a controladora antes deste backup.', body: `<pre>${esc(b.connection_log)}</pre>` }));
   }
   const rep = Array.isArray(b.usb_host_reports) ? b.usb_host_reports : [];
   rep.forEach((r, i) => { const text = String(r && r.text || ''), warn = /\n  ! /.test(text), quirk = /AJUSTE (GRAVADO|DE TESTE)/.test(text);
