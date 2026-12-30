@@ -86,8 +86,9 @@ window.BF_CONTENT = (function () {
        (a capa no celular), -topo (os cartões, todos na mesma escala) e
        -traseira, em assets/fotos/. `rear`: onde fica cada porta na foto
        da traseira, em % da foto [porta, x, y], da esquerda para a direita.
-       Sem `price`, o modelo mostra "Em breve" e não tem botão de compra. Entrou
-       na loja? Ponha `price`, `store` (e `wait`, se quiser o grupo de espera). */
+       Sem `price`, o modelo mostra "Em breve". Com `price` e sem `store`, mostra
+       o preço, sem botão de compra. Entrou na loja? Ponha `store` (e `wait`, se
+       quiser o grupo de espera). */
     models: [
       { hash: '8sw', x: 9.9, tab: '8SW+', id: 'BFMIDI 8SW+', art: 'a', cm: [18, 14],
         screenAt: 'No alto', live: true,
@@ -148,7 +149,7 @@ window.BF_CONTENT = (function () {
       /* "Tela Estendida" é o nome do recurso no app. */
       { hash: '4sw', x: 71.7, tab: '4SW Start', id: 'BFMIDI 4SW Start', art: 'a', cm: [23, 5],
         screenAt: 'Sem tela',
-        count: '4 footswitches',
+        count: '4 footswitches', price: 559,
         ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi'],
         lead: 'Quatro footswitches em linha, sem display. A tela é o celular ou o tablet que você já tem.',
         alt: 'BFMIDI 4SW Start vista de cima: quatro footswitches em linha e o anel azul do footswitch 1.',
@@ -178,7 +179,7 @@ window.BF_CONTENT = (function () {
          (`kind`). O painel não imprime qual P10 é SEND e qual é RETURN: não
          escreva a ordem. Não afirme estéreo nem true bypass. */
       { kind: 'loop', hash: 'loop', x: 89.1, tab: 'Mini Loop', id: 'BFX Mini Loop', art: 'o', cm: [21, 5],
-        count: '4 loops por MIDI', ports: [],
+        count: '4 loops por MIDI', price: 649, ports: [],
         lead: 'Não é controladora: ele põe até quatro pedais comuns em loops e troca a combinação inteira com um comando MIDI.',
         alt: 'BFX Mini Loop visto de cima: caixa preta baixa com o logo e as etiquetas dos quatro loops.',
         facts: [['Loops de efeito', '4'], ['Presets', '10'], ['Comando', 'MIDI TRS e USB'], ['Áudio', 'P10'], ['Largura × profundidade', '21 × 5 cm']],

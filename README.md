@@ -24,7 +24,7 @@ Site estático de https://bfmidi.com.br, em português. Visual de 23/dez/2026, e
 ## Tarefas comuns
 
 - **Preço:** `price` do modelo, no `content.js`.
-- **4SW Start ou Mini Loop à venda:** ponha `price` e `store` no modelo. Sem `price` ele mostra "Em breve" e não tem botão de compra.
+- **4SW Start ou Mini Loop à venda:** ponha `store` (o link da loja) no modelo; o preço já está lá. Sem `store` não há botão de compra, e sem `price` ele mostra "Em breve".
 - **Novidade:** um item no alto de `news` (aparecem quatro, na página Suporte).
 - **Vídeo:** um item em `videos` e a miniatura em `assets/news/yt-<id>.webp` (640×360). Aparecem na página Suporte.
 - **Pergunta frequente:** `home.faq`, no `content.js`.

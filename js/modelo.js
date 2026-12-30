@@ -66,13 +66,13 @@ window.BF_MODELO = function (H) {
   function buyBtn(m) { return '<a class="btn" href="' + esc(m.store) + '">' + esc(T.buy) + '</a>'; }
 
   return function (m) {
-    var price = H.price(m), go = price ? buyBtn(m) : H.ext(T.askHref, T.ask, 'btn');
+    var price = H.price(m), go = m.store ? buyBtn(m) : H.ext(T.askHref, T.ask, 'btn');
     return H.capa(m, m.tab, m.lead, go + '<span class="price">' + esc(price || C.soon) + '</span>', m.tab.length > 6 ? 'is-long' : '') + '<div class="wrap model">' + H.tabs(m) + H.facts(m) +
       m.blocks.map(function (b) { return BLOCK[b.kind](m, b); }).join('') +
       rear(m) + fit(m) +
       '<section class="sec buy" id="sec-comprar"><div class="buy__in">' + H.shot(m, '(max-width: 860px) 92vw, 640px') +
         '<div class="buy__txt"><h2>' + esc(m.id) + '</h2><p class="price' + (price ? '' : ' is-soon') + '">' + esc(price || C.soon) + '</p>' +
-        '<div class="buy__go">' + go + '<p class="small">' + esc(price ? T.store : T.soon) + '</p>' + (m.wait ? '<p class="small">' + H.ext(m.wait, T.wait) + '</p>' : '') + '</div></div></div></section>' +
+        '<div class="buy__go">' + go + '<p class="small">' + esc(m.store ? T.store : T.soon) + '</p>' + (m.wait ? '<p class="small">' + H.ext(m.wait, T.wait) + '</p>' : '') + '</div></div></div></section>' +
       '<section class="sec"><div class="head"><h2>' + esc(T.others) + '</h2><a class="more" href="#comparar">' + esc(T.compare) + '</a></div>' + H.row(m) + '</section>' +
     '</div>';
   };

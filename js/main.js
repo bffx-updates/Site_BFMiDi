@@ -105,7 +105,7 @@
           '<div class="list__txt"><h2><a href="#' + m.hash + '">' + esc(m.tab) + '</a></h2><p>' + esc(m.lead) + '</p><p class="list__sum">' + esc(m.count) + ', ' + esc(m.cm.join(' × ')) + ' cm</p>' + facts(m) +
           '<div class="list__go"><p class="price' + (p ? '' : ' is-soon') + '">' + esc(p || C.soon) + '</p>' +
           '<a class="btn btn--line" href="#' + m.hash + '">' + esc(K.see.replace('{art}', m.art).replace('{model}', m.tab)) + '</a>' +
-          (p ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '') + '</div></div></li>';
+          (m.store ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '') + '</div></div></li>';
       }).join('') + '</ul><p class="end">' + esc(K.scale) + '</p></div>';
     },
 
@@ -129,7 +129,7 @@
           });
         }).join('') +
         '</tbody><tfoot><tr><td></td>' + CTRLS.map(function (m, i) {
-          return cell(m, i, m.price ? '<a class="btn btn--line" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '<a class="more" href="#' + m.hash + '">' + esc(K.see) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>');
+          return cell(m, i, m.store ? '<a class="btn btn--line" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '<a class="more" href="#' + m.hash + '">' + esc(K.see) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>');
         }).join('') + '</tr></tfoot></table></div></div>';
     },
 
@@ -139,7 +139,7 @@
         var p = price(m);
         return '<li>' + shot(m, '(max-width: 760px) 92vw, 410px') + '<div class="shop__txt"><h2><a href="#' + m.hash + '">' + esc(m.tab) + '</a></h2>' +
           '<p class="price' + (p ? '' : ' is-soon') + '">' + esc(p || C.soon) + '</p><p>' + esc(m.count) + ', ' + esc(m.cm.join(' × ')) + ' cm</p>' +
-          (p ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '<a class="btn btn--line" href="#' + m.hash + '">' + esc(K.see) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>') + '</div></li>';
+          (m.store ? '<a class="btn" href="' + esc(m.store) + '">' + esc(K.buy) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>' : '<a class="btn btn--line" href="#' + m.hash + '">' + esc(K.see) + '<span class="sr-only"> ' + esc(m.id) + '</span></a>') + '</div></li>';
       }).join('') + '</ul><div class="sec two"><div><h2>' + esc(K.waitTitle) + '</h2><p>' + esc(K.wait) + '</p>' + ext(K.waitHref, K.waitGo, 'btn btn--line') + '</div>' +
         '<div><h2>' + esc(K.doubt) + '</h2><p><a href="#comparar">' + esc(K.compare) + '</a></p></div></div></div>';
     },

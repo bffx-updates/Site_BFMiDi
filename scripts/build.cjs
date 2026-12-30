@@ -45,7 +45,7 @@ for (const m of C.models) {
   const at = m.hash + ': ';
   for (const k of ['tab', 'id', 'art', 'count', 'lead', 'alt']) assert(m[k], at + 'falta ' + k);
   assert(m.cm.length === 2 && m.x > 0 && m.x < 100 && m.facts.length >= 5 && m.fit.length && m.other.length, at + 'ficha incompleta');
-  assert.equal(!!m.price, !!m.store, at + 'preço e link da loja andam juntos');
+  assert(!m.store || m.price, at + 'link da loja sem preço');
   if (m.store) link(m.store, m.hash);
   for (const s of ['capa', 'cel', 'topo', 'topo-sm']) image('fotos/' + m.hash + '-' + s);
   assert.equal(m.blocks.filter(b => b.sec === 'info').length, 1, at + 'um bloco (só um) com sec: info');
