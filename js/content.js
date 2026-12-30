@@ -180,27 +180,27 @@ window.BF_CONTENT = (function () {
          (`kind`). O painel não imprime qual P10 é SEND e qual é RETURN: não
          escreva a ordem. Não afirme estéreo nem true bypass. */
       { kind: 'loop', hash: 'loop', x: 89.1, tab: 'Mini Loop', id: 'BFX Mini Loop', art: 'o', cm: [21, 5],
-        count: '4 loops por MIDI', price: 649, ports: [],
+        count: '4 loops por MIDI', price: 649, ports: ['bluetooth'],
         store: 'https://loja.bffx.com.br/produtos/bfx-mini-loop', wait: espera('Mini Loop', 'do BFX'),
-        lead: 'Não é controladora: ele põe até quatro pedais comuns em loops e troca a combinação inteira com um comando MIDI.',
+        lead: 'Não é controladora: ele põe até quatro pedais comuns em loops e troca a combinação inteira com um comando MIDI, por cabo ou por Bluetooth.',
         alt: 'BFX Mini Loop visto de cima: caixa preta baixa com o logo e as etiquetas dos quatro loops.',
-        facts: [['Loops de efeito', '4'], ['Presets', '10'], ['Comando', 'MIDI TRS e USB'], ['Áudio', 'P10'], ['Largura × profundidade', '21 × 5 cm']],
-        fit: ['Ligar e desligar pedais comuns por MIDI', 'Trocar vários pedais com um toque só', 'Usar com a BFMIDI ou com outra controladora que envie PC ou CC'],
+        facts: [['Loops de efeito', '4'], ['Combinações prontas', '16'], ['Presets seus', '10'], ['Comando', 'Bluetooth, USB e MIDI TRS'], ['Áudio', 'P10'], ['Largura × profundidade', '21 × 5 cm']],
+        fit: ['Ligar e desligar pedais comuns por MIDI', 'Trocar vários pedais com um toque só', 'Usar com a BFMIDI sem passar cabo MIDI, ou com outra controladora que envie PC ou CC'],
         other: [['controladoras', 'Uma controladora para comandar tudo']],
         blocks: [
           { kind: 'split', sec: 'info', photo: 'loops', alt: 'Etiquetas dos loops do Mini Loop de perto.',
             title: 'Cada pedal no seu loop.',
             body: ['Cada loop tem SEND e RETURN em P10. Um relé põe ou tira o pedal do caminho do sinal.',
-                   'Com a BFMIDI, ligue o DEVICE do Mini Loop na porta HOST da controladora: o preset que você pisa já traz os loops certos.'] },
+                   'Com a BFMIDI, ele conecta por Bluetooth, sem cabo MIDI: o preset que você pisa já traz os loops certos. Se preferir cabo, ligue o DEVICE do Mini Loop na porta HOST da controladora.'] },
           { kind: 'pair', title: 'Um comando para tudo, ou um por loop.', cards: [
             { photo: 'topo', alt: 'Mini Loop visto de cima.',
-              title: '10 combinações prontas', body: 'Cada preset guarda quais loops ficam ligados. Um Program Change, de 0 a 9, chama a combinação.' },
+              title: '16 combinações prontas', body: 'Todas as combinações dos quatro loops já vêm prontas. No app da BFMIDI, escolha pelo nome, como Loops 1 + 3. Em outra controladora, use os Program Changes 100 a 115.' },
             { photo: 'perto', alt: 'Logo BFX Mini Loop de perto, com o símbolo do infinito em azul.',
               title: 'Loop por loop', body: 'CC 80 a 83, um por loop: 127 liga e 0 desliga. Dá para trocar os números e o canal MIDI.' }
           ] },
           { kind: 'notes', title: 'Configuração pelo Wi‑Fi, sem instalar nada.', notes: [
             ['Rede própria', 'Entre no Wi‑Fi do Mini Loop e abra http://miniloop.local no celular ou no computador.'],
-            ['Presets e loops', 'Dê nome a cada um, ligue e desligue ao vivo e veja o MIDI que está chegando.'],
+            ['Presets e loops', 'Dê nome aos loops e guarde até 10 presets seus, chamados pelos Program Changes 0 a 9. Ligue e desligue ao vivo e veja o MIDI que está chegando.'],
             ['Backup e atualização', 'Guarde a configuração num arquivo e atualize o firmware na mesma página.']
           ] }
         ],
