@@ -26,8 +26,8 @@ window.BF_CONTENT = (function () {
   var MANUAL = 'https://bffx-updates.github.io/MANUAL_USER/';
   var RIVUS = 'https://www.rivusboardplanner.com/';
 
-  function espera(nome) {
-    return WA + '?text=' + encodeURIComponent('Olá Branco! Quero entrar no grupo de espera do próximo lote da BFMIDI ' + nome + '.');
+  function espera(nome, marca) {
+    return WA + '?text=' + encodeURIComponent('Olá Branco! Quero entrar no grupo de espera do próximo lote ' + (marca || 'da BFMIDI') + ' ' + nome + '.');
   }
 
   /* As quatro com tela dividem a mesma página e só trocam o que têm de
@@ -150,6 +150,7 @@ window.BF_CONTENT = (function () {
       { hash: '4sw', x: 71.7, tab: '4SW Start', id: 'BFMIDI 4SW Start', art: 'a', cm: [23, 5],
         screenAt: 'Sem tela',
         count: '4 footswitches', price: 559,
+        store: 'https://loja.bffx.com.br/produtos/bfmidi-4sw-start', wait: espera('4SW Start'),
         ports: ['trs', 'usbDevice', 'usbHost', 'bluetooth', 'wifi'],
         lead: 'Quatro footswitches em linha, sem display. A tela é o celular ou o tablet que você já tem.',
         alt: 'BFMIDI 4SW Start vista de cima: quatro footswitches em linha e o anel azul do footswitch 1.',
@@ -180,6 +181,7 @@ window.BF_CONTENT = (function () {
          escreva a ordem. Não afirme estéreo nem true bypass. */
       { kind: 'loop', hash: 'loop', x: 89.1, tab: 'Mini Loop', id: 'BFX Mini Loop', art: 'o', cm: [21, 5],
         count: '4 loops por MIDI', price: 649, ports: [],
+        store: 'https://loja.bffx.com.br/produtos/bfx-mini-loop', wait: espera('Mini Loop', 'do BFX'),
         lead: 'Não é controladora: ele põe até quatro pedais comuns em loops e troca a combinação inteira com um comando MIDI.',
         alt: 'BFX Mini Loop visto de cima: caixa preta baixa com o logo e as etiquetas dos quatro loops.',
         facts: [['Loops de efeito', '4'], ['Presets', '10'], ['Comando', 'MIDI TRS e USB'], ['Áudio', 'P10'], ['Largura × profundidade', '21 × 5 cm']],
@@ -244,7 +246,7 @@ window.BF_CONTENT = (function () {
         ['O que uma controladora MIDI faz?', 'Ela manda os comandos que você mandaria mexendo em cada pedal. Um toque troca o preset do amp, do delay e do reverb ao mesmo tempo.'],
         ['Funciona com os meus pedais?', 'Funciona com qualquer aparelho que recebe MIDI. Mais de 60 já vêm com os comandos nomeados no app. Pedais USB, como TONEX ONE, GP‑5 e Nano Cortex, ligam direto na controladora, sem computador.'],
         ['Preciso de computador para configurar?', 'Não. O BFMiDi Editor roda no celular, no tablet e no computador: iPhone, iPad, Android, Windows, Mac e navegador.'],
-        ['E os pedais que não têm MIDI?', 'Para eles existe o Mini Loop, com quatro loops comandados por MIDI. Em breve.'],
+        ['E os pedais que não têm MIDI?', 'Para eles existe o Mini Loop, com quatro loops comandados por MIDI.'],
         ['Qual modelo escolher?', 'A 8SW+ é a completa, com saída DIN5. A NANO+ tem os mesmos 60 presets num corpo menor. A 6SW+ é a mais rasa das que têm tela, com 9 cm, e a tela fica ao lado dos footswitches. A MICRO S3 ocupa só 12 cm do pedalboard.']
       ] }
     },
