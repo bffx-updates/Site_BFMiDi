@@ -6,7 +6,7 @@
    · conexões · compra · os outros modelos. Tipos de bloco:
      pair   duas fotos lado a lado, cada uma com título e frase
      split  foto (ou uma tela num tablet) de um lado, texto do outro
-     notes  três frases em colunas
+     notes  três frases em colunas: [título, texto] e, se houver, [rótulo, endereço] de um link
    `sec` marca o trecho a que levam os endereços #<modelo>/info, /conects e
    /comprar. */
 window.BF_MODELO = function (H) {
@@ -15,7 +15,7 @@ window.BF_MODELO = function (H) {
 
   function paras(t) { return [].concat(t || []).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join(''); }
   function notes(list) {
-    return list ? '<dl class="notes">' + list.map(function (n) { return '<div><dt>' + esc(n[0]) + '</dt><dd>' + esc(n[1]) + '</dd></div>'; }).join('') + '</dl>' : '';
+    return list ? '<dl class="notes">' + list.map(function (n) { return '<div><dt>' + esc(n[0]) + '</dt><dd>' + esc(n[1]) + (n[3] ? ' ' + H.ext(n[3], n[2]) : '') + '</dd></div>'; }).join('') + '</dl>' : '';
   }
   function open(b, cls) { return '<section class="sec ' + cls + '"' + (b.sec ? ' id="sec-' + b.sec + '"' : '') + '>'; }
 

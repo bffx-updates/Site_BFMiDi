@@ -22,6 +22,7 @@ window.BF_CONTENT = (function () {
   var WA = 'https://wa.me/5516992274195';
   var YT = 'https://www.youtube.com/@BFXTECH-c2z';
   var UPDATER = 'https://bffx-updates.github.io/Update_BFMiDi_v17/';
+  var UPDATER_LOOP = 'https://bffx-updates.github.io/Update_MiniLoop/';
   var TIMELINE = UPDATER + 'timeline.html';
   var MANUAL = 'https://bffx-updates.github.io/MANUAL_USER/';
   var RIVUS = 'https://www.rivusboardplanner.com/';
@@ -201,7 +202,7 @@ window.BF_CONTENT = (function () {
           { kind: 'notes', title: 'Configuração pelo Wi‑Fi, sem instalar nada.', notes: [
             ['Rede própria', 'Entre no Wi‑Fi do Mini Loop e abra http://miniloop.local no celular ou no computador.'],
             ['Presets e loops', 'Dê nome aos loops e guarde até 10 presets seus, chamados pelos Program Changes 0 a 9. Ligue e desligue ao vivo e veja o MIDI que está chegando.'],
-            ['Backup e atualização', 'Guarde a configuração num arquivo e atualize o firmware na mesma página.']
+            ['Backup e atualização', 'Guarde a configuração num arquivo e atualize o firmware na mesma página. Ou atualize com o cabo USB, no computador.', 'Abrir o atualizador', UPDATER_LOOP]
           ] }
         ],
         rear: { alt: 'Traseira do Mini Loop, com os conectores P10 dos quatro loops, MIDI, USB-C e 9V.',
@@ -306,6 +307,7 @@ window.BF_CONTENT = (function () {
       groups: [
         { title: 'Atualizar e aprender', links: [
           { key: 'updater', title: 'Atualizador', text: 'Atualize a controladora e o USB Host pelo navegador, com o cabo USB.', href: UPDATER },
+          { key: 'updater', title: 'Atualizador do Mini Loop', text: 'Atualize o Mini Loop pelo navegador, com o cabo USB.', href: UPDATER_LOOP },
           { key: 'manual',  title: 'Manual', text: 'Todos os recursos, modos e conexões, com imagens do app.', href: MANUAL },
           { key: 'youtube', title: 'Vídeos', text: 'Tutoriais passo a passo no canal BFX TECH.', href: YT }
         ] },
